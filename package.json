@@ -1,0 +1,16 @@
+{
+  "name": "transporte-inteligente-espol",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "MoveSpol: transporte interno ESPOL (monorepo, sin workspaces: cada módulo instala lo suyo)",
+  "scripts": {
+    "install:all": "npm --prefix backend install && npm --prefix web-servicios-generales install",
+    "dev:backend": "npm --prefix backend run dev",
+    "dev:web": "npm --prefix web-servicios-generales run dev",
+    "dev": "bash scripts/dev.sh",
+    "simulador": "node simulador/src/index.js",
+    "test": "npm --prefix backend test && npm --prefix web-servicios-generales test",
+    "verify": "bash scripts/verify.sh"
+  }
+}

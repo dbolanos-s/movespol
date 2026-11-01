@@ -1,0 +1,13 @@
+{
+  "bus_id": "BUS_01",
+  "boot_id": 1,
+  "seq": 1,
+  "event_id": "BUS_01-1-1",
+  "measured_at_utc": "2026-11-02T13:05:11Z",
+  "event_type": "entry",
+  "occupancy_estimated": 1,
+  "lat": null,
+  "lon": null,
+  "gps_valid": false,
+  "simulated": true
+}
