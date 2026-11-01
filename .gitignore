@@ -1,0 +1,51 @@
+# Dependencias y compilados
+node_modules/
+dist/
+build/
+coverage/
+.dart_tool/
+.pio/
+.vite/
+*.log
+
+# Secretos y credenciales (NUNCA subir)
+.env
+.env.*
+!.env.example
+*serviceAccount*.json
+*firebase-adminsdk*.json
+*.pem
+*.key
+*.p12
+*.jks
+*.keystore
+key.properties
+secrets.h
+secrets.properties
+local.properties
+GoogleService-Info.plist
+google-services.json
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Video y datos reales de cámaras
+vision-paradas/data/
+*.mp4
+*.avi
+*.mkv
+
+# Flutter: se ignora lo generado localmente, NO pubspec.lock ni android/ios/lib
+app-estudiantes/.flutter-plugins*
+app-estudiantes/.packages
+app-estudiantes/**/GeneratedPluginRegistrant.*
+app-estudiantes/ios/Flutter/Generated.xcconfig
+app-estudiantes/ios/Pods/
+
+# Editor / sistema
+.DS_Store
+Thumbs.db

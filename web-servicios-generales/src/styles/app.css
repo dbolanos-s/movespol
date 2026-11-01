@@ -1,0 +1,19 @@
+:root { --navy:#012363; --blue:#1E4FD0; --ink:#0B1B3F; --muted:#5A6788; --line:#E3E8F2; --bg:#F4F7FC; }
+* { box-sizing: border-box; }
+body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color:var(--ink); background:var(--bg); }
+.top { display:flex; flex-wrap:wrap; gap:16px; align-items:center; padding:12px 24px; background:#fff; border-bottom:1px solid var(--line); }
+.top h1 { font-size:20px; margin:0; color:var(--navy); }
+.top nav { display:flex; gap:14px; flex:1; }
+.top a { color:var(--muted); text-decoration:none; font-weight:600; }
+.top a.active { color:var(--blue); }
+main { padding:20px 24px; max-width:1100px; margin:0 auto; }
+.badge.sim { background:#FDF1CF; color:#8A5A00; padding:4px 10px; border-radius:999px; font-size:12px; font-weight:700; }
+.aviso { background:#E8EFFF; padding:10px 14px; border-radius:10px; }
+.err { background:#FCE3E5; color:#A3121F; padding:10px 14px; border-radius:10px; }
+.mapa-wrap { position:relative; border-radius:14px; overflow:hidden; border:1px solid var(--line); background:#fff; }
+.mapa-estado { background:#FDF1CF; color:#5C3B00; padding:16px 18px; border-radius:12px; margin:12px 0; }
+.mapa-estado p { margin:6px 0 0; }
+.mapa-cargando { position:absolute; top:10px; left:10px; z-index:2; background:#fff; padding:6px 10px; border-radius:8px; }
+.mapa-nota, .ultima { color:var(--muted); font-size:13px; padding:0 4px; }
+.tabla { width:100%; border-collapse:collapse; background:#fff; border-radius:12px; overflow:hidden; }
+.tabla th, .tabla td { text-align:left; padding:10px 12px; border-bottom:1px solid var(--line); }

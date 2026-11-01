@@ -1,0 +1,5 @@
+# Ejemplo. Las cámaras reales y sus credenciales NO se suben al repositorio.
+paradas:
+  - id: P1
+    camara: "CAMBIAR"      # se define con GTSI tras la autorización institucional
+    region_interes: []     # polígono en píxeles de la zona de espera

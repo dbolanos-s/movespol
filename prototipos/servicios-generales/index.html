@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>MoveSpol · Consola de Servicios Generales</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Montserrat:wght@700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<div class="page on" id="pg-adm">
+<div class="shell">
+  <aside class="side" aria-label="Navegación">
+    <img class="logo" alt="MoveSpol" src="assets/img-1-cfaa5f67.png">
+    <div id="nav" style="display:contents"></div>
+    <div class="sidefoot"><b>Servicios Generales</b>Coordinación de rutas y movilización · ESPOL</div>
+  </aside>
+  <div class="main">
+    <header class="bar">
+      <h1 id="vt">Centro de control</h1>
+      <div class="seg" role="group" aria-label="Escenario de simulación"><button data-scen="entrada" class="on">Entrada 7:00</button><button data-scen="salida">Salida 17:00</button></div>
+      <button class="chipbtn num" id="spBtn" aria-label="Velocidad de la simulación">×6</button>
+      <button class="chipbtn" id="rst" aria-label="Reiniciar simulación">Reiniciar</button>
+      <span id="clock" class="clock num">07:00</span>
+      <button class="bell" id="bell" aria-label="Alertas activas"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 21h4"/></svg><b id="bellN" hidden>0</b></button>
+      <div class="who"><i>SG</i><div><b>Coordinación</b>Servicios Generales</div></div>
+    </header>
+    <div id="views">
+      <section class="view on" id="v-ctrl">
+        <div class="kpis" id="kp"></div>
+        <div class="grid2">
+          <section class="card">
+            <div class="card-h"><h2>Mapa en vivo del campus</h2><span class="pill dark">Uso exclusivo de Servicios Generales</span><div class="legend"><span><i style="background:var(--navy)"></i>Bus</span><span><i style="background:var(--conc)"></i>Estudiantes esperando (cámaras)</span><span><i style="background:var(--blue)"></i>Estación BiciPOL</span></div></div>
+            <div class="mapbox" id="admMap"></div>
+            <div id="selInfo"></div>
+          </section>
+          <section class="card">
+            <div class="card-h"><h2>Alertas activas</h2><span class="pill" id="alCount">0</span></div>
+            <div id="alList"></div>
+          </section>
+        </div>
+        <div class="grid3">
+          <section class="card"><div class="card-h"><h2>Flota</h2><span class="pill mute">3 buses · pasajeros por sensores del bus</span></div><div id="fleet"></div></section>
+          <section class="card"><div class="card-h"><h2>Concentración por parada</h2></div><div id="conc"></div><p class="splash-note">La marca vertical es el umbral de alerta configurado. Fuente: cámaras de parada (ver «Fuentes y cámaras»).</p></section>
+          <section class="card"><div class="card-h"><h2>Actividad reciente</h2></div><div id="act"></div></section>
+        </div>
+      </section>
+
+      <section class="view" id="v-desp">
+        <p class="lead">Servicios Generales decide cuándo sale el siguiente bus y dónde reforzar. Elige el bus y la decisión: se aplica de inmediato en la operación y queda registrada.</p>
+        <div class="grid2 even">
+          <section class="card">
+            <div class="card-h"><h2>Nueva decisión de despacho</h2></div>
+            <label class="lbl">Bus</label><div class="busseg" id="dpBuses"></div>
+            <label class="lbl" for="dpType">Decisión</label>
+            <select id="dpType">
+              <option value="depart_ex">Autorizar salida · Ruta Express</option>
+              <option value="depart_co">Autorizar salida · Ruta Completa</option>
+              <option value="wait">Ampliar la espera en Garita</option>
+              <option value="hold">Retener en Garita (5 min más)</option>
+              <option value="prepare">Preparar salida (bus en cola)</option>
+              <option value="go_stop">Reforzar una parada</option>
+            </select>
+            <div id="dpExtra"></div>
+            <div class="hintbox" id="dpHint"></div>
+            <button class="btn" id="dpSend">Aplicar decisión</button>
+          </section>
+          <section class="card"><div class="card-h"><h2>Estado de la flota</h2><span class="pill mute">en vivo</span></div><div id="dpFleet"></div></section>
+        </div>
+        <section class="card"><div class="card-h"><h2>Decisiones registradas</h2></div><div class="tblwrap" id="ordLog"></div></section>
+      </section>
+
+      <section class="view" id="v-alert">
+        <p class="lead">Aquí Servicios Generales define cuándo el sistema debe avisar. Cuando se cumple una regla aparece la alerta en el centro de control y el coordinador decide si despacha un bus o pide reposición de bicicletas.</p>
+        <div class="grid2">
+          <section class="card" id="rulesCard"></section>
+          <div class="stack">
+            <section class="card"><div class="card-h"><h2>Alertas activas ahora</h2></div><div id="alList2"></div></section>
+            <section class="card"><div class="card-h"><h2>Reportar un problema técnico a GTSI</h2></div>
+              <p class="lead" style="margin-bottom:8px">Si un sensor, el mapa o la app fallan, avisa a GTSI: queda como incidencia en su consola.</p>
+              <select id="rpType" aria-label="Qué falla"><option>Sensor del bus</option><option>Mapa de concentración</option><option>App del estudiante</option><option>Estación de bicicletas</option><option>Otro</option></select>
+              <input type="text" id="rpText" maxlength="90" placeholder="Describe el problema" style="margin-top:8px">
+              <div class="row"><button class="btn sm" id="rpSend">Enviar a GTSI</button></div></section>
+            <section class="card"><div class="card-h"><h2>Probar las alertas</h2></div><p class="lead" style="margin-bottom:8px">Para la demostración: provoca una situación y mira cómo reacciona la consola.</p>
+              <div class="row" style="margin-top:0">
+                <button class="btn ghost sm" data-demo="crowd_fcnm">Multitud en FCNM</button>
+                <button class="btn ghost sm" data-demo="crowd_garita">Multitud en Garita</button>
+                <button class="btn ghost sm" data-demo="bikes">Pocas bicis en Garita</button>
+                <button class="btn ghost sm" data-demo="full">Un bus casi lleno</button>
+              </div></section>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="v-rutas"><div id="rutasBox"></div></section>
+      <section class="view" id="v-bici"><div id="biciBox"></div></section>
+      <section class="view" id="v-cam"><div id="camBox"></div></section>
+      <section class="view" id="v-stats"><div id="statsBox"></div></section>
+      <section class="view" id="v-prop"><div id="propBox"></div></section>
+    </div>
+  </div>
+</div>
+</div>
+<div id="toasts" aria-live="polite"></div>
+
+<script src="js/app.js"></script>
+</body>
+</html>
