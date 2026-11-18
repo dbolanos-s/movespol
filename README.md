@@ -4,7 +4,7 @@ Prototipo de MoveSpol, el sistema de transporte interno de ESPOL, en archivos HT
 
 | Archivo | Qué muestra |
 | --- | --- |
-| `prototipos/movespol-servicios-generales.html` | Consola de Servicios Generales |
+| `prototipos/movespol-servicios-generales.html` | Consola de Servicios Generales (Gerencia Administrativa), Sprint 1 y Sprint 2 con recorrido guiado |
 | `prototipos/movespol-estudiantes.html` | App del estudiante |
 
 Todos los datos son simulados.

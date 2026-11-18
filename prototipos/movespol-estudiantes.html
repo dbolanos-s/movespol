@@ -528,6 +528,7 @@ initSim("entrada");
    INTERFAZ DEL ESTUDIANTE
    ===================================================================== */
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+const PLATES={B1:"5093",B2:"5569",B3:"5096",B4:"5568",B5:"5097"};const uid=id=>PLATES[id]?"GEA-"+PLATES[id]:id.slice(1);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const KEY="movespol-estudiante-v3";
 const DEF={name:"Domenica Bolaños",id:"202012345",fac:"FIEC",auto:true,myStop:"garita",dest:null,notif:false,speed:6};
@@ -590,7 +591,7 @@ function returnText(b){
 }
 /* fila de bus para la hoja de una parada: llegada a ESA parada */
 function busRow(b,e){
-  return '<button class="busrow" data-bus="'+b.id+'"><span class="gwrap">'+glyph(b.type)+'</span><span class="bmeta"><span class="bt"><b>Bus '+b.id.slice(1)+"</b>"+routeChip(b.route)+'</span>'+
+  return '<button class="busrow" data-bus="'+b.id+'"><span class="gwrap">'+glyph(b.type)+'</span><span class="bmeta"><span class="bt"><b>Bus '+uid(b.id)+"</b>"+routeChip(b.route)+'</span>'+
    '<span class="bt3"><span>'+esc(busWhere(b))+'</span></span></span>'+
    '<span class="bright"><small>Llega</small><b class="num">'+(e<=0.5?"Ahora":etaMin(e))+"</b></span></button>";
 }
@@ -668,7 +669,7 @@ function buildMap(el,opt){
       g.style.opacity=(selB&&selB!==b)?0.4:1;
       $(".hd",g).setAttribute("transform","rotate("+ang.toFixed(0)+")");
       const sel=!mini&&((plan&&plan.bus===b.id)||selBus===b.id);g.classList.toggle("sel",sel);
-      if(sel){$(".nl text",g).textContent="Bus "+b.id.slice(1)+" · "+(b.route==="express"?"Express":"Completa");const w=Math.max(46,$(".nl text",g).textContent.length*7+18);const r=$(".nl rect",g);r.setAttribute("width",w);r.setAttribute("x",-w/2)}});
+      if(sel){$(".nl text",g).textContent="Bus "+uid(b.id)+" · "+(b.route==="express"?"Express":"Completa");const w=Math.max(46,$(".nl text",g).textContent.length*7+18);const r=$(".nl rect",g);r.setAttribute("width",w);r.setAttribute("x",-w/2)}});
   }
   const clampC=()=>{const cx=Math.max(100,Math.min(1050,view.x+view.w/2)),cy=Math.max(20,Math.min(640,view.y+view.h/2));view.x=cx-view.w/2;view.y=cy-view.h/2};
   function zoom(f){const cx=view.x+view.w/2,cy=view.y+view.h/2,nw=Math.max(240,Math.min(base.w*1.15,view.w*f));view.h=view.h*nw/view.w;view.w=nw;view.x=cx-view.w/2;view.y=cy-view.h/2;clampC();setVB();update()}
@@ -731,7 +732,7 @@ function busesHTML(){
   const arr=buses.slice().sort((a,b)=>{const ea=eta(a,o),eb=eta(b,o);if(ea==null&&eb==null)return a.qAt-b.qAt;if(ea==null)return 1;if(eb==null)return -1;return ea-eb});
   let h='<h3 class="sec">Buses <small>Toca uno para verlo en el mapa</small></h3>';
   const myStop=origin();arr.forEach(b=>{const on=selBus===b.id,eMy=eta(b,myStop);
-    h+='<div class="bsel'+(on?" on":"")+'" data-selbus="'+b.id+'" role="button" tabindex="0" aria-pressed="'+on+'"><span class="gwrap">'+glyph(b.type)+'</span><span class="evm"><span class="fl-t"><b>Bus '+b.id.slice(1)+"</b>"+(b.route?routeChip(b.route):'<span class="rchip co">En espera</span>')+(b.state==="boarding"?'<span class="nxt">Abordando</span>':nx===b?'<span class="nxt">Próximo a salir</span>':"")+'</span><small>'+esc(busWhere(b))+'</small></span><span class="evr"><b class="num">'+(eMy==null?"—":eMy<=0.5?"Ahora":etaMin(eMy))+"</b><small>a "+esc(stopName(myStop))+'</small><button class="mini-link" data-bus="'+b.id+'">Detalle</button></span></div>'});
+    h+='<div class="bsel'+(on?" on":"")+'" data-selbus="'+b.id+'" role="button" tabindex="0" aria-pressed="'+on+'"><span class="gwrap">'+glyph(b.type)+'</span><span class="evm"><span class="fl-t"><b>Bus '+uid(b.id)+"</b>"+(b.route?routeChip(b.route):'<span class="rchip co">En espera</span>')+(b.state==="boarding"?'<span class="nxt">Abordando</span>':nx===b?'<span class="nxt">Próximo a salir</span>':"")+'</span><small>'+esc(busWhere(b))+'</small></span><span class="evr"><b class="num">'+(eMy==null?"—":eMy<=0.5?"Ahora":etaMin(eMy))+"</b><small>a "+esc(stopName(myStop))+'</small><button class="mini-link" data-bus="'+b.id+'">Detalle</button></span></div>'});
   return h;
 }
 /* sugerencia: subir, esperar o no hay bus */
@@ -742,9 +743,9 @@ function advice(pm,x){
     return{k:"wait",t:q?"Espera: el siguiente bus sale en breve de Garita":"Espera: aún no hay un bus en camino para esta ruta",s:"Te avisamos aquí apenas haya uno disponible."};
   }
   const b=x.b,here=x.e<=0.5,mins=Math.max(1,Math.round(x.e/60));
-  if(here)return{k:"go",t:"Hay un bus en la parada: súbete ahora",s:"Bus "+b.id.slice(1)+" está en "+stopName(o)+"."};
-  if(x.e<=120)return{k:"soon",t:"Espera, tu bus ya viene",s:"Bus "+b.id.slice(1)+" llega en ≈ "+mins+" min."};
-  return{k:"wait",t:"Espera el bus "+b.id.slice(1),s:"Llega a "+stopName(o)+" en ≈ "+mins+" min."};
+  if(here)return{k:"go",t:"Hay un bus en la parada: súbete ahora",s:"Bus "+uid(b.id)+" está en "+stopName(o)+"."};
+  if(x.e<=120)return{k:"soon",t:"Espera, tu bus ya viene",s:"Bus "+uid(b.id)+" llega en ≈ "+mins+" min."};
+  return{k:"wait",t:"Espera el bus "+uid(b.id),s:"Llega a "+stopName(o)+" en ≈ "+mins+" min."};
 }
 function panelHTML(){
   const o=origin(),pm=planModel();plan=null;let h="";
@@ -760,7 +761,7 @@ function panelHTML(){
         plan={seg,alt:otherR?segFor(otherR,pm.o,pm.d):null,bus:b.id,e,mins:Math.max(1,Math.round(x.l/60)),route:pm.sel};
         const bs=R.stops.find(s=>s.id===pm.o);let trail=null;if(bs&&b.state==="moving")trail=segPts(R.P,b.s,bs.s);plan.trail=trail;
         const seq=[pm.o];let ri=R.stops.findIndex(s=>s.id===pm.o);for(let k=0;k<R.stops.length;k++){ri=(ri+1)%R.stops.length;seq.push(R.stops[ri].id);if(R.stops[ri].id===pm.d)break}
-        h+='<div class="plancard"><div class="adv '+adv.k+'"><b>'+esc(adv.t)+"</b><span>"+esc(adv.s)+'</span></div><div class="pl-bus"><span class="gwrap">'+glyph(b.type)+'</span><div><b>Bus '+b.id.slice(1)+'</b> '+routeChip(pm.sel)+'<small>'+status+'</small></div><b class="num big">'+(b.state==="boarding"&&pm.o==="garita"?Math.max(1,Math.ceil(b.timer/60))+" min":timeTxt(e))+"</b></div>"+occBar(b)+
+        h+='<div class="plancard"><div class="adv '+adv.k+'"><b>'+esc(adv.t)+"</b><span>"+esc(adv.s)+'</span></div><div class="pl-bus"><span class="gwrap">'+glyph(b.type)+'</span><div><b>Bus '+uid(b.id)+'</b> '+routeChip(pm.sel)+'<small>'+status+'</small></div><b class="num big">'+(b.state==="boarding"&&pm.o==="garita"?Math.max(1,Math.ceil(b.timer/60))+" min":timeTxt(e))+"</b></div>"+occBar(b)+
           '<div class="pl-steps">'+seq.map((id,i)=>'<span class="st'+(i===0?" o":i===seq.length-1?" d":"")+'"><i></i>'+esc(stopName(id))+"</span>").join("")+'</div><p class="pl-foot">Llegas a '+esc(stopName(pm.d))+" hacia las <b class=\"num\">"+fmtT(clock+x.arr/60)+"</b> · viaje de "+plan.mins+" min</p></div>";
       }else{
         h+='<div class="plancard"><div class="adv '+adv.k+'"><b>'+esc(adv.t)+"</b><span>"+esc(adv.s)+"</span></div></div>";
@@ -827,7 +828,7 @@ function openSheet(kind,id){sheet={kind,id};$("#sheetBg").classList.add("on");$(
 function closeSheet(){sheet=null;sheetMap=null;const b=$("#sheetBody");if(b)b.dataset.k="";$("#sheetBg").classList.remove("on");$("#sheet").classList.remove("on")}
 function busDetail(b){
   const R=b.route?ROUTES[b.route]:null;
-  let h='<div class="bd-head"><span class="gwrap big">'+glyph(b.type)+'</span><div><h2>Bus '+b.id.slice(1)+'</h2><p>Ubicación en tiempo real</p></div>'+(b.route?routeChip(b.route):"")+"</div>";
+  let h='<div class="bd-head"><span class="gwrap big">'+glyph(b.type)+'</span><div><h2>Bus '+uid(b.id)+'</h2><p>Ubicación en tiempo real</p></div>'+(b.route?routeChip(b.route):"")+"</div>";
   const ns=nextStopOf(b);
   h+='<div class="facts"><div><small>Estado</small><b>'+({boarding:"Abordando en Garita",dwell:"En parada",moving:"En recorrido",queue:"En espera en Garita"}[b.state])+'</b></div><div><small>Siguiente parada</small><b>'+(ns?esc(stopName(ns)):"—")+"</b></div></div>";
   if(R){h+='<h3 class="sec">Recorrido</h3><ol class="tl">';const nS=R.stops.length,start=b.state==="boarding"?0:b.state==="dwell"?(b.ri-1+nS)%nS:b.ri;
