@@ -426,11 +426,11 @@ body.ro .dz{cursor:default}body.ro .dz .chip{cursor:default}
 .ychips i{width:10px;height:10px;border-radius:3px;display:inline-block}
 .ygrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:10px}
 .yt{border:1px solid var(--line);border-radius:14px;padding:6px 8px 9px;background:linear-gradient(#fff,var(--soft));text-align:center;position:relative}
-.yt svg{width:100%;height:60px;display:block}
+.yt .gwrap{width:auto;margin:10px 0 4px}.yt .gly.g{width:78px;height:39px}.yt .gly.p{width:48px;height:39px}
 .yt b{display:block;font:800 12.5px var(--f-mono);color:var(--navy)}
 .yt small{display:block;font-size:11.5px}
 .yt.int{border-color:var(--blue2);background:linear-gradient(#fff,var(--sky))}
-.yt.int svg{animation:bob2 .6s ease-in-out infinite alternate}
+.yt.int .gwrap{animation:bob2 .6s ease-in-out infinite alternate}
 @keyframes bob2{to{transform:translateY(-2px)}}
 .yt.mnt{background:repeating-linear-gradient(135deg,#FFF3D1 0 8px,#fff 8px 16px);border-color:#E5B64A}
 .yt.dis{opacity:.82}
@@ -441,8 +441,6 @@ body.ro .dz{cursor:default}body.ro .dz .chip{cursor:default}
 
 .tlg{display:flex;gap:12px;align-items:center;background:var(--soft);border-radius:14px;padding:10px 14px;margin-bottom:12px}
 .tlg .tlbox{grid-auto-flow:column;margin-bottom:4px}
-.bt{width:66px;height:30px;display:block}.bt.mv{animation:bob2 .5s ease-in-out infinite alternate}
-.fb .gwrap{width:68px}
 .ptabs{display:flex;margin-bottom:16px;flex-wrap:wrap;gap:4px;width:max-content;max-width:100%}
 .ptabs button{position:relative;padding:0 16px;min-height:38px}
 .ptabs .pb{display:none;margin-left:8px;width:10px;height:10px;border-radius:50%;background:var(--conc);animation:lampp 1s ease-in-out infinite}
@@ -602,8 +600,8 @@ const V=2.7,DWELL=20,GPS_EVERY=15,STOP_EVERY=30,SIGNAL_LOST=60;
 /* ---------- Sprint 2 · Administrar la flota (HU-16, HU-17) ----------
    La Dirección decide qué unidades operan hoy en la ruta interna y, por franja horaria,
    cuántos buses salen, qué parte va en Express y cada cuánto sale un bus de Garita.
-   14 unidades: 10 buses + 4 busetas; 15 conductores (Entrevista 6:55–9:36). */
-const UNIT_DEF=[["B1","G"],["B2","G"],["B3","P"],["B4","G"],["B5","G"],["B6","P"],["B7","G"],["B8","G"],["B9","G"],["B10","G"],["B11","G"],["B12","G"],["B13","P"],["B14","P"]];
+   6 unidades: 4 buses grandes + 2 busetas; 15 conductores (Entrevista 6:55–9:36). */
+const UNIT_DEF=[["B1","G"],["B2","G"],["B3","P"],["B4","G"],["B5","G"],["B6","P"]];
 const UNIT_TYPE=Object.fromEntries(UNIT_DEF);
 const UST={int:"Ruta interna",srv:"Ruta de servidores",vin:"Vinculación / viaje",mnt:"Mantenimiento",dis:"Disponible"};
 const NEEDS_DRV={int:1,srv:1,vin:1};
@@ -617,14 +615,14 @@ const N_DRV=DRIVERS.length,drvName=d=>DRIVERS[d-1][0],drvTel=d=>DRIVERS[d-1][1],
 /* Plantillas con valores de ejemplo: buses por franja y operación del viernes por confirmar con DSG (N-05).
    Salida cada 5 min y Express solo en pico (Entrevista 2:02–6:51). */
 const TPL={
-  lj:{units:{B1:"int",B2:"int",B3:"int",B4:"int",B5:"int",B6:"int",B7:"srv",B8:"srv",B9:"srv",B10:"vin",B13:"vin",B11:"mnt",B12:"dis",B14:"dis"},
+  lj:{units:{B1:"int",B2:"int",B3:"int",B4:"int",B5:"int",B6:"int"},
     franjas:[{n:"Pico de entrada",a:"06:30",b:"08:30",buses:6,ex:70,int:5},{n:"Valle de la mañana",a:"08:30",b:"11:30",buses:5,ex:0,int:5},
       {n:"Pico del mediodía",a:"11:30",b:"13:30",buses:6,ex:50,int:5},{n:"Valle de la tarde",a:"13:30",b:"16:30",buses:4,ex:0,int:6},{n:"Salida",a:"16:30",b:"19:00",buses:6,ex:30,int:5}]},
-  vie:{units:{B1:"int",B2:"int",B4:"int",B5:"int",B7:"srv",B8:"srv",B9:"srv",B10:"vin",B11:"mnt",B3:"dis",B6:"dis",B12:"dis",B13:"dis",B14:"dis"},
+  vie:{units:{B1:"int",B2:"int",B4:"int",B5:"int",B3:"dis",B6:"dis"},
     franjas:[{n:"Pico de entrada",a:"06:30",b:"08:30",buses:4,ex:50,int:5},{n:"Mañana",a:"08:30",b:"13:30",buses:3,ex:0,int:8},{n:"Tarde",a:"13:30",b:"19:00",buses:2,ex:0,int:16}]}
 };
 const TPLN={lj:"Lunes a jueves",vie:"Viernes"};
-const OPS_KEY="movespol-ops-v1",clone=o=>JSON.parse(JSON.stringify(o));
+const OPS_KEY="movespol-ops-v2",clone=o=>JSON.parse(JSON.stringify(o));
 const OPS={today:"lj",units:{},drv:{},permiso:{},plans:{},cfg:{}};
 /* umbrales de alerta y capacidad (HU-14); la capacidad por tipo de bus se confirma con el sponsor (N-13) */
 const CFG_DEF={thrStop:30,thrOcc:90,waitG:5,capG:70,capP:30};
@@ -933,21 +931,8 @@ function buildMap(el){
    El mapa no se toca. Semáforo general, semáforo por parada, buses con placa GEA y ocupación en ventanas,
    patio de buses, alerta de coherencia con el plan y registro de cambios.
    Las paradas cuentan con las cámaras de seguridad (puntos por validar con DSG): ya no hay sensores en parada. */
-function shade(hex,k){const n=parseInt(hex.slice(1),16),f=c=>Math.max(0,Math.min(255,Math.round(k>1?c+(255-c)*(k-1):c*k)));return"rgb("+f(n>>16)+","+f(n>>8&255)+","+f(n&255)+")"}
-/* bus en 3/4: caja con techo, cara lateral con ventanas (encendidas según la ocupación) y ruedas */
-function busArt(type,o){o=o||{};const L=type==="G"?46:32,H=17,dx=8,dy=-5,n=type==="G"?6:4,col=o.col||"#1E4FD0",lit=o.lit||0,litc=o.litc||"#FFD76A",ww=(L-10)/n;let w="";
-  for(let i=0;i<n;i++)w+='<rect x="'+(-L/2+5+i*ww+1).toFixed(1)+'" y="'+(-H+3.5)+'" width="'+(ww-2.2).toFixed(1)+'" height="6.5" rx="1.4" fill="'+(i<lit?litc:"#CFE0FF")+'"'+(i<lit?"":' opacity=".8"')+"/>";
-  return'<ellipse cx="'+(dx/2)+'" cy="2" rx="'+(L/2+7)+'" ry="4.2" fill="rgba(11,27,63,.22)"/>'+
-   '<polygon points="'+(L/2)+","+(-H)+" "+(L/2+dx)+","+(-H+dy)+" "+(L/2+dx)+","+dy+" "+(L/2)+',0" fill="'+shade(col,.68)+'"/>'+
-   '<polygon points="'+(-L/2)+","+(-H)+" "+(L/2)+","+(-H)+" "+(L/2+dx)+","+(-H+dy)+" "+(-L/2+dx)+","+(-H+dy)+'" fill="'+shade(col,1.32)+'"/>'+
-   '<rect x="'+(-L/2)+'" y="'+(-H)+'" width="'+L+'" height="'+H+'" rx="4" fill="'+col+'"/><rect x="'+(-L/2)+'" y="-5.5" width="'+L+'" height="2" fill="#fff" opacity=".5"/>'+w+
-   '<circle cx="'+(-L/2+9)+'" cy="0" r="3.6" fill="#0B1B3F"/><circle cx="'+(L/2-9)+'" cy="0" r="3.6" fill="#0B1B3F"/><circle cx="'+(L/2+dx-1.6)+'" cy="-5" r="1.6" fill="#FFE27A"/>'}
-
-
 const stopLvl=id=>{const n=SIM.shown[id],c=SIM.cfg.thrStop;return n>=c?"r":n>=c*.7?"a":"g"};
 const tlDot=id=>'<i class="mtl '+stopLvl(id)+'"><b></b><b></b><b></b></i>';
-function busTile(b){const off=isOffline(b),pct=occPct(b),lv=occLevel(b),n=b.type==="G"?6:4,lit=b.pax>0?Math.max(1,Math.round(n*pct/100)):0,col=b.route==="express"?"#012363":b.route?"#1E4FD0":"#6F7FA6";
-  return'<svg class="bt'+(b.state==="moving"&&!off?" mv":"")+'" viewBox="-30 -22 78 30" aria-hidden="true">'+busArt(b.type,{col,lit,litc:off?"#9AA6BF":OCCC[lv]})+"</svg>"}
 /* semáforo general de la operación: rojo = alerta crítica por atender, ámbar = alerta de atención */
 function tlGenHTML(){const pend=pending(),lv=pend.some(a=>a.lvl==="crit")?"r":pend.some(a=>a.lvl==="warn")?"a":"g";
   return'<div class="tlg"><div class="tlbox" aria-hidden="true">'+["r","a","g"].map(k=>'<i class="l'+k+(k===lv?" on":"")+'"></i>').join("")+'</div><div class="tlt"><b>'+(lv==="g"?"Operación normal":lv==="a"?"Atención":"Crítico")+"</b><small>"+(pend.length?pend.length+(pend.length>1?" alertas por atender":" alerta por atender"):"Sin alertas por atender")+"</small></div></div>"}
@@ -983,7 +968,7 @@ const initials=n=>n.split(" ").slice(0,2).map(s=>s[0]).join("");
 function yardHTML(){const ord=["int","srv","vin","dis","mnt"];
   const L=UNIT_DEF.slice().sort((a,c)=>ord.indexOf(OPS.units[a[0]])-ord.indexOf(OPS.units[c[0]])||+a[0].slice(1)-+c[0].slice(1));
   return'<div class="ygrid">'+L.map(([id,t])=>{const st=OPS.units[id],d=OPS.drv[id],need=NEEDS_DRV[st],nod=st==="int"&&!d,n=t==="G"?6:4;
-    return'<div class="yt '+st+(nod?" nodrv":"")+'" title="'+esc(UST[st])+'"><svg viewBox="-34 -27 86 36" aria-hidden="true">'+busArt(t,{col:YCOL[st],lit:st==="int"&&d?n:st==="srv"||st==="vin"?Math.ceil(n/2):0,litc:"#FFD76A"})+"</svg>"+
+    return'<div class="yt '+st+(nod?" nodrv":"")+'" title="'+esc(UST[st])+'"><span class="gwrap" style="color:'+YCOL[st]+'">'+glyph(t)+"</span>"+
      (need?'<span class="dr'+(d?"":" none")+'" title="'+(d?esc(drvName(d)):"Sin conductor")+'">'+(d?initials(drvName(d)):"?")+"</span>":"")+
      "<b>"+(PLATES[id]?"GEA-"+PLATES[id]:"Bus "+id.slice(1))+"</b><small>"+esc(UST[st])+"</small></div>"}).join("")+"</div>"}
 function yardChips(){const c={};UNIT_DEF.forEach(([id])=>c[OPS.units[id]]=(c[OPS.units[id]]||0)+1);
@@ -1021,9 +1006,9 @@ function renderCtrl(){
    '<div class="kpi'+(pend?" crit":"")+'"><small>Alertas por atender</small><b>'+pend+"</b><span>"+(ALERTS.length-pend)+" en seguimiento</span></div>");
   put($("#alCount"),String(ALERTS.length));$("#alCount").className="pill "+(pend?"crit":"ok");
   put($("#tlGen"),tlGenHTML());put($("#alList"),alertHTML());put($("#selInfo"),selInfoHTML());
-  const F=franjaNow();put($("#fleetN"),intUnits().length+" de 14 unidades · "+F.n+(F.out?"":" · cada "+F.int+" min"));
+  const F=franjaNow();put($("#fleetN"),intUnits().length+" de "+UNIT_DEF.length+" unidades · "+F.n+(F.out?"":" · cada "+F.int+" min"));
   put($("#fleet"),SIM.buses.map(b=>{const lv=occLevel(b),off=isOffline(b);
-    return'<div class="fb" data-goto-bus="'+b.id+'" style="cursor:pointer"><span class="gwrap">'+busTile(b)+'</span><div><div class="t"><b>Bus '+bn(b)+"</b>"+routeChip(b.route)+'<span class="pill '+(off?"mute":lv==="ok"?"ok":lv==="high"?"warn":"crit")+'">'+(off?"Sin señal":OCCT[lv])+"</span></div>"+
+    return'<div class="fb" data-goto-bus="'+b.id+'" style="cursor:pointer"><span class="gwrap">'+glyph(b.type)+'</span><div><div class="t"><b>Bus '+bn(b)+"</b>"+routeChip(b.route)+'<span class="pill '+(off?"mute":lv==="ok"?"ok":lv==="high"?"warn":"crit")+'">'+(off?"Sin señal":OCCT[lv])+"</span></div>"+
      '<div class="bar2"><i class="l-'+lv+'" style="width:'+occPct(b)+'%"></i></div><small>'+esc(busWhere(b))+' · <span class="num">'+Math.floor(b.pax)+"/"+b.cap+"</span></small></div></div>"}).join(""));
   const ids=concSort==="n"?STOP_IDS.slice().sort((a,c)=>SIM.shown[c]-SIM.shown[a]):STOP_IDS;
   put($("#conc"),ids.map(id=>{const n=SIM.shown[id],alta=n>=SIM.cfg.thrStop,tr=trend(id);
@@ -1109,7 +1094,7 @@ function planIssues(plan,n){const out=plan.map(()=>[]);
 /* ---------- KPIs ---------- */
 const kpi=(s,b,sp,crit,txt)=>'<div class="kpi'+(crit?" crit":"")+(txt?" txt":"")+'"><small>'+s+"</small><b>"+b+"</b><span>"+sp+"</span></div>";
 function kpisHTML(){const F=franjaNow(),n=intUnits().length,asig=Object.keys(OPS.drv).length,perm=Object.keys(OPS.permiso).length,m=minInterval(F.buses,F.ex);
-  return kpi("Unidades en ruta interna",n+"/14",esc(TPLN[OPS.today])+" · "+(14-n)+" en otros servicios o libres",n<5)+
+  return kpi("Unidades en ruta interna",n+"/"+UNIT_DEF.length,esc(TPLN[OPS.today])+" · "+(UNIT_DEF.length-n)+" en otros servicios o libres",n<5)+
     kpi("Conductores asignados",asig+"/"+N_DRV,(N_DRV-asig-perm)+" disponibles · "+perm+" con permiso"+(UNIT_DEF.some(([id])=>NEEDS_DRV[OPS.units[id]]&&!OPS.drv[id])?" · hay buses sin conductor":""),UNIT_DEF.some(([id])=>OPS.units[id]==="int"&&!OPS.drv[id]))+
     kpi("Franja actual",esc(F.n),F.out?"sin plan para esta hora":F.a+"–"+F.b+" · "+F.buses+" buses · "+F.ex+" % Express",false,true)+
     kpi("Salida desde Garita","cada "+F.int+" min","o al llenarse"+(m?" · mínimo sostenible "+m+" min":""))}
@@ -1159,7 +1144,7 @@ function rowsHTML(k){const plan=draftOf(k),ro=canEdit()?"":" disabled";
   plan.map((f,i)=>'<div class="fj" data-fj="'+i+'">'+
     '<div><span class="ml">Franja horaria</span><input type="text" data-f="n" data-i="'+i+'"'+ro+' value="'+esc(f.n)+'" aria-label="Nombre de la franja"></div>'+
     '<div><span class="ml">Desde – hasta</span><div class="hr"><input type="time" data-f="a" data-i="'+i+'"'+ro+' value="'+f.a+'" aria-label="Inicio"><span>–</span><input type="time" data-f="b" data-i="'+i+'"'+ro+' value="'+f.b+'" aria-label="Fin"></div></div>'+
-    '<div><span class="ml">Buses en servicio</span><input type="number" min="1" max="14" data-f="buses" data-i="'+i+'"'+ro+' value="'+f.buses+'" aria-label="Buses en servicio"></div>'+
+    '<div><span class="ml">Buses en servicio</span><input type="number" min="1" max="6" data-f="buses" data-i="'+i+'"'+ro+' value="'+f.buses+'" aria-label="Buses en servicio"></div>'+
     '<div><span class="ml">% de buses en Express</span><div class="hr"><input type="range" min="0" max="100" step="10" data-f="ex" data-i="'+i+'"'+ro+' value="'+f.ex+'" aria-label="Porcentaje de buses en Ruta Express"><b class="num" data-exv="'+i+'">'+f.ex+" %</b></div></div>"+
     '<div><span class="ml">Sale un bus cada</span><div class="hr"><span>cada</span><input type="number" min="1" max="30" data-f="int" data-i="'+i+'"'+ro+' value="'+f.int+'" aria-label="Minutos entre salidas"><span>min</span></div></div>'+
     "<div>"+(ro?"":'<button class="x" data-fdel="'+i+'" aria-label="Eliminar franja"'+(plan.length<2?" disabled":"")+">×</button>")+"</div>"+
@@ -1179,7 +1164,7 @@ function refreshPlan(){const k=PLAN.edit,plan=draftOf(k),iss=planIssues(plan,uni
 /* ---------- HU-18 · planificador «qué pasa si» ----------
    La vuelta se mide de salida a salida en Garita (incluye el abordaje): mínimo sostenible = vuelta ÷ buses. */
 const PL={buses:6,vc:Math.round(LAP.completa+5),ve:Math.round(LAP.express+5),ex:70,int:5,dem:600};
-const PL_LIM={buses:[1,14],vc:[5,60],ve:[5,60],ex:[0,100],int:[1,30],dem:[0,3000]};
+const PL_LIM={buses:[1,6],vc:[5,60],ve:[5,60],ex:[0,100],int:[1,30],dem:[0,3000]};
 const dec=n=>(Math.round(n*10)/10).toString().replace(".",",");
 function plFromNow(){const F=franjaNow();Object.assign(PL,{buses:Math.max(1,F.buses),ex:F.ex,int:F.int})}
 function plCalc(){const v=PL.ex/100*PL.ve+(1-PL.ex/100)*PL.vc,min=v/PL.buses,ef=Math.max(PL.int,min),cap=CAP.G,
@@ -1239,7 +1224,7 @@ function loadTemplate(k){if(!canEdit())return denyEdit();OPS.today=k;OPS.units=c
   opsChanged("Plantilla del día: "+TPLN[k]+" ("+intUnits().length+" unidades en ruta interna)");toast("Plantilla "+TPLN[k],intUnits().length+" unidades en ruta interna · "+franjaNow().n)}
 function setF(i,key,val){if(!canEdit())return denyEdit();const k=PLAN.edit;if(!PLAN.draft[k])PLAN.draft[k]=clone(OPS.plans[k]);const f=PLAN.draft[k][i];if(!f)return;
   if(key==="n"||key==="a"||key==="b")f[key]=val;
-  else{const lim={buses:[1,14],ex:[0,100],int:[1,30]}[key];f[key]=Math.max(lim[0],Math.min(lim[1],Math.round(+val)||lim[0]))}
+  else{const lim={buses:[1,6],ex:[0,100],int:[1,30]}[key];f[key]=Math.max(lim[0],Math.min(lim[1],Math.round(+val)||lim[0]))}
   if(key==="ex")put($('[data-exv="'+i+'"]'),f.ex+" %");PLAN.note="";refreshPlan()}
 function savePlan(){if(!canEdit())return denyEdit();const k=PLAN.edit,plan=draftOf(k),iss=planIssues(plan,unitsFor(k));
   if(iss.some(l=>l.some(x=>!x.soft))){if(iss.some(l=>l.some(x=>x.fix)))PLAN.warned=true;
@@ -1326,7 +1311,7 @@ const TOUR_MODES={
   S1:{t:"Sprint 1 · Ver la operación",d:"Mapa en vivo, ocupación de cada bus, concentración por parada y alertas con acción sugerida.",min:3,
     chk:["Buses en el mapa con ruta, sentido y ocupación","Semáforo único de ocupación","Concentración por parada con tendencia","Alerta con acción sugerida y seguimiento","Detalle de parada con próximos buses y espera"]},
   S2:{t:"Sprint 2 · Administrar la flota",d:"Roles, flota del día, conductores con contacto, liberar buses, franjas horarias, planificador «qué pasa si», umbrales y plantilla del viernes.",min:5,
-    chk:["Roles Administrador y Supervisor (solo lectura)","Flota del día: 14 unidades y liberar buses","Conductores con nombre y teléfono, asignados arrastrando o con dos toques","Franjas con buses, % Express y frecuencia sostenible","Planificador «qué pasa si» con fórmulas visibles","Umbrales de alerta que se aplican al instante","Plantillas lunes a jueves y viernes"]}
+    chk:["Roles Administrador y Supervisor (solo lectura)","Flota del día: 6 unidades y liberar buses","Conductores con nombre y teléfono, asignados arrastrando o con dos toques","Franjas con buses, % Express y frecuencia sostenible","Planificador «qué pasa si» con fórmulas visibles","Umbrales de alerta que se aplican al instante","Plantillas lunes a jueves y viernes"]}
 };
 const TOUR_STEPS=[
   {id:"hola",modal:true,t:"Bienvenido a MoveSpol",b:"Hoy la Dirección de Servicios Generales se entera de las aglomeraciones por llamadas de Seguridad Física y coordina a los conductores sin que puedan usar el celular. Elige qué recorrido quieres ver."},
@@ -1335,7 +1320,7 @@ const TOUR_STEPS=[
   {id:"mapa",sp:"S1",target:"[data-tour=map]",view:"ctrl",t:"Mapa en vivo del campus",b:"Cada rectángulo es un bus de la ruta interna: la flecha indica el sentido, la «E» la Ruta Express y el punto de color su ocupación. En cada parada ves cuántos estudiantes esperan.",pain:"Hoy no se sabe dónde está cada bus sin llamar a nadie."},
   {id:"tocabus",sp:"S1",target:"[data-tour=map]",view:"ctrl",t:"Elige un bus",b:"Toca cualquier bus en el mapa para ver su detalle.",todo:"Toca un bus en el mapa",check:()=>APP.selBus!=null},
   {id:"detbus",sp:"S1",target:"[data-tour=detail]",view:"ctrl",t:"Detalle del bus",b:"La ocupación llega del contador de la puerta (dos haces infrarrojos y un sensor de puerta) y la posición del GPS instalado en la unidad, no del celular del conductor.",pain:"El GPS va en el bus: se protege la privacidad del conductor."},
-  {id:"flota",sp:"S1",target:"[data-tour=fleet]",view:"ctrl",t:"Flota en ruta interna",b:"Las unidades que DSG asignó hoy a la ruta interna, de un total de 14 (se configuran en Flota y operación). El semáforo verde, amarillo y rojo es el mismo que verá el estudiante en la app.",pain:"Solo hay 5 a 6 conductores para la ruta interna."},
+  {id:"flota",sp:"S1",target:"[data-tour=fleet]",view:"ctrl",t:"Flota en ruta interna",b:"Las unidades que DSG asignó hoy a la ruta interna, de un total de 6 (se configuran en Flota y operación). El semáforo verde, amarillo y rojo es el mismo que verá el estudiante en la app.",pain:"Solo hay 5 a 6 conductores para la ruta interna."},
   {id:"conc",sp:"S1",target:"[data-tour=conc]",view:"ctrl",t:"Concentración por parada",b:"Cada parada reporta un índice estimado cada 30 segundos con las cámaras de la parada (puntos por validar con DSG). El mini semáforo de cada fila cambia al acercarse al umbral.",pain:"Hoy dependen de que guardias o cámaras de Seguridad Física avisen."},
   {id:"evento",sp:"S1",target:"#simbar",t:"Provoquemos una aglomeración",b:"Simulemos que termina una clase y llega mucha gente a FCNM. Cuando la parada reporte su índice, aparecerá la alerta.",todo:"Provoca una multitud en FCNM",
     extra:()=>'<button class="btn sm" data-tour-act="crowd">Provocar multitud en FCNM</button>',check:()=>APP.alerts.some(a=>a.key==="c:fcnm")},
@@ -1350,7 +1335,7 @@ const TOUR_STEPS=[
     extra:()=>'<button class="btn sm" data-tour-act="role:sup">Cambiar a Supervisor</button>'},
   {id:"ro",sp:"S2",target:"[data-tour=opgrid]",view:"plan",t:"Modo solo lectura",b:"Como Supervisor ves la flota, los conductores y las franjas, pero los controles están bloqueados y no aparece «Atender» en las alertas. Vuelve al rol Administrador para seguir.",todo:"Vuelve al rol Administrador",check:()=>APP.role==="adm",
     extra:()=>'<button class="btn sm" data-tour-act="role:adm">Volver a Administrador</button>'},
-  {id:"dia",sp:"S2",target:"[data-tour=day]",view:"plan",t:"Flota del día",b:"Las 14 unidades con su estado de hoy: ruta interna, ruta de servidores, vinculación, mantenimiento o disponible. La consola solo simula las que están en ruta interna y tienen conductor.",pain:"Solo 5 a 6 conductores van a la ruta interna; el resto cubre otros servicios."},
+  {id:"dia",sp:"S2",target:"[data-tour=day]",view:"plan",t:"Flota del día",b:"Las 6 unidades con su estado de hoy: ruta interna, ruta de servidores, vinculación, mantenimiento o disponible. La consola solo simula las que están en ruta interna y tienen conductor.",pain:"Solo 5 a 6 conductores van a la ruta interna; el resto cubre otros servicios."},
   {id:"cond",sp:"S2",target:"[data-tour=drivers]",view:"plan",t:"Conductores con contacto",b:"Cada conductor con su nombre y teléfono, agrupados en disponibles, asignados y con permiso. El ícono de persona indica conductor asignado; el de «sin persona», un bus sin conductor.",pain:"No usan el celular mientras manejan; en una emergencia detienen el bus y contestan fuera de él."},
   {id:"asigna",sp:"S2",target:"[data-tour=opgrid]",view:"plan",t:"Asigna un conductor",b:"Arrastra a Héctor Pincay (disponible) hasta el Bus 1, o tócalo y luego toca el Bus 1. Como el Bus 1 ya tiene conductor, Héctor lo reemplaza y el anterior queda disponible.",todo:"Asigna a Héctor Pincay al Bus 1",check:()=>OPS.drv.B1===12,
     extra:()=>'<button class="btn sm" data-tour-act="assign">Hacerlo por mí</button>'},
