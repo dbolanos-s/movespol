@@ -49,3 +49,5 @@ app-estudiantes/ios/Pods/
 # Editor / sistema
 .DS_Store
 Thumbs.db
+
+.vs/
