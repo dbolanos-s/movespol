@@ -1,0 +1,790 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>MoveSpol · Consola de movilidad</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Montserrat:wght@700;800&display=swap" rel="stylesheet">
+<style>
+/* Design system MoveSpol heredado de movespol-gerencia_v1.html (no editar: extender en app.css) */
+:root{color-scheme:light;
+ --navy:#012363;--blue:#1E4FD0;--blue2:#3B6FE8;--sky:#E8EFFF;--sky2:#D3E1FF;--ink:#0B1B3F;--muted:#5A6788;--line:#E3E8F2;--soft:#F4F7FC;--bg:#F4F7FC;--conc:#E11D48;
+ --ok:#14753F;--okbg:#E3F6EA;--warn:#8A5A00;--warnbg:#FDF1CF;--crit:#A3121F;--critbg:#FCE3E5;
+ --f-head:"Montserrat","Figtree",system-ui,sans-serif;--f-body:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;--f-mono:"JetBrains Mono",ui-monospace,monospace}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit;border:0;background:none;outline:0;margin:0}
+button{cursor:pointer}button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:8px}
+h1,h2,h3,p{margin:0}small{color:var(--muted);font-size:12.5px}
+.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.shell{display:grid;grid-template-columns:248px minmax(0,1fr);height:100vh}
+.side{background:#fff;border-right:1px solid var(--line);display:flex;flex-direction:column;padding:14px 12px;gap:4px;overflow-y:auto}
+.logo{height:34px;width:auto;margin:4px 8px 16px;align-self:flex-start}
+.nv{display:flex;align-items:center;gap:11px;min-height:42px;padding:0 12px;border-radius:12px;color:var(--muted);font-weight:700;font-size:14px;text-align:left;width:100%;white-space:nowrap}
+.nv svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.nv:hover{background:var(--soft)}
+.nv.on{background:var(--sky);color:var(--navy)}
+.nv .bd{margin-left:auto;background:var(--conc);color:#fff;border-radius:999px;font-size:11px;padding:1px 8px;font-family:var(--f-mono)}
+.sidefoot{margin-top:auto;padding:12px 10px 4px;font-size:12px;color:var(--muted);border-top:1px solid var(--line)}
+.sidefoot b{display:block;color:var(--navy);font-size:13px}
+.main{display:flex;flex-direction:column;min-width:0;height:100vh}
+.bar{display:flex;align-items:center;gap:12px;padding:10px 24px;background:#fff;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.bar h1{font:800 21px var(--f-head);letter-spacing:-.02em;color:var(--navy);margin-right:auto}
+.seg{display:inline-flex;background:var(--soft);border-radius:12px;padding:3px}
+.seg button{min-height:32px;padding:0 12px;border-radius:9px;font-weight:700;font-size:13px;color:var(--muted)}
+.seg button.on{background:var(--navy);color:#fff}
+.chipbtn{min-height:34px;padding:0 12px;border-radius:10px;background:var(--soft);font-weight:700;font-size:13px;color:var(--navy)}
+.clock{font-size:14px;font-weight:700;color:var(--navy);background:var(--soft);padding:6px 12px;border-radius:999px}
+.bell{position:relative;width:38px;height:38px;border-radius:50%;background:var(--soft);display:grid;place-items:center}
+.bell svg{width:19px;height:19px;fill:none;stroke:var(--navy);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.bell b{position:absolute;top:-3px;right:-3px;background:var(--conc);color:#fff;border-radius:999px;font:700 10.5px var(--f-mono);padding:1px 6px;min-width:18px;text-align:center}
+.who{display:flex;align-items:center;gap:9px;font-size:12.5px;line-height:1.2}
+.who i{width:34px;height:34px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font:800 12px var(--f-head);font-style:normal}
+.who b{display:block;font-size:13px;color:var(--navy)}
+#views,#gviews{flex:1;overflow-y:auto;padding:20px 24px 48px}
+.view,.gview{display:none}.view.on,.gview.on{display:block}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 2px 10px rgba(1,35,99,.04);min-width:0}
+.card-h{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+h2{font:800 16px var(--f-head);color:var(--navy);letter-spacing:-.01em}
+h3{font:800 13px var(--f-head);color:var(--navy);margin:14px 0 6px}
+.lead{color:var(--muted);font-size:14px;max-width:70ch;margin-bottom:14px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;margin-bottom:16px}
+.grid2.even{grid-template-columns:repeat(2,minmax(0,1fr))}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:16px}
+.stack{display:grid;gap:16px;margin-bottom:16px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:16px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px 16px}
+.kpi small{display:block;font-weight:700;letter-spacing:.03em;text-transform:uppercase;font-size:11px}
+.kpi b{display:block;font:700 30px/1.2 var(--f-mono);color:var(--navy)}
+.kpi span{font-size:12.5px;color:var(--muted)}
+.kpi.crit{border-color:#F4B8BE;background:#FFF6F7}.kpi.crit b{color:var(--conc)}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--sky);color:var(--navy);white-space:nowrap}
+.pill.ok{background:var(--okbg);color:var(--ok)}.pill.warn{background:var(--warnbg);color:var(--warn)}.pill.crit{background:var(--critbg);color:var(--crit)}.pill.mute{background:var(--soft);color:var(--muted)}
+.pill.dark{background:var(--navy);color:#fff}
+.rchip{display:inline-flex;align-items:center;font-size:11px;font-weight:700;padding:2px 9px;border-radius:6px;white-space:nowrap}
+.rchip.co{color:var(--navy);background:var(--sky)}.rchip.ex{color:#fff;background:var(--navy)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 18px;border-radius:12px;background:var(--navy);color:#fff;font-weight:700;font-size:14px;gap:8px}
+.btn.sm{min-height:34px;padding:0 12px;font-size:13px;border-radius:10px}
+.btn.ghost{background:var(--sky);color:var(--navy)}
+.btn.warn{background:var(--conc)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+/* mapa */
+.mapbox{border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#F4F5F2;aspect-ratio:920/590;position:relative}
+.mapbox svg{display:block;width:100%;height:100%}
+.legend{display:flex;gap:12px;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.rl.co{stroke:var(--blue2)}.rl.ex{stroke:var(--navy)}
+.fl{font:800 10.5px var(--f-head);text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke-width:2.4px;pointer-events:none}
+.lk{font:italic 700 10px var(--f-body);fill:#3F6DB5;text-anchor:middle;pointer-events:none}
+.stp{cursor:pointer}.stp .node{fill:var(--navy);stroke:#fff;stroke-width:2.4}.stp .halo{fill:#fff;opacity:.95}
+.stp .ring{fill:none;stroke:var(--conc);stroke-width:3;opacity:0}
+.stp.alta .ring{opacity:1;animation:rp 1.6s infinite}
+@keyframes rp{0%{r:10px;opacity:.9}100%{r:26px;opacity:0}}
+.stp.sel .halo{fill:var(--blue2)}
+.sdot{fill:var(--conc);stroke:#fff;stroke-width:1.4;opacity:0;transition:opacity .4s}
+.slab{font:800 10.5px var(--f-body);fill:var(--navy);paint-order:stroke;stroke:#fff;stroke-width:3.6px;stroke-linejoin:round;pointer-events:none}
+.bdg{pointer-events:none}.bdg rect{fill:var(--navy)}.bdg text{font:800 10px var(--f-mono);fill:#fff;text-anchor:middle}.bdg.alta rect{fill:var(--conc)}
+.bpin{cursor:pointer}.bpin .bb{fill:var(--navy);stroke:#fff;stroke-width:2.2;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))}.bpin text{font:800 10px var(--f-mono);fill:#fff;text-anchor:middle;pointer-events:none}
+.bpin.sel .bb{fill:var(--blue)}
+.bpin .hd path{fill:var(--navy);stroke:#fff;stroke-width:1.5;stroke-linejoin:round}.bpin.stopped .hd{display:none}
+.bpin .eb{display:none}.bpin.exp .eb{display:block}.bpin .eb circle{fill:#fff;stroke:var(--navy);stroke-width:1.6}.bpin .eb text{font:800 8px var(--f-body);fill:var(--navy)}
+.bkm .bc{fill:var(--blue);stroke:#fff;stroke-width:2}.bkm rect{fill:#fff;stroke:var(--blue);stroke-width:1.4}.bkm text{font:800 10px var(--f-mono);fill:var(--navy);text-anchor:middle}.bkm.low .bc{fill:var(--conc)}.bkm.low rect{stroke:var(--conc)}
+.seli{margin-top:12px;padding:12px;border-radius:14px;background:var(--soft);font-size:13.5px}
+.seli-h{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px}.seli-h b{font:800 16px var(--f-head);color:var(--navy)}
+/* alertas */
+.al{display:grid;grid-template-columns:auto 1fr;gap:10px;padding:12px;border-radius:14px;border:1px solid var(--line);margin-bottom:8px;background:#fff}
+.al .ic{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--sky);color:var(--navy)}
+.al .ic svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.al b{display:block;font-size:14.5px;color:var(--navy)}.al p{font-size:13px;color:var(--muted)}
+.al.warn{background:#FFF8E6;border-color:#F4DDA0}.al.warn .ic{background:var(--warnbg);color:var(--warn)}
+.al.crit{background:#FDECEE;border-color:#F4B8BE}.al.crit .ic{background:var(--critbg);color:var(--crit)}
+.al.done{opacity:.6}
+.empty{padding:22px 10px;text-align:center;color:var(--muted);font-size:14px}
+/* flota */
+.fb{display:grid;grid-template-columns:auto 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);align-items:center}
+.fb:last-child{border-bottom:0}
+.fb .t{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.fb .t b{font-size:14.5px}
+.gwrap{display:flex;align-items:center;justify-content:center;width:56px;flex:none;color:var(--navy)}
+.gly{display:block}.gly.g{width:52px;height:26px}.gly.p{width:32px;height:26px}
+.bar2{height:7px;border-radius:7px;background:var(--sky);overflow:hidden;margin:6px 0 3px}.bar2 i{display:block;height:100%;border-radius:7px;background:#22A55B;transition:width .6s}
+.bar2 i.l-high{background:#F2B01E}.bar2 i.l-full{background:#DC2F3F}.bar2 i.blue{background:var(--blue)}
+.cr{display:grid;grid-template-columns:62px 1fr 34px;gap:8px;align-items:center;font-size:13px;margin:7px 0}
+.cr .trk{height:9px;border-radius:9px;background:var(--sky);position:relative}.cr .trk i{display:block;height:100%;border-radius:9px;background:var(--blue)}.cr .trk i.alta{background:var(--conc)}.cr .trk u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--navy);opacity:.5}
+.cr b{color:var(--navy)}
+.ev{display:grid;grid-template-columns:48px 1fr;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);font-size:13px}
+.ev:last-child{border-bottom:0}.ev .num{color:var(--muted);font-size:12px}
+/* tablas */
+.tbl{width:100%;border-collapse:collapse;font-size:13.5px}
+.tbl th{text-align:left;font-size:11.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);padding:6px 8px;border-bottom:1px solid var(--line)}
+.tbl td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tbl tr:last-child td{border-bottom:0}
+.tblwrap{overflow-x:auto}
+.ck{color:var(--ok);font-weight:800}.nk{color:#B4BED6}
+/* formularios */
+label.lbl{display:block;font-size:12px;font-weight:700;color:var(--muted);margin:14px 0 6px;letter-spacing:.02em;text-transform:uppercase}
+input[type=text],input[type=number],select{height:42px;border:1px solid var(--line);border-radius:12px;padding:0 12px;font-size:15px;background:#fff;color:var(--ink);font-weight:500;width:100%}
+select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%235A6788' stroke-width='2'%3E%3Cpath d='m1 1 5 5 5-5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center}
+input:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px var(--sky)}
+input[type=range]{accent-color:var(--blue);width:100%}
+.busseg{display:flex;gap:8px;flex-wrap:wrap}
+.busseg button{flex:1;min-width:120px;text-align:left;padding:8px 12px;border-radius:12px;border:1.5px solid var(--line);background:#fff}
+.busseg button b{display:block;font:800 14px var(--f-head);color:var(--navy)}.busseg button small{display:block;font-size:11.5px}
+.busseg button.on{border-color:var(--navy);background:var(--sky)}
+.hintbox{margin:10px 0;font-size:12.5px;color:var(--muted)}
+.rule{display:grid;grid-template-columns:minmax(0,1fr) minmax(160px,230px);gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.rule:last-child{border-bottom:0}.rule b{display:block;font-size:14.5px;color:var(--navy)}.rule small{display:block;margin-top:1px}
+.rctl{display:flex;align-items:center;gap:10px}.rv{min-width:74px;text-align:right;font-weight:700;color:var(--navy);font-size:13px}
+.sw{width:50px;height:30px;border-radius:30px;background:#C9D3E8;position:relative;flex:none;transition:background .2s}.sw i{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
+.sw[aria-checked=true]{background:var(--blue)}.sw[aria-checked=true] i{transform:translateX(20px)}
+.swrow{justify-content:flex-end}
+/* selector de interfaces */
+#modes{height:52px;background:var(--navy);display:flex;align-items:center;justify-content:center;padding:0 16px;position:relative;z-index:40}
+#modes .mt{position:absolute;left:20px;color:#9FB0D6;font:700 12px var(--f-head);letter-spacing:.08em;text-transform:uppercase}
+#modes .mseg{display:flex;gap:4px;background:rgba(255,255,255,.12);border-radius:12px;padding:3px}
+#modes button{min-height:36px;padding:0 18px;border-radius:9px;font-weight:700;font-size:13.5px;color:#C9D6F5;white-space:nowrap}
+#modes button.on{background:#fff;color:var(--navy)}
+.page{display:none}.page.on{display:block}
+.stuwrap{height:100vh;display:flex;align-items:center;justify-content:center;gap:56px;padding:18px;background:var(--bg)}
+.phone{width:392px;max-width:100%;height:min(844px,calc(100vh - 92px));border:10px solid #0B1B3F;border-radius:40px;overflow:hidden;background:#fff;box-shadow:0 18px 50px rgba(1,35,99,.28);flex:none}
+.phone iframe{display:block;width:100%;height:100%;border:0}
+.stuinfo{max-width:340px}.stuinfo h2{font-size:22px;margin-bottom:8px}.stuinfo p{color:var(--muted);margin-bottom:12px}
+.stuinfo ul{margin:0 0 12px;padding-left:18px;color:var(--ink);font-size:14px}.stuinfo li{margin:5px 0}
+/* toasts */
+#toasts{position:fixed;right:18px;bottom:18px;z-index:50;display:grid;gap:8px;width:min(360px,calc(100vw - 36px));pointer-events:none}
+.toast{background:var(--ink);color:#fff;border-radius:14px;padding:11px 14px;font-size:13.5px;display:grid;gap:2px;border-left:5px solid var(--blue2);box-shadow:0 8px 22px rgba(0,0,0,.28);animation:slide .3s ease}
+.toast.warn{border-left-color:#F2B01E}.toast.crit{border-left-color:#E11D48}.toast.ok{border-left-color:#32D26A}
+.toast b{font-size:14px}.toast span{opacity:.88}
+@keyframes slide{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
+/* rutas */
+.chain{display:flex;flex-wrap:wrap;align-items:center;gap:6px 0;margin:10px 0}
+.chain span{font-size:13px;font-weight:700;color:var(--navy);display:inline-flex;align-items:center}
+.chain span::after{content:"→";color:#9FB0D6;margin:0 8px;font-weight:400}.chain span:last-child::after{display:none}
+/* bici */
+.bign{font:700 44px/1.1 var(--f-mono);color:var(--navy)}
+/* propuestas */
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tags button{min-height:34px;padding:0 14px;border-radius:999px;background:#fff;border:1.5px solid var(--sky2);font-weight:700;font-size:13px;color:var(--navy)}
+.tags button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.pcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.pc{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.pc b{font:800 14.5px/1.3 var(--f-head);color:var(--navy)}.pc p{font-size:13.5px;color:var(--muted)}
+.pc .meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto}
+.note{padding:12px 14px;border-radius:12px;background:var(--warnbg);color:var(--warn);font-size:13.5px;margin:10px 0}
+.splash-note{font-size:12px;color:var(--muted);margin-top:8px}
+@media(max-width:1180px){.grid3{grid-template-columns:repeat(2,minmax(0,1fr))}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){
+ #modes .mt{display:none}#modes button{padding:0 11px;font-size:12.5px}.stuinfo{display:none}
+ .shell{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);height:100vh}
+ .side{flex-direction:row;border-right:0;border-bottom:1px solid var(--line);padding:8px;overflow-x:auto;overflow-y:hidden;align-items:center}
+ .logo{height:26px;margin:0 8px 0 4px}.nv{width:auto;min-height:38px;padding:0 12px}.nv .bd{margin-left:6px}.sidefoot{display:none}
+ .main{height:auto;min-height:0;overflow:hidden}
+ .grid2,.grid2.even,.grid3{grid-template-columns:1fr}
+ .bar{padding:10px 14px}.who{display:none}#views,#gviews{padding:14px 14px 40px}
+ .rule{grid-template-columns:1fr}
+}
+@media(max-width:560px){.kpis{grid-template-columns:1fr 1fr;gap:10px}.kpi b{font-size:24px}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* ===== Extensiones v2 (Sprint 1) sobre el design system ===== */
+html,body{overflow:hidden}
+.app{display:flex;flex-direction:column;height:100vh}
+.app .shell{flex:1;min-height:0;height:auto}
+.app .main,.app .side{height:auto;min-height:0}
+/* barra de simulación: separada visualmente del producto */
+#simbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-height:52px;padding:8px 16px;background:var(--navy);color:#C9D6F5;position:relative;z-index:30}
+#simbar .tag{font:700 11px var(--f-head);letter-spacing:.1em;text-transform:uppercase;color:#9FB0D6;padding:4px 8px;border:1px dashed rgba(159,176,214,.6);border-radius:8px}
+#simbar .mseg{display:flex;gap:3px;background:rgba(255,255,255,.12);border-radius:12px;padding:3px}
+#simbar .mseg button{min-height:32px;padding:0 12px;border-radius:9px;font-weight:700;font-size:13px;color:#C9D6F5;white-space:nowrap}
+#simbar .mseg button.on{background:#fff;color:var(--navy)}
+#simbar .sbtn{min-height:34px;padding:0 12px;border-radius:10px;background:rgba(255,255,255,.12);font-weight:700;font-size:13px;color:#fff;display:inline-flex;align-items:center;gap:6px}
+#simbar .sbtn:hover{background:rgba(255,255,255,.2)}
+#simbar select{height:34px;width:auto;border-radius:10px;background-color:rgba(255,255,255,.12);border:0;color:#fff;font-size:13px;font-weight:700;padding:0 34px 0 12px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23C9D6F5' stroke-width='2'%3E%3Cpath d='m1 1 5 5 5-5'/%3E%3C/svg%3E")}
+#simbar select option{color:var(--ink)}
+#simbar .sp{flex:1}
+#tourBtn{min-height:36px;padding:0 16px;border-radius:999px;background:#fff;color:var(--navy);font-weight:800;font-size:13.5px;display:inline-flex;align-items:center;gap:8px}
+#tourBtn i{font-style:normal;font:700 11px var(--f-mono);background:var(--sky);border-radius:999px;padding:2px 8px}
+#tourBtn.done i{background:var(--okbg);color:var(--ok)}
+/* encabezado */
+.live{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:700;color:var(--ok);background:var(--okbg);padding:5px 11px;border-radius:999px}
+.live b{width:8px;height:8px;border-radius:50%;background:#22A55B;animation:blink 1.4s infinite}
+.live.paused{color:var(--muted);background:var(--soft)}.live.paused b{background:#B4BED6;animation:none}
+@keyframes blink{50%{opacity:.25}}
+/* navegación por sprint */
+.nv .sbd{margin-left:auto;font:700 10.5px var(--f-mono);color:var(--muted);background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:1px 7px}
+.nv.on .sbd{background:#fff}
+.navsec{font:700 10.5px var(--f-head);letter-spacing:.08em;text-transform:uppercase;color:#9FB0D6;margin:12px 12px 4px}
+/* mapa */
+.bpin.off .bb{fill:#9AA6BF}.bpin.off .hd{display:none}
+.bpin .occ{stroke:#fff;stroke-width:1.6}
+.stp.selpulse .halo{fill:var(--conc)}
+.maptools{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
+/* concentración */
+.cr2{display:grid;grid-template-columns:78px 1fr 64px 40px;gap:8px;align-items:center;font-size:13px;padding:5px 6px;border-radius:10px;cursor:pointer}
+.cr2:hover{background:var(--soft)}.cr2.sel{background:var(--sky)}
+.cr2 .trk{height:9px;border-radius:9px;background:var(--sky);position:relative}.cr2 .trk i{display:block;height:100%;border-radius:9px;background:var(--blue);transition:width .5s}.cr2 .trk i.alta{background:var(--conc)}.cr2 .trk u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--navy);opacity:.5}
+.cr2 b{text-align:right;color:var(--navy)}.cr2 b.alta{color:var(--conc)}
+.trend{font:700 12px var(--f-mono);text-align:right}.trend.up{color:var(--conc)}.trend.dn{color:var(--ok)}.trend.eq{color:var(--muted)}
+.srcnote{font-size:11.5px;color:var(--muted);margin-top:8px;display:flex;gap:6px;align-items:center}
+/* detalle */
+.seli .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:8px}
+.seli .nb{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:13px}
+.seli .nb b{font:800 14px var(--f-head);color:var(--navy)}
+.age{font-size:11.5px;color:var(--muted)}.age.old{color:var(--crit);font-weight:700}
+/* alertas */
+.al .sug{margin-top:6px;font-size:12.5px;color:var(--navy);background:var(--soft);border-radius:10px;padding:6px 9px}
+.al .sug b{display:inline;font-size:12.5px}
+.al .meta{font-size:11.5px;color:var(--muted);margin-top:3px}
+.al.info{background:#F4F7FC}.al.info .ic{background:#E3E8F2;color:var(--muted)}
+/* hoja de ruta / módulos de próximos sprints */
+.soon{max-width:880px}
+.soon .hero{display:flex;gap:16px;align-items:flex-start}
+.soon .hero .ic{width:52px;height:52px;border-radius:16px;background:var(--sky);color:var(--navy);display:grid;place-items:center;flex:none}
+.soon .hero .ic svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.soon h2{font-size:20px;margin-bottom:4px}
+.hul{display:grid;gap:8px;margin-top:14px}
+.hul div{display:grid;grid-template-columns:62px 1fr auto;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;font-size:13.5px}
+.hul div span:first-child{font:700 12px var(--f-mono);color:var(--muted)}
+.pains{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+/* Product Tour */
+#tourLayer{position:fixed;inset:0;z-index:80;pointer-events:none}
+#tourSpot{position:fixed;border-radius:16px;box-shadow:0 0 0 9999px rgba(11,27,63,.55),0 0 0 3px #fff inset;transition:all .35s ease;pointer-events:none}
+#tourSpot.none{box-shadow:0 0 0 9999px rgba(11,27,63,.55);width:0!important;height:0!important;left:50%!important;top:50%!important}
+#tourTip{position:fixed;width:min(380px,calc(100vw - 32px));background:#fff;border-radius:18px;box-shadow:0 18px 50px rgba(1,35,99,.35);padding:16px 18px;pointer-events:auto;transition:top .3s ease,left .3s ease}
+#tourTip .st{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+#tourTip .st small{font:700 11px var(--f-mono);color:var(--muted)}
+#tourTip .pb{height:5px;border-radius:5px;background:var(--sky);overflow:hidden;margin-bottom:12px}#tourTip .pb i{display:block;height:100%;background:var(--blue);transition:width .3s}
+#tourTip h3{font:800 17px var(--f-head);color:var(--navy);margin:0 0 6px}
+#tourTip p{font-size:14px;color:var(--ink);margin-bottom:8px}
+#tourTip .pain{font-size:12.5px;color:var(--warn);background:var(--warnbg);border-radius:10px;padding:6px 10px;margin-bottom:8px}
+#tourTip .todo{font-size:13.5px;font-weight:700;color:var(--navy);background:var(--sky);border-radius:10px;padding:8px 10px;margin-bottom:6px;display:flex;gap:8px;align-items:center}
+#tourTip .todo.ok{background:var(--okbg);color:var(--ok)}
+#tourTip .todo.no{background:var(--critbg);color:var(--crit)}
+#tourTip .nav{display:flex;gap:8px;justify-content:flex-end;margin-top:10px;flex-wrap:wrap}
+#tourTip .x{width:30px;height:30px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-size:16px;color:var(--muted)}
+#tourTip.modal{left:50%!important;top:50%!important;transform:translate(-50%,-50%);width:min(520px,calc(100vw - 32px));padding:24px}
+#tourTip.modal h3{font-size:22px}
+#tourTip ul.chk{list-style:none;padding:0;margin:10px 0;display:grid;gap:6px}
+#tourTip ul.chk li{display:flex;gap:8px;font-size:13.5px}#tourTip ul.chk li::before{content:"✓";color:var(--ok);font-weight:800}
+.tour-hl{position:relative;z-index:81}
+@media(max-width:900px){#simbar{padding:8px 10px}#simbar .tag{display:none}.app .main{overflow:hidden}}
+
+</style>
+</head>
+<body>
+<div class="app">
+  <div id="simbar" role="region" aria-label="Controles de la simulación (fuera del producto)">
+    <span class="tag">Simulación</span>
+    <div class="mseg" role="group" aria-label="Escenario" id="scenSeg">
+      <button data-scen="entrada" class="on">Entrada 7:00</button><button data-scen="media">Media mañana 9:00</button><button data-scen="salida">Salida 17:00</button>
+    </div>
+    <div class="mseg" role="group" aria-label="Velocidad" id="speedSeg"><button data-sp="1">×1</button><button data-sp="6" class="on">×6</button><button data-sp="20">×20</button></div>
+    <button class="sbtn" id="playBtn" aria-label="Pausar simulación">❚❚ Pausa</button>
+    <button class="sbtn" id="rstBtn">↺ Reiniciar</button>
+    <select id="evtSel" aria-label="Provocar un evento">
+      <option value="">Provocar evento…</option>
+      <option value="crowd:fcnm">Multitud en FCNM</option>
+      <option value="crowd:fiec">Multitud en FIEC</option>
+      <option value="crowd:fcsh">Multitud en FCSH</option>
+      <option value="crowd:garita">Multitud en Garita</option>
+      <option value="full">Un bus se llena</option>
+      <option value="lost">Un bus pierde señal</option>
+    </select>
+    <span class="sp"></span>
+    <button id="tourBtn" aria-label="Iniciar recorrido guiado">Recorrido guiado <i id="tourBadge">0/0</i></button>
+  </div>
+  <div class="shell">
+    <aside class="side" aria-label="Navegación">
+      <img class="logo" alt="MoveSpol" src="data:image/png;base64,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">
+      <nav id="nav" style="display:contents"></nav>
+      <div class="sidefoot"><b>Dirección de Servicios Generales</b>Movilidad interna · Campus Gustavo Galindo<br><span class="num" id="ver"></span></div>
+    </aside>
+    <div class="main">
+      <header class="bar">
+        <h1 id="vt">Centro de control</h1>
+        <span class="live" id="live"><b></b>En vivo</span>
+        <span id="clock" class="clock num">07:00</span>
+        <button class="bell" id="bell" aria-label="Alertas por atender"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 21h4"/></svg><b id="bellN" hidden>0</b></button>
+        <div class="who"><i>AT</i><div><b>Analista de transporte</b>DSG · ESPOL</div></div>
+      </header>
+      <div id="views">
+        <section class="view on" id="v-ctrl">
+          <div class="kpis" id="kp" data-tour="kpis"></div>
+          <div class="grid2">
+            <section class="card" data-tour="map">
+              <div class="card-h"><h2>Mapa en vivo del campus</h2>
+                <div class="legend"><span><i style="background:var(--navy)"></i>Bus</span><span><i style="background:#9AA6BF"></i>Sin señal</span><span><i style="background:var(--conc)"></i>Estudiantes esperando</span><span><i style="background:var(--blue2)"></i>Ruta Completa</span><span><i style="background:var(--navy);border-radius:2px"></i>Ruta Express (punteada)</span></div></div>
+              <div class="mapbox" id="admMap"></div>
+              <div id="selInfo" data-tour="detail"></div>
+            </section>
+            <section class="card" data-tour="alerts">
+              <div class="card-h"><h2>Alertas</h2><span class="pill" id="alCount">0</span></div>
+              <div id="alList"></div>
+            </section>
+          </div>
+          <div class="grid3">
+            <section class="card" data-tour="fleet"><div class="card-h"><h2>Flota en ruta interna</h2><span class="pill mute" id="fleetN"></span></div><div id="fleet"></div></section>
+            <section class="card" data-tour="conc"><div class="card-h"><h2>Concentración por parada</h2><div class="seg" role="group" aria-label="Orden"><button data-sort="n" class="on">Más gente</button><button data-sort="route">Recorrido</button></div></div><div id="conc"></div>
+              <p class="srcnote">Índice estimado por el nodo de cada parada · se actualiza cada 30 s · la marca vertical es el umbral de alerta.</p></section>
+            <section class="card"><div class="card-h"><h2>Actividad reciente</h2></div><div id="act"></div></section>
+          </div>
+        </section>
+        <section class="view" id="v-soon"><div id="soonBox"></div></section>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="toasts" aria-live="polite"></div>
+<div id="tourLayer" hidden><div id="tourSpot"></div><div id="tourTip" role="dialog" aria-live="polite"></div></div>
+<script>
+(function(){"use strict";
+/* Geometría del campus Gustavo Galindo (heredada de movespol-gerencia_v1.html) */
+const MAP={"road": "M175 189 L176 192 L196 203 L199 206 L197 222 L197 244 L200 269 L210 299 L220 314 L227 320 L242 325 L260 324 L277 321 L309 321 L329 325 L349 332 L378 347 L380 349 L377 352 L379 355 L403 367 L436 394 L482 428 L506 441 L521 446 L532 448 L552 448 L570 444 L598 434 L613 431 L631 432 L646 437 L663 448 L684 465 L741 519 L741 521 L704 554 L702 558 L705 558 L743 523 L745 523 L803 582 L803 585 L797 597 L792 604 L785 610 L771 613 L724 635 L704 643 L680 650 L661 650 L642 642 L625 627 L619 618 L616 610 L613 609 L613 612 L619 624 L625 632 L635 641 L649 649 L661 653 L679 653 L692 650 L722 639 L769 617 L789 611 L796 604 L806 586 L810 586 L826 593 L842 592 L876 578 L977 541 L975 534 L972 531 L835 583 L821 580 L811 574 L799 564 L724 486 L671 438 L665 429 L660 416 L659 388 L666 358 L680 318 L680 302 L674 288 L664 276 L644 260 L619 243 L605 229 L602 223 L602 213 L604 207 L604 184 L596 158 L581 133 L572 122 L554 105 L544 103 L528 109 L510 123 L469 163 L449 179 L429 190 L415 191 L405 187 L394 179 L376 160 L340 115 L320 96 L311 90 L295 83 L274 82 L264 85 L250 93 L240 102 L227 119 L215 142 L204 175 L200 199 L196 200 L178 189Z M651 406 L654 407 L658 425 L663 435 L668 441 L667 444 L644 431 L632 427 L632 425 L638 421Z M235 116 L247 102 L257 94 L267 89 L285 86 L303 91 L317 100 L336 118 L372 163 L391 183 L406 193 L416 196 L424 196 L444 188 L463 175 L513 127 L531 113 L542 108 L548 108 L554 111 L577 136 L593 163 L598 178 L600 190 L600 201 L597 214 L597 222 L600 230 L605 237 L616 247 L653 273 L668 288 L675 302 L675 319 L661 358 L655 388 L646 405 L635 417 L628 422 L618 426 L598 429 L567 440 L554 443 L540 444 L525 442 L514 439 L508 433 L487 423 L432 383 L408 363 L409 362 L400 355 L378 341 L352 328 L332 321 L306 316 L280 316 L255 320 L240 320 L230 316 L218 303 L207 278 L202 249 L202 217 L205 193 L212 164 L219 145Z", "fac": {"fcnm": {"d": "M222 197 L212 205 L207 220 L207 255 L213 278 L225 300 L237 311 L251 314 L269 310 L280 301 L285 270 L297 253 L299 241 L296 229 L291 220 L280 211 L240 196Z", "cx": 249.58864556009678, "cy": 252.26287643099695}, "fiec": {"d": "M224 148 L218 167 L218 181 L221 188 L226 192 L255 196 L281 208 L301 208 L309 203 L317 193 L318 183 L312 174 L292 165 L252 136 L240 135 L234 137Z", "cx": 264.02922785579017, "cy": 174.64651445313896}, "fict": {"d": "M328 158 L319 166 L319 178 L333 208 L336 232 L345 243 L356 248 L367 248 L383 239 L393 227 L395 204 L392 193 L383 177 L366 162 L348 156Z", "cx": 357.90701719178537, "cy": 200.7224229045421}, "fimcp": {"d": "M246 109 L245 117 L248 125 L299 163 L310 163 L334 150 L353 151 L353 146 L348 138 L336 126 L322 118 L308 116 L296 119 L281 119 L273 116 L263 105 L258 103 L251 104Z", "cx": 298.0886763313904, "cy": 134.34120460319832}, "fadcom": {"d": "M582 72 L572 62 L550 57 L520 59 L493 66 L475 75 L462 87 L455 103 L456 117 L459 123 L468 130 L485 129 L526 100 L537 97 L555 99 L572 97 L582 85Z", "cx": 514.0649260698045, "cy": 88.79874725208539}, "fimcm": {"d": "M414 221 L408 228 L403 242 L404 254 L409 263 L415 268 L439 278 L458 295 L468 299 L475 297 L483 284 L487 269 L487 256 L480 240 L466 228 L446 218 L427 216Z", "cx": 447.1773483628556, "cy": 254.02054034711037}, "fcsh": {"d": "M160 278 L150 300 L150 320 L158 340 L172 356 L197 371 L219 377 L243 376 L256 371 L266 363 L270 355 L270 345 L267 339 L255 331 L227 332 L216 327 L205 315 L201 306 L198 285 L189 273 L183 270 L172 270Z", "cx": 201.38425992779784, "cy": 331.7489530685921}, "fcv": {"d": "M683 350 L673 362 L666 383 L667 410 L678 434 L704 453 L738 491 L763 514 L775 519 L790 519 L812 508 L824 492 L824 478 L804 446 L794 411 L778 384 L754 361 L727 347 L715 344 L696 344Z", "cx": 743.5550603694952, "cy": 428.61842092144485}, "copol": {"d": "M844 466 L844 487 L852 506 L872 528 L885 535 L896 534 L923 519 L933 516 L949 515 L969 520 L979 519 L996 505 L1008 481 L1007 468 L997 456 L948 452 L933 445 L916 431 L899 426 L882 428 L864 437 L852 449Z", "cx": 918.2878812951624, "cy": 480.7760218434552}, "lake": {"d": "M490 151 L463 176 L473 187 L473 202 L446 203 L440 207 L440 211 L443 214 L456 212 L475 217 L482 217 L486 214 L501 214 L523 233 L524 247 L522 253 L535 256 L561 288 L561 300 L557 308 L550 314 L550 317 L564 317 L564 326 L558 332 L558 335 L566 342 L568 356 L575 361 L575 368 L582 369 L582 361 L570 345 L570 336 L579 324 L585 320 L598 320 L622 331 L625 331 L626 327 L599 306 L594 294 L586 292 L577 283 L571 271 L571 261 L557 244 L557 232 L551 230 L542 221 L520 186 L520 178 L533 160 L547 159 L552 161 L551 156 L544 150 L529 150 L514 156 L501 156Z", "cx": 530.8074970877017, "cy": 234.6176360459311}}, "comp": [[969.6, 538.4], [841.0, 585.9], [831.8, 586.9], [820.0, 584.7], [810.0, 579.6], [800.0, 571.7], [733.0, 503.0], [690.0, 463.1], [674.0, 450.3], [634.6, 430.0], [632.4, 426.5], [633.7, 421.8], [621.0, 427.7], [596.0, 432.5], [559.5, 444.0], [537.0, 445.6], [522.0, 443.3], [506.2, 437.2], [480.0, 421.9], [456.0, 405.1], [376.0, 343.7], [354.0, 332.0], [330.0, 323.5], [313.0, 319.8], [282.0, 319.0], [247.0, 322.0], [238.0, 321.1], [231.0, 318.4], [221.7, 312.0], [214.8, 302.7], [205.5, 279.0], [200.5, 251.0], [199.4, 222.9], [202.7, 195.0], [209.6, 165.0], [215.4, 147.2], [220.5, 135.4], [237.0, 110.0], [246.0, 100.5], [256.0, 92.7], [264.8, 87.8], [273.3, 85.2], [284.0, 84.4], [295.0, 86.2], [304.0, 89.6], [313.0, 94.6], [329.0, 108.0], [342.9, 123.0], [373.8, 161.0], [395.0, 182.1], [408.0, 190.3], [415.7, 192.3], [422.4, 192.6], [430.0, 191.3], [438.0, 188.0], [458.0, 175.1], [474.5, 161.9], [516.0, 121.9], [528.0, 112.8], [536.0, 108.6], [542.9, 106.5], [547.6, 106.6], [552.4, 108.4], [562.0, 116.1], [577.1, 133.0], [586.7, 147.0], [594.9, 162.9], [599.4, 176.2], [601.2, 186.0], [601.9, 197.0], [600.2, 219.3], [601.5, 225.0], [604.5, 231.0], [617.0, 243.8], [642.6, 261.6], [659.8, 276.3], [670.5, 289.0], [676.8, 303.0], [678.1, 312.8], [677.3, 319.1], [661.7, 366.0], [657.7, 384.0], [656.4, 397.3], [653.3, 402.3], [633.8, 422.4], [632.4, 426.4], [633.9, 429.4], [668.0, 446.8], [680.0, 454.4], [731.0, 501.0], [800.0, 571.7], [810.0, 579.5], [819.0, 584.3], [830.0, 586.9], [841.0, 586.1], [969.6, 538.4]], "ego": [[969.6, 538.4], [841.0, 585.9], [831.8, 586.9], [820.0, 584.7], [810.0, 579.6], [800.0, 571.7], [733.0, 503.0], [690.0, 463.1], [674.0, 450.3], [634.6, 430.0], [632.4, 426.5], [633.7, 421.8], [621.0, 427.7], [596.0, 432.5], [559.5, 444.0], [537.0, 445.6], [522.0, 443.3], [506.2, 437.2], [480.0, 421.9], [456.0, 405.1], [376.0, 343.7], [354.0, 332.0], [330.0, 323.5], [308.0, 319.3], [282.0, 319.0], [248.0, 322.0], [239.0, 321.3], [233.0, 319.4], [223.2, 313.4], [216.2, 305.1], [208.5, 288.0], [203.9, 273.0], [200.5, 251.0], [199.4, 222.9], [201.0, 206.0], [204.3, 187.4]]};
+MAP.fac.rectorado={d:"M312 270 L325 258 L350 252 L378 255 L394 268 L397 288 L392 304 L376 314 L350 317 L325 314 L311 303 L308 285 Z",cx:352,cy:285};
+
+const DATA={"version": "v2.0 · Sprint 1", "sprints": [{"id": "S1", "review": "6-nov"}, {"id": "S2", "review": "13-nov"}, {"id": "S3", "review": "19-nov"}, {"id": "S4", "review": "27-nov"}], "hu": [{"id": "HU-01", "titulo": "Mapa en vivo de los buses internos", "sprint": "S1", "prioridad": "Crítica", "vista": null}, {"id": "HU-02", "titulo": "Ocupación de cada bus con semáforo", "sprint": "S1", "prioridad": "Crítica", "vista": null}, {"id": "HU-03", "titulo": "Concentración de estudiantes por parada", "sprint": "S1", "prioridad": "Crítica", "vista": null}, {"id": "HU-04", "titulo": "Alerta de aglomeración con acción sugerida", "sprint": "S1", "prioridad": "Crítica", "vista": null}, {"id": "HU-05", "titulo": "Indicadores clave del momento", "sprint": "S1", "prioridad": "Alta", "vista": null}, {"id": "HU-06", "titulo": "Detalle al seleccionar parada o bus", "sprint": "S1", "prioridad": "Alta", "vista": null}, {"id": "HU-07", "titulo": "Escenarios y control de la simulación", "sprint": "S1", "prioridad": "Crítica", "vista": null}, {"id": "HU-08", "titulo": "Product Tour guiado", "sprint": "S1", "prioridad": "Crítica", "vista": null}, {"id": "HU-09", "titulo": "Enviar instrucción de despacho a un bus", "sprint": "S2", "prioridad": "Crítica", "vista": "desp"}, {"id": "HU-10", "titulo": "Panel de cabina: pantalla de 4 líneas + luz de 3 colores", "sprint": "S2", "prioridad": "Crítica", "vista": "desp"}, {"id": "HU-11", "titulo": "Estado de entrega de la instrucción", "sprint": "S2", "prioridad": "Alta", "vista": "desp"}, {"id": "HU-12", "titulo": "Luz de aforo visible en la puerta", "sprint": "S2", "prioridad": "Media", "vista": "desp"}, {"id": "HU-13", "titulo": "Registrar reporte de Seguridad Física", "sprint": "S2", "prioridad": "Alta", "vista": "desp"}, {"id": "HU-14", "titulo": "Configurar umbrales de alerta", "sprint": "S2", "prioridad": "Alta", "vista": "desp"}, {"id": "HU-15", "titulo": "Bitácora de decisiones de despacho", "sprint": "S2", "prioridad": "Alta", "vista": "desp"}, {"id": "HU-16", "titulo": "Disponibilidad diaria de flota y conductores", "sprint": "S3", "prioridad": "Alta", "vista": "plan"}, {"id": "HU-17", "titulo": "Modo de operación por franja horaria", "sprint": "S3", "prioridad": "Alta", "vista": "plan"}, {"id": "HU-18", "titulo": "Planificador de frecuencia ('qué pasa si')", "sprint": "S3", "prioridad": "Media", "vista": "plan"}, {"id": "HU-19", "titulo": "Demanda por hora y por parada", "sprint": "S3", "prioridad": "Alta", "vista": "stats"}, {"id": "HU-20", "titulo": "Desempeño de la flota", "sprint": "S3", "prioridad": "Alta", "vista": "stats"}, {"id": "HU-21", "titulo": "Estimación de km y combustible Express vs Completa", "sprint": "S3", "prioridad": "Alta", "vista": "stats"}, {"id": "HU-22", "titulo": "Acceso por rol (Director / Analista)", "sprint": "S3", "prioridad": "Media", "vista": "plan"}, {"id": "HU-23", "titulo": "Reporte semanal exportable", "sprint": "S4", "prioridad": "Media", "vista": "stats"}, {"id": "HU-24", "titulo": "Estado de dispositivos y frescura de datos", "sprint": "S4", "prioridad": "Media", "vista": "road"}, {"id": "HU-25", "titulo": "Privacidad: qué se guarda y por cuánto tiempo", "sprint": "S4", "prioridad": "Media", "vista": "road"}, {"id": "HU-26", "titulo": "Préstamo con QR del carnet + QR de la bicicleta", "sprint": "S4", "prioridad": "Media", "vista": "bici"}, {"id": "HU-27", "titulo": "Control de 15 minutos y penalización", "sprint": "S4", "prioridad": "Media", "vista": "bici"}, {"id": "HU-28", "titulo": "Disponibilidad por estación y alerta de reposición", "sprint": "S4", "prioridad": "Media", "vista": "bici"}, {"id": "HU-29", "titulo": "App del estudiante conectada a los mismos datos", "sprint": "S4", "prioridad": "Baja", "vista": "app"}, {"id": "HU-30", "titulo": "Hoja de ruta: MVP, piloto y fases", "sprint": "S4", "prioridad": "Media", "vista": "road"}, {"id": "HU-31", "titulo": "Sugerir reposición de bicis usando buses internos (idea a validar)", "sprint": "Backlog", "prioridad": "Baja", "vista": "bici"}]};
+/* =====================================================================
+   MOTOR DE SIMULACIÓN · flota de la ruta interna, paradas y sensores
+   Simula lo que enviarían los dispositivos: GPS del bus (cada 15 s),
+   contador de puerta (personas a bordo) e índice de concentración por
+   parada (cada 30 s). Todo en "segundos simulados".
+   ===================================================================== */
+const mod=(x,L)=>((x%L)+L)%L;
+function mkPath(pts){const c=[0];for(let i=1;i<pts.length;i++)c.push(c[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));return{pts,c,L:c[c.length-1]}}
+const P_COMP=mkPath(MAP.comp),P_GO=mkPath(MAP.ego);
+const P_EXP=mkPath(MAP.ego.concat(MAP.ego.slice(0,-1).reverse()));
+function ptAt(P,s){s=mod(s,P.L);let lo=0,hi=P.c.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(P.c[m]<=s)lo=m;else hi=m}
+  const t=(s-P.c[lo])/((P.c[hi]-P.c[lo])||1);return[P.pts[lo][0]+(P.pts[hi][0]-P.pts[lo][0])*t,P.pts[lo][1]+(P.pts[hi][1]-P.pts[lo][1])*t]}
+function snapTo(P,raw,maxIdx){let bi=0,bd=1e12;const n=maxIdx==null?P.pts.length:maxIdx+1;for(let i=0;i<n;i++){const d=(P.pts[i][0]-raw[0])**2+(P.pts[i][1]-raw[1])**2;if(d<bd){bd=d;bi=i}}return{s:P.c[bi],x:P.pts[bi][0],y:P.pts[bi][1]}}
+
+/* Paradas del prototipo v1 del equipo. Lista oficial pendiente de validar con DSG (tarea F-01). */
+const STOPS={
+  garita:{name:"Garita",sub:"Acceso principal · terminal",raw:[969,538],lab:[-2,26,"middle"]},
+  fcv:{name:"FCV",sub:"FCV · COPOL",raw:[705,478],lab:[-12,5,"end"]},
+  rectorado:{name:"Rectorado",sub:"Rectorado · BiciESPOL",raw:[335,322],lab:[0,24,"middle"]},
+  fcnm:{name:"FCNM",sub:"FCNM",raw:[203,272],lab:[-12,5,"end"]},
+  fiec:{name:"FIEC",sub:"FIEC · FICT",raw:[205,187],lab:[-12,5,"end"]},
+  fimcp:{name:"FIMCP",sub:"FIMCP",raw:[322,112],lab:[0,-14,"middle"]},
+  fadcom:{name:"FADCOM",sub:"FADCOM",raw:[505,128],lab:[0,22,"middle"]},
+  fcsh:{name:"FCSH",sub:"FCSH · solo Express",raw:[222,320],lab:[-4,24,"middle"]}
+};
+const STOP_IDS=Object.keys(STOPS);
+{const iJ=P_COMP.pts.findIndex(p=>Math.hypot(p[0]-641,p[1]-425)<8);
+ STOP_IDS.forEach(id=>{const q=snapTo(P_COMP,STOPS[id].raw,id==="fcv"?iJ:null);Object.assign(STOPS[id],{x:q.x,y:q.y,sC:id==="garita"?0:q.s})});
+ const f=snapTo(P_GO,STOPS.fcsh.raw);STOPS.fcsh.sE=P_EXP.L-f.s;STOPS.fiec.sE=P_GO.L;STOPS.garita.sE=0;STOPS.fcsh.x=f.x;STOPS.fcsh.y=f.y}
+STOPS.fiec.x=P_GO.pts[P_GO.pts.length-1][0];STOPS.fiec.y=P_GO.pts[P_GO.pts.length-1][1];
+const ROUTES={
+  completa:{name:"Completa",P:P_COMP,stops:STOP_IDS.filter(i=>i!=="fcsh").map(id=>({id,s:STOPS[id].sC})).sort((a,b)=>a.s-b.s)},
+  express:{name:"Express",P:P_EXP,stops:[{id:"garita",s:0},{id:"fiec",s:STOPS.fiec.sE},{id:"fcsh",s:STOPS.fcsh.sE}]}
+};
+
+/* Flota: 10 buses + 4 busetas en total; DSG asigna 5–6 a la ruta interna (Entrevista 6:55–9:36).
+   Bus grande: 55 sentados + ~15 de pie = 70; buseta: 30 (plan_implementacion.pdf p.2). */
+const CAP={G:70,P:30};
+const FLEET_DEF=[["B1","G"],["B2","G"],["B3","P"],["B4","G"],["B5","G"],["B6","P"]];
+const V=2.7,DWELL=20,GPS_EVERY=15,STOP_EVERY=30,SIGNAL_LOST=60;
+
+/* Escenarios descritos por el sponsor:
+   entrada → pico en Garita, "sale cada 5 min o cuando se llena" (Feedback 19:48)
+   media   → 9:00 salida del gimnasio, aglomeración repentina en una parada (Feedback 19:48–21:17)
+   salida  → 17:00 demanda repartida en facultades hacia Garita */
+const SCEN={
+  entrada:{label:"Entrada 7:00",clock:7*60,board:300,decay:85,surge:null,
+    lam:{garita:1.0,fcv:.012,rectorado:.03,fcnm:.02,fiec:.02,fimcp:.012,fadcom:.008,fcsh:.006},
+    init:{garita:72,fcv:5,rectorado:9,fcnm:10,fiec:11,fimcp:4,fadcom:3,fcsh:3},
+    buses:[["boarding","express",0,38],["moving","express",.35,52],["moving","completa",.18,24],["moving","completa",.55,30],["moving","express",.8,61],["queue",null,0,0]]},
+  media:{label:"Media mañana 9:00",clock:9*60,board:180,surge:{at:45,stop:"fcsh",n:38,dur:70},
+    lam:{garita:.05,fcv:.02,rectorado:.03,fcnm:.04,fiec:.035,fimcp:.03,fadcom:.02,fcsh:.03},
+    init:{garita:12,fcv:6,rectorado:10,fcnm:14,fiec:12,fimcp:9,fadcom:5,fcsh:8},
+    buses:[["boarding","completa",0,6],["moving","completa",.25,18],["moving","completa",.62,12],["moving","express",.4,20],["queue",null,0,0],["queue",null,0,0]]},
+  salida:{label:"Salida 17:00",clock:17*60,board:180,surge:null,
+    lam:{garita:.008,fcv:.03,rectorado:.05,fcnm:.06,fiec:.06,fimcp:.16,fadcom:.03,fcsh:.15},
+    init:{garita:3,fcv:20,rectorado:28,fcnm:36,fiec:32,fimcp:44,fadcom:16,fcsh:40},
+    buses:[["moving","completa",.3,40],["boarding","express",0,6],["moving","completa",.7,58],["moving","express",.6,35],["moving","completa",.05,8],["queue",null,0,0]]}
+};
+
+const SIM={scen:"entrada",clock:0,t:0,students:{},shown:{},shownAt:{},hist:{},histT:0,buses:[],lastDep:"express",events:[],cfg:{thrStop:30,thrOcc:90,expressMax:3},listeners:[]};
+const mkBus=(id,type)=>({id,type,cap:CAP[type],state:"queue",route:null,s:0,ri:0,pax:0,timer:0,dwell:0,alight:0,dep:null,qAt:0,gps:0,lost:0,trips:0,km:0,evt:null});
+function nextIdx(route,s){const st=ROUTES[route].stops;for(let i=0;i<st.length;i++)if(st[i].s>s+1e-6)return i;return 0}
+function simInit(name){
+  const S=SIM;S.scen=name||S.scen;const C=SCEN[S.scen];
+  S.clock=C.clock;S.t=0;S.lastDep="express";S.events=[];S.students=Object.assign({},C.init);S.hist={};S.histT=0;
+  STOP_IDS.forEach(id=>{S.hist[id]=Array(24).fill(C.init[id]);S.shown[id]=C.init[id];S.shownAt[id]=-Math.random()*20});
+  S.buses=FLEET_DEF.map(([id,t],i)=>Object.assign(mkBus(id,t),{qAt:i,gps:-Math.random()*10}));
+  C.buses.forEach(([st,route,frac,pax],i)=>{const b=S.buses[i];b.state=st;b.route=route;b.pax=Math.min(b.cap,pax);
+    if(st==="boarding"){b.timer=C.board*0.55;b.ri=1;b.evt={id:"garita",up:b.pax,down:0}}
+    if(st==="moving"){b.s=ROUTES[route].P.L*frac;b.ri=nextIdx(route,b.s);b.dep=S.clock-6-frac*8}});
+  S.surgeDone=false;
+}
+const serving=ex=>SIM.buses.filter(b=>b!==ex&&["moving","dwell","boarding"].includes(b.state));
+function chooseRoute(b){const S=SIM;
+  if(S.scen==="entrada"&&S.students.garita>=S.cfg.thrStop)return serving(b).filter(x=>x.route==="express").length<S.cfg.expressMax?"express":"completa";
+  return S.lastDep==="completa"?"express":"completa"}
+function startBoarding(){const S=SIM;if(S.buses.some(b=>b.state==="boarding"))return;
+  const q=S.buses.filter(b=>b.state==="queue").sort((a,b)=>a.qAt-b.qAt);if(!q.length)return;
+  const pick=(S.students.garita>=25&&q.find(b=>b.type==="G"))||q[0];
+  pick.route=chooseRoute(pick);pick.state="boarding";pick.timer=SCEN[S.scen].board;pick.ri=1;pick.s=0;pick.evt={id:"garita",up:0,down:0}}
+function board(b,dt,id){const space=b.cap-b.pax;if(space<=0)return;const n=Math.min(space,SIM.students[id],.9*dt);if(n>0){b.pax+=n;SIM.students[id]-=n}}
+function depart(b){b.state="moving";b.s=0;b.ri=1;b.dep=SIM.clock;SIM.lastDep=b.route;emit("depart",{bus:b});startBoarding()}
+function arrive(b,id){
+  if(id==="garita"){emit("arrive_garita",{bus:b,pax:Math.round(b.pax)});b.pax=0;b.state="queue";b.route=null;b.s=0;b.ri=0;b.qAt=SIM.clock;b.dep=null;b.trips++;startBoarding();return}
+  b.state="dwell";b.dwell=DWELL;b.evt={id};b.alight=b.pax*((b.route==="express"&&id==="fiec")?.9:id==="fcsh"?.5:.3)}
+function stepBus(b,dt){
+  if(b.state==="queue")return;
+  if(b.state==="boarding"){b.timer-=dt;board(b,dt,"garita");if(b.pax>=b.cap-.01){b.pax=b.cap;depart(b)}else if(b.timer<=0)depart(b);return}
+  const R=ROUTES[b.route],n=R.stops.length;
+  if(b.state==="dwell"){const id=R.stops[(b.ri-1+n)%n].id;const a=Math.min(b.alight,1.2*dt);b.pax=Math.max(0,b.pax-a);b.alight-=a;board(b,dt,id);b.dwell-=dt;if(b.dwell<=0)b.state="moving";return}
+  const st=R.stops[b.ri],rem=mod(st.s-b.s,R.P.L),step=V*dt;
+  b.km+=Math.min(step,rem);
+  if(step>=rem){b.s=st.s;b.ri=(b.ri+1)%n;arrive(b,st.id)}else b.s=mod(b.s+step,R.P.L)}
+function stepStudents(dt){const S=SIM,C=SCEN[S.scen],wave=1+.35*Math.sin(S.clock/7);
+  STOP_IDS.forEach(id=>{const lam=(id==="garita"&&C.decay)?C.lam[id]*Math.max(.1,1-(S.clock-C.clock)/C.decay):C.lam[id];
+    S.students[id]+=lam*wave*dt*(.6+Math.random()*.8);S.students[id]-=S.students[id]*.0008*dt;S.students[id]=Math.min(90,Math.max(0,S.students[id]))});
+  if(C.surge&&!S.surgeDone&&S.t>=C.surge.at){S.surgeDone=true;crowd(C.surge.stop,C.surge.n,C.surge.dur,"Salida del gimnasio")}
+  S.events.forEach(e=>{if(e.kind==="crowd"&&e.left>0){const k=Math.min(e.left,e.rate*dt);S.students[e.stop]=Math.min(90,S.students[e.stop]+k);e.left-=k}});
+  S.histT+=dt;if(S.histT>=10){S.histT=0;STOP_IDS.forEach(id=>{S.hist[id].push(S.students[id]);if(S.hist[id].length>24)S.hist[id].shift()})}
+  /* el nodo de cada parada reporta un índice cada 30 s */
+  STOP_IDS.forEach(id=>{if(S.t-S.shownAt[id]>=STOP_EVERY){S.shown[id]=Math.round(S.students[id]);S.shownAt[id]=S.t}})}
+function stepSignal(dt){SIM.buses.forEach(b=>{if(b.lost>0){b.lost-=dt;if(b.lost<=0){b.lost=0;emit("signal_back",{bus:b})}}else if(SIM.t-b.gps>=GPS_EVERY)b.gps=SIM.t})}
+function simTick(dt){const S=SIM;S.t+=dt;S.clock+=dt/60;stepStudents(dt);S.buses.forEach(b=>stepBus(b,dt));stepSignal(dt);startBoarding()}
+
+/* ---------- eventos provocados para la demo ---------- */
+function crowd(stop,n,dur,why){SIM.events.push({kind:"crowd",stop,left:n,rate:n/(dur||40)});emit("crowd",{stop,n,why})}
+function fillBus(){const b=SIM.buses.filter(x=>x.state==="moving"&&x.route).sort((a,c)=>c.pax/c.cap-a.pax/a.cap)[0];if(!b)return null;b.pax=b.cap*.97;return b}
+function loseSignal(){const b=SIM.buses.find(x=>x.state==="moving"&&!x.lost);if(!b)return null;b.lost=110;emit("signal_lost",{bus:b});return b}
+function emit(type,data){SIM.listeners.forEach(f=>f(type,data))}
+
+/* ---------- lecturas que usa la consola ---------- */
+const signalAge=b=>b.lost>0?SIGNAL_LOST+(110-b.lost):SIM.t-b.gps;
+const isOffline=b=>b.lost>0&&signalAge(b)>=SIGNAL_LOST;
+function eta(b,id){
+  if(b.state==="queue")return null;
+  const R=ROUTES[b.route],n=R.stops.length,L=R.P.L;let t=0,ri=b.ri,s=b.s;
+  if(b.state==="boarding"){if(id==="garita")return 0;t=Math.max(0,b.timer);s=0;ri=1}
+  else if(b.state==="dwell"){const cur=R.stops[(ri-1+n)%n];if(cur.id===id)return 0;t=Math.max(0,b.dwell);s=cur.s}
+  for(let k=0;k<n;k++){const st=R.stops[ri];t+=mod(st.s-s,L)/V;s=st.s;if(st.id===id)return t;t+=st.id==="garita"?SCEN[SIM.scen].board:DWELL;ri=(ri+1)%n}
+  return null}
+function nextBuses(id){return SIM.buses.map(b=>({b,e:eta(b,id)})).filter(x=>x.e!=null).sort((a,c)=>a.e-c.e)}
+function nextStopOf(b){if(b.state==="queue"||!b.route)return null;const R=ROUTES[b.route],n=R.stops.length;return R.stops[b.state==="dwell"?(b.ri-1+n)%n:b.ri].id}
+const occPct=b=>Math.min(100,Math.round(100*b.pax/b.cap));
+const occLevel=b=>{const p=b.pax/b.cap;return p>=.985?"full":p>=.75?"high":"ok"};
+/* espera estimada en una parada: llegada del primer bus con lugares libres */
+function waitAt(id){const x=nextBuses(id).find(o=>o.b.cap-o.b.pax>=4&&!isOffline(o.b));return x?x.e:null}
+
+/* =====================================================================
+   CONSOLA DE MOVILIDAD · Sprint 1 (HU-01 a HU-07)
+   ===================================================================== */
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function put(el,h){if(el&&el.__h!==h){el.__h=h;el.innerHTML=h}}
+const fmtT=m=>{m=Math.floor(m);return String(Math.floor(m/60)%24).padStart(2,"0")+":"+String(m%60).padStart(2,"0")};
+const etaTxt=e=>e==null?"—":e<45?"ahora":Math.max(1,Math.round(e/60))+" min";
+const ageTxt=s=>s<5?"ahora":"hace "+Math.round(s)+" s";
+const stopName=id=>STOPS[id].name;
+const bn=b=>b.id.slice(1);
+const OCCT={ok:"Disponible",high:"Ocupación alta",full:"Completo"};
+const OCCC={ok:"#22A55B",high:"#F2B01E",full:"#DC2F3F"};
+const routeChip=r=>r?'<span class="rchip '+(r==="express"?"ex":"co")+'">'+(r==="express"?"Express":"Completa")+"</span>":'<span class="rchip co">En cola</span>';
+const IC={
+  ctrl:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
+  desp:'<path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/>',
+  plan:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7 14h3M7 17h6"/>',
+  stats:'<path d="M5 20V11M11 20V4M17 20v-6M3 20h18"/>',
+  bici:'<circle cx="6" cy="16" r="3.2"/><circle cx="18" cy="16" r="3.2"/><path d="M6 16l4-8h5l3 8M10 8H8M13 12l-3.5 4"/>',
+  phone:'<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>',
+  road:'<path d="M4 20 9 4M20 20 15 4M12 6v2M12 11v2M12 16v2"/>',
+  people:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c.6-3.6 3-5.4 6-5.4s5.4 1.8 6 5.4"/><circle cx="17" cy="9" r="2.4"/>',
+  bus:'<rect x="4" y="3" width="16" height="15" rx="3"/><path d="M4 11h16M8 18v2M16 18v2"/><circle cx="8" cy="14.5" r=".8"/><circle cx="16" cy="14.5" r=".8"/>',
+  wifi:'<path d="M2 8.5a15 15 0 0 1 20 0M5.5 12a10 10 0 0 1 13 0M9 15.5a5 5 0 0 1 6 0"/><path d="M12 19h.01"/><path d="M3 3l18 18"/>',
+  lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'
+};
+const svgI=k=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+IC[k]+"</svg>";
+
+/* ---------- navegación: lo construido y lo que viene por sprint ---------- */
+const NAV=[
+  {sec:"Operación"},
+  {id:"ctrl",t:"Centro de control",ic:"ctrl",sp:"S1",live:true},
+  {id:"desp",t:"Despacho y cabina",ic:"desp",sp:"S2",title:"Despacho sin celular",lead:"El analista envía instrucciones cortas a cada bus y el conductor las ve en un panel fijo del tablero: pantalla de 4 líneas y luz de 3 colores. Sin llamadas, sin radio, sin celular.",pains:["D2 · conductor sin celular","D3 · estudiantes ven si va lleno","D1 · aviso de Seguridad Física"]},
+  {sec:"Gestión"},
+  {id:"plan",t:"Planificación",ic:"plan",sp:"S3",title:"Planificación con la flota real",lead:"La consola trabaja con las 5–6 unidades que hoy están en ruta interna, define el modo por franja horaria (Express cada 5 min en pico, por aforo en valle) y avisa si una frecuencia no es sostenible.",pains:["D4 · 5–6 conductores disponibles","D6 · 2 min es inviable, 5 min sí","D7 · retorno Express a validar con logística"]},
+  {id:"stats",t:"Estadísticas",ic:"stats",sp:"S3",title:"Decidir con datos",lead:"Horas pico, paradas críticas, desempeño por bus y estimación de km y combustible de operar Express frente a solo Completa.",pains:["D9 · cuantificar combustible","D11 · datos de movilidad para la Dirección"]},
+  {sec:"Fase 2 y valor agregado"},
+  {id:"bici",t:"BiciESPOL",ic:"bici",sp:"S4",title:"BiciESPOL con QR (Fase 2)",lead:"Préstamo con el QR del carnet y el QR de la bicicleta, control de los 15 minutos, stock por estación y alerta de reposición, sin equipos costosos que se dañan.",pains:["D12 · reposición en camioneta","D14 · disponibilidad visible"]},
+  {id:"app",t:"App del estudiante",ic:"phone",sp:"S4",title:"La cereza del pastel: app del estudiante",lead:"Los mismos datos de la consola llegan al estudiante: dónde está el bus, cuánto falta y si viene lleno, para decidir si espera, camina o toma una bicicleta.",pains:["D3 · saber si el bus va lleno"]},
+  {id:"road",t:"Hoja de ruta",ic:"road",sp:"S4",title:"MVP, piloto y fases",lead:"Qué incluye el MVP, cómo sería un piloto alcanzable (2 buses y 1 parada) y qué viene después, con su costo estimado.",pains:["D9 · costos y piloto","D10 · ver la propuesta como sistema"]}
+];
+const SPRINT_LBL={S1:"Sprint 1",S2:"Sprint 2",S3:"Sprint 3",S4:"Sprint 4"};
+let view="ctrl";
+function drawNav(){
+  $("#nav").innerHTML=NAV.map(n=>n.sec?'<div class="navsec">'+esc(n.sec)+"</div>":
+    '<button class="nv'+(n.id===view?" on":"")+'" data-view="'+n.id+'" data-tour="nav-'+n.id+'">'+svgI(n.ic)+"<span>"+esc(n.t)+'</span>'+(n.live?'<span class="bd" id="navBd" hidden>0</span>':'<span class="sbd">'+n.sp+"</span>")+"</button>").join("");
+}
+function go(id){view=id;drawNav();const n=NAV.find(x=>x.id===id);$("#vt").textContent=n.t;
+  $("#v-ctrl").classList.toggle("on",id==="ctrl");$("#v-soon").classList.toggle("on",id!=="ctrl");
+  if(id!=="ctrl")renderSoon(n);else if(admMap)requestAnimationFrame(()=>admMap.update());APP.emit("view",id)}
+function renderSoon(n){
+  const sp=DATA.sprints.find(s=>s.id===n.sp),hus=DATA.hu.filter(h=>h.sprint===n.sp&&h.vista===n.id);
+  $("#soonBox").innerHTML='<section class="card soon"><div class="hero"><span class="ic">'+svgI(n.ic)+'</span><div><span class="pill dark">'+SPRINT_LBL[n.sp]+(sp?" · review "+esc(sp.review):"")+'</span><h2 style="margin-top:8px">'+esc(n.title)+'</h2><p class="lead">'+esc(n.lead)+'</p></div></div>'+
+   '<div class="pains">'+n.pains.map(p=>'<span class="pill warn">'+esc(p)+"</span>").join("")+'</div>'+
+   (hus.length?'<h3>Historias de usuario de este módulo</h3><div class="hul">'+hus.map(h=>'<div><span>'+h.id+"</span><span>"+esc(h.titulo)+'</span><span class="pill '+(h.prioridad==="Crítica"?"crit":h.prioridad==="Alta"?"warn":"mute")+'">'+h.prioridad+"</span></div>").join("")+"</div>":"")+
+   '<p class="splash-note" style="margin-top:14px">Módulo planificado. Se presentará funcionando en la Sprint Review indicada.</p></section>'}
+
+/* ---------- estado de la consola ---------- */
+let selBus=null,selStop=null,ALERTS=[],acks={},seen={},LOG=[],speed=6,paused=false,concSort="n",admMap=null;
+const APP={listeners:[],on(f){this.listeners.push(f)},emit(t,d){this.listeners.forEach(f=>f(t,d))},
+  get selBus(){return selBus},get selStop(){return selStop},get alerts(){return ALERTS},isAck:k=>acks[k]!=null,select,go};
+function logE(txt,k){LOG.unshift({t:SIM.clock,txt,k:k||"info"});if(LOG.length>40)LOG.pop()}
+function toast(title,msg,kind){const el=document.createElement("div");el.className="toast "+(kind||"");el.innerHTML="<b>"+esc(title)+"</b><span>"+esc(msg||"")+"</span>";const t=$("#toasts");t.appendChild(el);while(t.children.length>3)t.firstChild.remove();setTimeout(()=>el.remove(),5200)}
+SIM.listeners.push((type,d)=>{
+  if(type==="depart")logE("Bus "+bn(d.bus)+" salió de Garita · "+(d.bus.route==="express"?"Express":"Completa")+" con "+Math.round(d.bus.pax)+" estudiantes");
+  if(type==="arrive_garita")logE("Bus "+bn(d.bus)+" terminó su vuelta en Garita");
+  if(type==="crowd")logE("Aumenta la gente en "+stopName(d.stop)+(d.why?" ("+d.why+")":""),"alert");
+  if(type==="signal_lost")logE("Bus "+bn(d.bus)+" dejó de transmitir (zona sin cobertura)","alert");
+  if(type==="signal_back")logE("Bus "+bn(d.bus)+" recuperó la señal","ok");
+});
+
+/* ---------- alertas (HU-04) ---------- */
+function suggestion(stop){
+  const opts=nextBuses(stop).filter(x=>!isOffline(x.b)&&x.b.cap-x.b.pax>=8);
+  const o=opts[0];const q=SIM.buses.filter(b=>b.state==="queue");
+  if(o&&o.e<=240)return"<b>Bus "+bn(o.b)+"</b> "+(o.e<45?"está en la parada":"llega en "+etaTxt(o.e))+" con "+Math.floor(o.b.cap-o.b.pax)+" lugares libres.";
+  if(stop==="garita"&&q.length)return"Adelantar la salida del <b>Bus "+bn(q[0])+"</b> que está en cola.";
+  if(o)return"El bus con espacio más cercano (<b>Bus "+bn(o.b)+"</b>) llega en "+etaTxt(o.e)+": conviene enviar un refuerzo.";
+  return q.length?"Despachar el <b>Bus "+bn(q[0])+"</b> desde Garita hacia "+stopName(stop)+".":"Todos los buses están ocupados: priorizar el próximo que llegue a Garita.";
+}
+function computeAlerts(){
+  const A=[],C=SIM.cfg;
+  STOP_IDS.forEach(id=>{const n=SIM.shown[id];if(n>=C.thrStop)A.push({key:"c:"+id,stop:id,lvl:n>=C.thrStop*1.5?"crit":"warn",icon:"people",
+    title:"Alta concentración en "+stopName(id),text:n+" estudiantes esperando · umbral "+C.thrStop,sug:suggestion(id)})});
+  SIM.buses.forEach(b=>{
+    if(isOffline(b))A.push({key:"s:"+b.id,bus:b.id,lvl:"info",icon:"wifi",title:"Bus "+bn(b)+" sin señal",text:"Último dato "+ageTxt(signalAge(b))+". Su posición y ocupación pueden no estar al día.",sug:"Si persiste, verificar cobertura en ese tramo del recorrido."});
+    /* un bus lleno solo es problema si en su próxima parada hay gente que no alcanzará a subir */
+    else if(b.state==="moving"&&occPct(b)>=C.thrOcc){const ns=nextStopOf(b),w=ns?SIM.shown[ns]:0;
+      if(ns&&ns!=="garita"&&!(b.route==="express"&&ns==="fiec")&&w>=10)A.push({key:"o:"+b.id,bus:b.id,stop:ns,lvl:"warn",icon:"bus",title:"Bus "+bn(b)+" llega lleno a "+stopName(ns),text:Math.floor(b.pax)+"/"+b.cap+" a bordo ("+occPct(b)+"%) · "+w+" estudiantes esperan en "+stopName(ns),sug:suggestion(ns)})}});
+  return A}
+function evalAlerts(){
+  ALERTS=computeAlerts();const keys={};
+  ALERTS.forEach(a=>{keys[a.key]=1;if(!seen[a.key]){seen[a.key]={t:SIM.clock};logE("Alerta: "+a.title,"alert");if(a.lvl!=="info"||!paused)toast(a.title,a.text,a.lvl==="crit"?"crit":a.lvl==="info"?"":"warn");APP.emit("alert",a)}a.since=seen[a.key].t});
+  Object.keys(seen).forEach(k=>{if(!keys[k]){if(acks[k]!=null)logE("Resuelta: "+k.replace(/^c:/,"concentración en ").replace(/^o:/,"ocupación del ").replace(/^s:/,"señal del "),"ok");delete seen[k];delete acks[k]}})}
+const pending=()=>ALERTS.filter(a=>acks[a.key]==null);
+function alertHTML(){
+  if(!ALERTS.length)return'<div class="empty">Sin alertas. Todo dentro de los umbrales configurados.</div>';
+  const rank={crit:0,warn:1,info:2};
+  return ALERTS.slice().sort((a,b)=>(acks[a.key]!=null)-(acks[b.key]!=null)||rank[a.lvl]-rank[b.lvl]).map(a=>{const done=acks[a.key]!=null;
+    return'<div class="al '+a.lvl+(done?" done":"")+'" data-alert="'+a.key+'"><span class="ic">'+svgI(a.icon)+'</span><div><b>'+esc(a.title)+'</b><p>'+esc(a.text)+'</p><div class="meta">Desde las '+fmtT(a.since)+"</div>"+
+      (a.sug?'<div class="sug">Sugerencia: '+a.sug+"</div>":"")+
+      (done?'<div class="row"><span class="pill ok">Atendida · en seguimiento</span></div>':'<div class="row"><button class="btn sm" data-ack="'+a.key+'">Atender</button>'+(a.stop?'<button class="btn sm ghost" data-goto-stop="'+a.stop+'">Ver en el mapa</button>':a.bus?'<button class="btn sm ghost" data-goto-bus="'+a.bus+'">Ver bus</button>':"")+"</div>")+"</div></div>"}).join("")}
+
+/* ---------- mapa en vivo (HU-01, HU-02, HU-03) ---------- */
+const MAPW=920,MAPH=590,MAPX=110,MAPY=36,DOT=5;
+const OFFS=Array.from({length:16},(_,i)=>{const a=i*2.399963+.7,r=15+5.2*Math.sqrt(i);return[Math.cos(a)*r,Math.sin(a)*r*.86]});
+const FACLAB={fcnm:["FCNM","#fff"],fiec:["FIEC","#fff"],fict:["FICT","#fff"],fimcp:["FIMCP","#fff"],fadcom:["FADCOM","#fff"],fimcm:["FIMCM","#fff"],fcsh:["FCSH","#4A3B00"],fcv:["FCV","#fff"],copol:["COPOL","#1E3A8A"],rectorado:["RECTORADO","#fff"]};
+const FACCOL={fcnm:"#5E419B",fiec:"#6A92AA",fict:"#3A623E",fimcp:"#2070B8",fadcom:"#E62E92",fimcm:"#0BBEC5",fcsh:"#FAE850",fcv:"#4CBB46",copol:"#F9D493",rectorado:"#D2693C"};
+const FACDX={fcnm:16,fiec:8},FACDY={rectorado:-14,fadcom:-14,fimcp:-6,fiec:-4,fcv:-10};
+const SVGNS="http://www.w3.org/2000/svg";
+function buildMap(el){
+  const lineD=P=>"M"+P.pts.map(p=>p[0]+" "+p[1]).join(" L");
+  let h='<svg viewBox="'+MAPX+" "+MAPY+" "+MAPW+" "+MAPH+'" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Mapa del campus Gustavo Galindo en vivo">'+
+  '<defs><radialGradient id="heatg"><stop offset="0" stop-color="#E11D48" stop-opacity=".55"/><stop offset=".6" stop-color="#E11D48" stop-opacity=".22"/><stop offset="1" stop-color="#E11D48" stop-opacity="0"/></radialGradient></defs>'+
+  '<rect x="-900" y="-900" width="3200" height="2400" fill="#F4F5F2"/><path d="'+MAP.fac.lake.d+'" fill="#A9C8F5"/><path d="'+MAP.road+'" fill="#D6D6D6"/>';
+  ["copol","fcv","fcsh","fadcom","fimcm","fimcp","fiec","fict","fcnm","rectorado"].forEach(k=>{h+='<path d="'+MAP.fac[k].d+'" fill="'+FACCOL[k]+'" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>'});
+  h+='<path d="'+lineD(P_COMP)+'" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/><path class="rl co" d="'+lineD(P_COMP)+'" fill="none" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>'+
+     '<path class="rl ex" d="'+lineD(P_GO)+'" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1 8"/>';
+  Object.keys(MAP.fac).forEach(k=>{if(k==="lake"){h+='<text class="lk" data-cx="'+MAP.fac.lake.cx+'" data-cy="'+(MAP.fac.lake.cy-20)+'">Lago</text>';return}
+    const f=MAP.fac[k],l=FACLAB[k];h+='<text class="fl" data-cx="'+(f.cx+(FACDX[k]||0))+'" data-cy="'+(f.cy+(FACDY[k]||0))+'" fill="'+l[1]+'" '+(l[1]==="#fff"?'stroke="rgba(0,0,0,.28)"':'stroke="rgba(255,255,255,.35)"')+">"+l[0]+"</text>"});
+  STOP_IDS.forEach(id=>{const s=STOPS[id];
+    h+='<g class="stp" data-mstop="'+id+'" tabindex="0" role="button" aria-label="Parada '+esc(s.name)+'"><circle r="22" fill="transparent"/><circle class="ring" r="12"/><circle class="heat" r="30" fill="url(#heatg)" opacity="0"/>'+
+      OFFS.map((o,i)=>'<circle class="sdot" data-i="'+i+'" cx="'+o[0].toFixed(1)+'" cy="'+o[1].toFixed(1)+'" r="4"/>').join("")+
+      '<circle class="halo" r="10"/><circle class="node" r="6.5"/><text class="slab" x="'+s.lab[0]+'" y="'+s.lab[1]+'" text-anchor="'+s.lab[2]+'">'+esc(s.name)+'</text><g class="bdg"><rect x="8" y="-24" width="22" height="15" rx="7.5"/><text x="19" y="-13.2"></text></g></g>'});
+  h+='<g class="buses"></g></svg>';el.innerHTML=h;
+  const svg=el.firstChild,busG=$(".buses",svg),pins={};
+  SIM.buses.forEach(b=>{const g=document.createElementNS(SVGNS,"g");g.setAttribute("class","bpin");g.setAttribute("tabindex","0");g.setAttribute("role","button");g.setAttribute("aria-label","Bus "+bn(b));g.dataset.mbus=b.id;const w=b.type==="G"?38:28;
+    g.innerHTML='<g class="hd"><path d="M'+(w/2+10)+' 0 l-8 -6.5 v13z"/></g><rect x="'+(-w/2)+'" y="-9" width="'+w+'" height="18" rx="'+(b.type==="G"?6:7)+'" class="bb"/><text y="3.7">'+b.id+'</text><circle class="occ" cx="'+(-w/2+1)+'" cy="-9" r="5.2"/><g class="eb"><circle cx="'+(w/2-1)+'" cy="-9" r="6.5"/><text x="'+(w/2-1)+'" y="-6.2">E</text></g>';busG.appendChild(g);pins[b.id]=g});
+  const last={};
+  function update(){
+    const r=el.getBoundingClientRect();if(!r.width)return;const u=MAPW/r.width,k=.85;
+    $$(".fl,.lk",svg).forEach(t=>t.setAttribute("transform","translate("+t.dataset.cx+" "+t.dataset.cy+") scale("+(u*.9)+")"));
+    $$(".stp",svg).forEach(g=>{const id=g.dataset.mstop,s=STOPS[id],n=SIM.shown[id];g.setAttribute("transform","translate("+s.x+" "+s.y+") scale("+(u*k)+")");
+      const cnt=Math.min(16,Math.round(n/DOT));$$(".sdot",g).forEach(d=>{d.style.opacity=+d.dataset.i<cnt?1:0});
+      const heat=$(".heat",g);heat.style.opacity=n>=8?Math.min(1,.35+n/60):0;heat.setAttribute("r",(20+Math.min(n,60)*.55).toFixed(1));
+      const alta=n>=SIM.cfg.thrStop;g.classList.toggle("alta",alta);g.classList.toggle("sel",selStop===id);
+      const bg=$(".bdg",g);bg.style.opacity=n>=3?1:0;$("text",bg).textContent=n;bg.classList.toggle("alta",alta)});
+    SIM.buses.forEach(b=>{const g=pins[b.id],off=isOffline(b);
+      /* sin señal: el marcador se congela en el último dato recibido */
+      if(!off||!last[b.id]){const P=b.route?ROUTES[b.route].P:P_COMP,s0=(b.state==="boarding"||b.state==="queue")?0:b.s,p=ptAt(P,s0),q=ptAt(P,s0+(b.state==="boarding"?10:8));
+        const qi=b.state==="queue"?SIM.buses.filter(x=>x.state==="queue").sort((a,c)=>a.qAt-c.qAt).indexOf(b):0;
+        last[b.id]={p,ang:Math.atan2(q[1]-p[1],q[0]-p[0])*180/Math.PI,dy:b.state==="boarding"?-14:b.state==="queue"?18+18*qi:0}}
+      const L=last[b.id];g.setAttribute("transform","translate("+L.p[0]+" "+L.p[1]+") scale("+(u*k)+") translate(0,"+L.dy+")");
+      g.classList.toggle("exp",b.route==="express");g.classList.toggle("stopped",b.state!=="moving");g.classList.toggle("sel",selBus===b.id);g.classList.toggle("off",off);
+      $(".occ",g).setAttribute("fill",off?"#9AA6BF":OCCC[occLevel(b)]);$(".hd",g).setAttribute("transform","rotate("+L.ang.toFixed(0)+")")});
+  }
+  return{update}}
+
+/* ---------- detalle (HU-06) ---------- */
+function select(kind,id){if(kind==="stop"){selStop=selStop===id?null:id;selBus=null}else if(kind==="bus"){selBus=selBus===id?null:id;selStop=null}else{selBus=selStop=null}APP.emit("select",{kind,id});render()}
+function busWhere(b){
+  if(b.state==="queue")return"En cola en Garita";if(b.state==="boarding")return"Abordando en Garita · sale en "+etaTxt(b.timer)+" o al llenarse";
+  const ns=nextStopOf(b);if(b.state==="dwell")return"Detenido en "+(b.evt?stopName(b.evt.id):"parada");return"En ruta hacia "+(ns?stopName(ns):"—")}
+function trend(id){const h=SIM.hist[id],a=h[h.length-1],b=h[Math.max(0,h.length-7)],d=a-b;return d>3?{c:"up",t:"▲ "+Math.round(d)}:d<-3?{c:"dn",t:"▼ "+Math.round(-d)}:{c:"eq",t:"="}}
+function selInfoHTML(){
+  if(selStop){const id=selStop,n=SIM.shown[id],list=nextBuses(id).slice(0,3),tr=trend(id),w=waitAt(id);
+    return'<div class="seli"><div class="seli-h"><b>Parada '+esc(stopName(id))+'</b><span class="pill '+(n>=SIM.cfg.thrStop?"crit":"")+'">'+n+' estudiantes</span></div>'+
+     '<span class="age">'+esc(STOPS[id].sub)+' · índice actualizado '+ageTxt(SIM.t-SIM.shownAt[id])+' · tendencia <b class="trend '+tr.c+'">'+tr.t+'</b> · espera estimada <b>'+etaTxt(w)+"</b></span>"+
+     '<div class="grid">'+(list.length?list.map(x=>{const lv=occLevel(x.b);return'<div class="nb"><b>Bus '+bn(x.b)+"</b> "+routeChip(x.b.route)+'<br>'+(x.e<=.5?"En la parada":"Llega en "+etaTxt(x.e))+'<br><span class="num">'+Math.floor(x.b.cap-x.b.pax)+'</span> lugares libres · <span style="color:'+OCCC[lv]+';font-weight:800">●</span> '+OCCT[lv]+(isOffline(x.b)?'<br><span class="age old">sin señal</span>':"")+"</div>"}).join(""):'<div class="nb">Ningún bus pasa pronto por esta parada.</div>')+"</div>"+
+     '<div class="row"><button class="btn sm ghost" data-clear="1">Cerrar</button></div></div>'}
+  if(selBus){const b=SIM.buses.find(x=>x.id===selBus);if(b){const lv=occLevel(b),off=isOffline(b);
+    return'<div class="seli"><div class="seli-h"><b>Bus '+bn(b)+' · '+(b.type==="G"?"bus grande":"buseta")+"</b><span>"+routeChip(b.route)+'</span></div>'+esc(busWhere(b))+
+     '<div class="bar2"><i class="l-'+lv+'" style="width:'+occPct(b)+'%"></i></div><b class="num">'+Math.floor(b.pax)+"/"+b.cap+"</b> a bordo · "+OCCT[lv]+(b.dep!=null&&b.state!=="queue"&&b.state!=="boarding"?" · salió de Garita a las "+fmtT(b.dep):"")+
+     '<br><span class="age'+(off?" old":"")+'">GPS y contador de puerta: '+(off?"sin señal · último dato "+ageTxt(signalAge(b)):"último dato "+ageTxt(signalAge(b)))+"</span>"+
+     '<div class="row"><button class="btn sm ghost" data-clear="1">Cerrar</button></div></div>'}}
+  return'<p class="splash-note">Toca una parada o un bus del mapa para ver su detalle.</p>'}
+
+/* ---------- render ---------- */
+function renderCtrl(){
+  const waiting=STOP_IDS.reduce((a,id)=>a+SIM.shown[id],0),act=SIM.buses.filter(b=>b.state!=="queue"),q=SIM.buses.length-act.length;
+  const waits=STOP_IDS.filter(id=>SIM.shown[id]>=3).map(id=>({n:SIM.shown[id],w:waitAt(id)})).filter(x=>x.w!=null);
+  const avgW=waits.length?waits.reduce((a,x)=>a+x.n*x.w,0)/waits.reduce((a,x)=>a+x.n,0):null;const pend=pending().length,off=SIM.buses.filter(isOffline).length;
+  put($("#kp"),
+   '<div class="kpi"><small>Estudiantes esperando</small><b>'+waiting+'</b><span>en '+STOP_IDS.length+" paradas · máx. "+stopName(STOP_IDS.slice().sort((a,c)=>SIM.shown[c]-SIM.shown[a])[0])+"</span></div>"+
+   '<div class="kpi"><small>Buses en servicio</small><b>'+act.length+"/"+SIM.buses.length+"</b><span>"+q+" en cola en Garita"+(off?" · "+off+" sin señal":"")+"</span></div>"+
+   '<div class="kpi"><small>Espera estimada</small><b>'+(avgW==null?"—":Math.max(1,Math.round(avgW/60))+" min")+'</b><span>promedio ponderado por estudiantes</span></div>'+
+   '<div class="kpi'+(pend?" crit":"")+'"><small>Alertas por atender</small><b>'+pend+"</b><span>"+(ALERTS.length-pend)+" en seguimiento</span></div>");
+  put($("#alCount"),String(ALERTS.length));$("#alCount").className="pill "+(pend?"crit":"ok");
+  put($("#alList"),alertHTML());put($("#selInfo"),selInfoHTML());
+  put($("#fleetN"),SIM.buses.length+" de 14 unidades");
+  put($("#fleet"),SIM.buses.map(b=>{const lv=occLevel(b),off=isOffline(b);
+    return'<div class="fb" data-goto-bus="'+b.id+'" style="cursor:pointer"><span class="gwrap">'+glyph(b.type)+'</span><div><div class="t"><b>Bus '+bn(b)+"</b>"+routeChip(b.route)+'<span class="pill '+(off?"mute":lv==="ok"?"ok":lv==="high"?"warn":"crit")+'">'+(off?"Sin señal":OCCT[lv])+"</span></div>"+
+     '<div class="bar2"><i class="l-'+lv+'" style="width:'+occPct(b)+'%"></i></div><small>'+esc(busWhere(b))+' · <span class="num">'+Math.floor(b.pax)+"/"+b.cap+"</span></small></div></div>"}).join(""));
+  const ids=concSort==="n"?STOP_IDS.slice().sort((a,c)=>SIM.shown[c]-SIM.shown[a]):STOP_IDS;
+  put($("#conc"),ids.map(id=>{const n=SIM.shown[id],alta=n>=SIM.cfg.thrStop,tr=trend(id);
+    return'<div class="cr2'+(selStop===id?" sel":"")+'" data-goto-stop="'+id+'"><span>'+esc(stopName(id))+'</span><span class="trk"><i class="'+(alta?"alta":"")+'" style="width:'+Math.min(100,n/60*100)+'%"></i><u style="left:'+Math.min(100,SIM.cfg.thrStop/60*100)+'%"></u></span><span class="trend '+tr.c+'">'+tr.t+'</span><b class="num'+(alta?" alta":"")+'">'+n+"</b></div>"}).join(""));
+  put($("#act"),LOG.length?LOG.slice(0,9).map(e=>'<div class="ev"><span class="num">'+fmtT(e.t)+"</span><span>"+esc(e.txt)+"</span></div>").join(""):'<div class="empty">Aún no hay actividad.</div>');
+  if(admMap)admMap.update()}
+function glyph(type){return type==="G"
+  ?'<svg class="gly g" viewBox="0 0 52 26" aria-label="Bus grande (70)"><rect x="1" y="1" width="50" height="19" rx="5" fill="currentColor"/><g fill="#fff" opacity=".92"><rect x="5" y="5" width="7" height="7" rx="1.2"/><rect x="14" y="5" width="7" height="7" rx="1.2"/><rect x="23" y="5" width="7" height="7" rx="1.2"/><rect x="32" y="5" width="7" height="7" rx="1.2"/><rect x="41" y="5" width="6" height="11" rx="1.2"/></g><circle cx="12" cy="21" r="3.6" fill="currentColor" stroke="#fff" stroke-width="1.6"/><circle cx="40" cy="21" r="3.6" fill="currentColor" stroke="#fff" stroke-width="1.6"/></svg>'
+  :'<svg class="gly p" viewBox="0 0 32 26" aria-label="Buseta (30)"><rect x="1" y="5" width="30" height="15" rx="5" fill="currentColor"/><g fill="#fff" opacity=".92"><rect x="5" y="9" width="6" height="6" rx="1.2"/><rect x="13" y="9" width="6" height="6" rx="1.2"/><rect x="21" y="9" width="6" height="8" rx="1.2"/></g><circle cx="8" cy="21" r="3.4" fill="currentColor" stroke="#fff" stroke-width="1.6"/><circle cx="24" cy="21" r="3.4" fill="currentColor" stroke="#fff" stroke-width="1.6"/></svg>'}
+function render(){
+  $("#clock").textContent=fmtT(SIM.clock);const pend=pending().length;
+  const bell=$("#bellN");bell.hidden=!pend;bell.textContent=pend;const nb=$("#navBd");if(nb){nb.hidden=!pend;nb.textContent=pend}
+  $("#live").className="live"+(paused?" paused":"");$("#live").lastChild.textContent=paused?"En pausa":"En vivo";
+  if(view==="ctrl")renderCtrl()}
+
+/* ---------- controles ---------- */
+function reset(name){simInit(name);selBus=selStop=null;ALERTS=[];acks={};seen={};LOG.length=0;
+  $$("#scenSeg button").forEach(b=>b.classList.toggle("on",b.dataset.scen===SIM.scen));
+  logE("Escenario "+SCEN[SIM.scen].label+" iniciado");$("#admMap").innerHTML="";admMap=buildMap($("#admMap"));evalAlerts();render();APP.emit("reset",SIM.scen)}
+function setPaused(p){paused=p;$("#playBtn").innerHTML=p?"▶ Reanudar":"❚❚ Pausa";$("#playBtn").setAttribute("aria-label",p?"Reanudar simulación":"Pausar simulación");render()}
+function demoEvent(v){
+  if(!v)return;const[k,a]=v.split(":");
+  if(k==="crowd"){crowd(a,36,30,"evento de demostración");toast("Evento provocado","Llegan estudiantes a "+stopName(a))}
+  else if(k==="full"){const b=fillBus();if(b)toast("Evento provocado","El Bus "+bn(b)+" se llenó")}
+  else if(k==="lost"){const b=loseSignal();if(b)toast("Evento provocado","El Bus "+bn(b)+" entra a una zona sin cobertura")}
+  APP.emit("demo",v)}
+APP.demo=demoEvent;APP.setPaused=setPaused;
+document.addEventListener("click",e=>{
+  const t=e.target.closest("button,[data-goto-stop],[data-goto-bus],[data-mstop],[data-mbus]");if(!t)return;const d=t.dataset;
+  if(d.view)go(d.view);
+  else if(d.scen)reset(d.scen);
+  else if(d.sp){speed=+d.sp;$$("#speedSeg button").forEach(b=>b.classList.toggle("on",b===t))}
+  else if(d.sort){concSort=d.sort;$$("[data-sort]").forEach(b=>b.classList.toggle("on",b===t));render()}
+  else if(d.ack){acks[d.ack]=SIM.clock;const a=ALERTS.find(x=>x.key===d.ack);logE("Atendida: "+(a?a.title:d.ack),"order");APP.emit("ack",d.ack);render()}
+  else if(d.clear)select(null);
+  else if(d.gotoStop||d.mstop){if(view!=="ctrl")go("ctrl");select("stop",d.gotoStop||d.mstop);if(d.gotoStop)$("#admMap").scrollIntoView({behavior:"smooth",block:"center"})}
+  else if(d.gotoBus||d.mbus){if(view!=="ctrl")go("ctrl");select("bus",d.gotoBus||d.mbus)}
+  else if(t.id==="playBtn")setPaused(!paused);
+  else if(t.id==="rstBtn")reset();
+  else if(t.id==="bell"){go("ctrl");$("[data-tour=alerts]").scrollIntoView({behavior:"smooth",block:"center"})}
+});
+document.addEventListener("keydown",e=>{const t=e.target.closest&&e.target.closest("[data-mstop],[data-mbus]");if(t&&(e.key==="Enter"||e.key===" ")){e.preventDefault();t.dispatchEvent(new MouseEvent("click",{bubbles:true}))}
+  if(e.key==="Escape"&&!document.body.classList.contains("touring"))select(null)});
+$("#evtSel").addEventListener("change",e=>{demoEvent(e.target.value);e.target.value=""});
+window.addEventListener("resize",()=>admMap&&admMap.update());
+
+/* parámetros de URL para presentaciones: ?escenario=media&velocidad=20&tour=0&parada=fcnm */
+const QS=new URLSearchParams(location.search);
+$("#ver").textContent=DATA.version;
+drawNav();reset(SCEN[QS.get("escenario")]?QS.get("escenario"):"entrada");
+if(QS.get("velocidad")){speed=+QS.get("velocidad")||6;$$("#speedSeg button").forEach(b=>b.classList.toggle("on",+b.dataset.sp===speed))}
+if(STOPS[QS.get("parada")])select("stop",QS.get("parada"));
+setInterval(()=>{if(!paused){simTick(.25*speed);evalAlerts()}render()},250);
+
+/* =====================================================================
+   PRODUCT TOUR (HU-08) · modo guía paso a paso
+   Cada sprint agrega sus pasos al final de TOUR_STEPS.
+   Paso: {id, t:título, b:texto, pain?, target?, view?, todo?, check?(), extra?(), modal?}
+   ===================================================================== */
+const TOUR_KEY="movespol-tour-v2";
+const TOUR_STEPS=[
+  {id:"hola",modal:true,t:"Bienvenido a MoveSpol",b:"Hoy la Dirección de Servicios Generales se entera de las aglomeraciones por llamadas de Seguridad Física y coordina a los conductores sin que puedan usar el celular. En unos 3 minutos verás cómo MoveSpol muestra la operación en vivo.",pain:"Sprint 1 · Ver la operación"},
+  {id:"sim",target:"#simbar",t:"Barra de simulación",b:"Esta franja azul no es parte del producto: sirve para la demostración. Elige un escenario que describió el sponsor (entrada 7:00, salida del gimnasio a las 9:00, salida 17:00), la velocidad o provoca un evento."},
+  {id:"mapa",target:"[data-tour=map]",view:"ctrl",t:"Mapa en vivo del campus",b:"Cada rectángulo es un bus de la ruta interna: la flecha indica el sentido, la «E» la Ruta Express y el punto de color su ocupación. En cada parada ves cuántos estudiantes esperan.",pain:"Hoy no se sabe dónde está cada bus sin llamar a nadie."},
+  {id:"tocabus",target:"[data-tour=map]",view:"ctrl",t:"Elige un bus",b:"Toca cualquier bus en el mapa para ver su detalle.",todo:"Toca un bus en el mapa",check:()=>APP.selBus!=null},
+  {id:"detbus",target:"[data-tour=detail]",view:"ctrl",t:"Detalle del bus",b:"La ocupación llega del contador de la puerta (dos haces infrarrojos y un sensor de puerta) y la posición del GPS instalado en la unidad, no del celular del conductor.",pain:"El GPS va en el bus: se protege la privacidad del conductor."},
+  {id:"flota",target:"[data-tour=fleet]",view:"ctrl",t:"Flota en ruta interna",b:"Las 6 unidades que DSG asignó hoy a la ruta interna, de un total de 14. El semáforo verde, amarillo y rojo es el mismo que verán el conductor en cabina y el estudiante en la app.",pain:"Solo hay 5 a 6 conductores para la ruta interna."},
+  {id:"conc",target:"[data-tour=conc]",view:"ctrl",t:"Concentración por parada",b:"Cada parada reporta un índice estimado cada 30 segundos, con su tendencia. Arriba siempre está la parada con más gente.",pain:"Hoy dependen de que guardias o cámaras de Seguridad Física avisen."},
+  {id:"evento",target:"#simbar",t:"Provoquemos una aglomeración",b:"Simulemos que termina una clase y llega mucha gente a FCNM. Cuando el nodo de la parada reporte, aparecerá la alerta.",todo:"Provoca una multitud en FCNM",
+    extra:()=>'<button class="btn sm" data-tour-act="crowd">Provocar multitud en FCNM</button>',check:()=>APP.alerts.some(a=>a.key==="c:fcnm")},
+  {id:"alerta",target:"[data-tour=alerts]",view:"ctrl",t:"Alerta con acción sugerida",b:"La alerta dice qué pasa, dónde, desde cuándo y qué bus puede resolverlo. Al atenderla queda en seguimiento y se cierra sola cuando la parada se normaliza.",todo:"Pulsa «Atender» en la alerta de FCNM",check:()=>APP.isAck("c:fcnm")},
+  {id:"tocaparada",target:"[data-tour=map]",view:"ctrl",t:"Revisa la parada",b:"Toca la parada FCNM en el mapa (o «Ver en el mapa» en la alerta) para ver qué buses vienen.",todo:"Toca la parada FCNM",check:()=>APP.selStop==="fcnm"},
+  {id:"detparada",target:"[data-tour=detail]",view:"ctrl",t:"Próximos buses y espera",b:"Para la parada elegida: próximos buses, en cuánto llegan, cuántos lugares libres traen y la espera estimada."},
+  {id:"kpis",target:"[data-tour=kpis]",view:"ctrl",t:"La operación en 5 segundos",b:"Estudiantes esperando, buses en servicio, espera estimada y alertas por atender. Lo primero que mira la Dirección."},
+  {id:"sigue",target:"[data-tour=nav-desp]",t:"Lo que viene en el Sprint 2",b:"Con estas alertas, el analista enviará la instrucción al bus y el conductor la verá en un panel de cabina (pantalla de 4 líneas y luz de 3 colores), sin usar el celular."},
+  {id:"fin",modal:true,final:true,t:"Recorrido completado",b:"Viste cómo MoveSpol responde al primer dolor del sponsor: saber en tiempo real dónde están los buses, qué tan llenos van y dónde se acumulan estudiantes."}
+];
+const TOUR={i:0,active:false,completed:false};
+try{const s=JSON.parse(localStorage.getItem(TOUR_KEY)||"null");if(s){TOUR.i=Math.min(s.i||0,TOUR_STEPS.length-1);TOUR.completed=!!s.completed}}catch(e){}
+const saveTour=()=>{try{localStorage.setItem(TOUR_KEY,JSON.stringify({i:TOUR.i,completed:TOUR.completed}))}catch(e){}};
+const realSteps=TOUR_STEPS.filter(s=>!s.modal).length;
+function tourBadge(){const n=TOUR_STEPS.slice(0,TOUR.i).filter(s=>!s.modal).length;$("#tourBadge").textContent=TOUR.completed?"✓ completado":Math.min(n,realSteps)+"/"+realSteps;$("#tourBtn").classList.toggle("done",TOUR.completed)}
+function tourStart(fromZero){if(fromZero||TOUR.completed||TOUR.i>=TOUR_STEPS.length-1)TOUR.i=0;TOUR.active=true;document.body.classList.add("touring");$("#tourLayer").hidden=false;tourShow()}
+function tourClose(){TOUR.active=false;document.body.classList.remove("touring");$("#tourLayer").hidden=true;saveTour();tourBadge()}
+function tourGo(d){const n=TOUR.i+d;if(n<0||n>=TOUR_STEPS.length)return;TOUR.i=n;saveTour();tourBadge();tourShow()}
+function stepOk(s){return!s.check||s.check()}
+function tourShow(){
+  const s=TOUR_STEPS[TOUR.i],tip=$("#tourTip"),spot=$("#tourSpot");
+  if(s.view&&view!==s.view)go(s.view);
+  if(s.final){TOUR.completed=true;saveTour();tourBadge()}
+  const n=TOUR_STEPS.slice(0,TOUR.i+1).filter(x=>!x.modal).length,ok=stepOk(s);
+  tip.className=s.modal?"modal":"";
+  tip.innerHTML='<div class="st"><small>'+(s.modal?(s.final?"MoveSpol · Sprint 1":"Recorrido guiado"):"Paso "+n+" de "+realSteps)+'</small><button class="x" data-tour-act="close" aria-label="Salir del recorrido">×</button></div>'+
+    (s.modal?"":'<div class="pb"><i style="width:'+(100*n/realSteps)+'%"></i></div>')+
+    "<h3>"+esc(s.t)+"</h3><p>"+esc(s.b)+"</p>"+(s.pain?'<div class="pain">'+esc(s.pain)+"</div>":"")+
+    (s.todo?'<div class="todo'+(ok?" ok":"")+'" id="tourTodo">'+(ok?"✓ ":"→ ")+esc(s.todo)+"</div>":"")+(s.extra&&!ok?s.extra():"")+
+    (s.final?'<ul class="chk"><li>Buses en el mapa con ruta, sentido y ocupación</li><li>Semáforo único de ocupación</li><li>Concentración por parada con tendencia</li><li>Alerta con acción sugerida y seguimiento</li><li>Detalle de parada con próximos buses y espera</li></ul>':"")+
+    '<div class="nav">'+(s.id==="hola"?'<button class="btn sm ghost" data-tour-act="close">Ahora no</button><button class="btn sm" data-tour-act="next">Iniciar recorrido</button>':
+      s.final?'<button class="btn sm ghost" data-tour-act="restart">Repetir recorrido</button><button class="btn sm" data-tour-act="close">Cerrar</button>':
+      (TOUR.i>1?'<button class="btn sm ghost" data-tour-act="prev">Anterior</button>':"")+(s.todo&&!ok?'<button class="btn sm ghost" data-tour-act="skip">Saltar</button>':"")+'<button class="btn sm" data-tour-act="next"'+(ok?"":" disabled")+">Siguiente</button>")+"</div>";
+  const tgt=s.target&&$(s.target);
+  if(!tgt||s.modal){spot.className="none";return}
+  spot.className="";tgt.scrollIntoView({block:"nearest",behavior:"smooth"});setTimeout(tourPlace,320);tourPlace()}
+function tourPlace(){
+  if(!TOUR.active)return;const s=TOUR_STEPS[TOUR.i],tgt=s.target&&$(s.target),tip=$("#tourTip"),spot=$("#tourSpot");
+  if(!tgt||s.modal){tip.style.left=tip.style.top="";return}
+  const r=tgt.getBoundingClientRect(),pad=6,W=innerWidth,H=innerHeight;
+  Object.assign(spot.style,{left:r.left-pad+"px",top:r.top-pad+"px",width:r.width+2*pad+"px",height:r.height+2*pad+"px"});
+  const tw=tip.offsetWidth,th=tip.offsetHeight,g=14;
+  const cx=Math.max(8,Math.min(W-tw-8,r.left+r.width/2-tw/2)),cy=Math.max(8,Math.min(H-th-8,r.top));
+  const c=[[r.right+g,cy],[r.left-tw-g,cy],[cx,r.bottom+g],[cx,r.top-th-g]];
+  let p=c.find(([x,y])=>x>=8&&y>=8&&x+tw<=W-8&&y+th<=H-8);
+  if(!p)p=[W-tw-16,H-th-16];
+  tip.style.left=Math.max(8,Math.min(W-tw-8,p[0]))+"px";tip.style.top=Math.max(8,Math.min(H-th-8,p[1]))+"px"}
+function tourRefresh(){if(!TOUR.active)return;const s=TOUR_STEPS[TOUR.i];if(!s.todo)return;const ok=stepOk(s),el=$("#tourTodo");if(el&&el.classList.contains("ok")!==ok)tourShow()}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-tour-act]");if(!b)return;const a=b.dataset.tourAct;
+  if(a==="next")tourGo(1);else if(a==="prev")tourGo(-1);else if(a==="skip")tourGo(1);else if(a==="close")tourClose();else if(a==="restart"){TOUR.completed=false;tourStart(true)}
+  else if(a==="crowd"){APP.demo("crowd:fcnm");b.disabled=true;b.textContent="Esperando el reporte de la parada…"}});
+document.addEventListener("keydown",e=>{if(!TOUR.active)return;const s=TOUR_STEPS[TOUR.i];
+  if(e.key==="Escape")tourClose();else if(e.key==="ArrowRight"&&stepOk(s))tourGo(1);else if(e.key==="ArrowLeft"&&TOUR.i>1)tourGo(-1)});
+$("#tourBtn").addEventListener("click",()=>tourStart(false));
+window.addEventListener("resize",tourPlace);
+APP.on(()=>setTimeout(tourRefresh,30));
+setInterval(()=>{tourRefresh();tourPlace()},600);
+tourBadge();
+if(!TOUR.completed&&TOUR.i===0&&QS.get("tour")!=="0")setTimeout(()=>tourStart(true),900);
+
+})();
+</script>
+</body>
+</html>
