@@ -6,5 +6,6 @@ Prototipo de MoveSpol, el sistema de transporte interno de ESPOL, en archivos HT
 | --- | --- |
 | `prototipos/movespol-servicios-generales.html` | Consola de Servicios Generales |
 | `prototipos/movespol-estudiantes.html` | App del estudiante |
+| `sprints/` | Consola de Servicios Generales tal como quedó en cada sprint (ver `sprints/README.md`) |
 
 Todos los datos son simulados.
