@@ -21,3 +21,4 @@ Al final de la dirección del archivo se puede agregar, por ejemplo, `?tour=0&vi
 - `vista`: `ctrl` (centro de control), `plan` (flota y operación), `desp` (despacho), `stats` (combustible).
 - `escenario`: `entrada`, `media` o `salida`.
 - `tour=0`: no abre el recorrido guiado al iniciar.
+- `demo=s3` (Sprint 3): deja registrados una instrucción, un refuerzo y un aviso de Seguridad Física; con `&abrir=ord` abre la vista en cabina de la instrucción.

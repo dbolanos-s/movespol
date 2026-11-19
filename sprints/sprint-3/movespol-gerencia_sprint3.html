@@ -1466,6 +1466,11 @@ document.addEventListener("input",e=>{const t=e.target;if(!t.dataset)return;
 /* cada escenario es un día nuevo: la bitácora empieza vacía */
 APP.on(t=>{if(t==="reset"){DESP.orders=[];DESP.reports=[]}});
 if(["desp","stats"].includes(QS.get("vista")))go(QS.get("vista"));
+/* para presentar y para capturas: ?demo=s3 deja instrucciones, un refuerzo y un aviso registrados;
+   &abrir=instr|ord|fuel abre el modal correspondiente */
+if(QS.get("demo")==="s3"){setTimeout(()=>DESP.demoSend(),800);setTimeout(()=>{APP.demo("crowd:fcnm");DESP.demoReinforce("fcnm")},1300);setTimeout(()=>DESP.demoReport(),1800);
+  setTimeout(()=>{const a=QS.get("abrir"),o=DESP.orders[DESP.orders.length-1];document.querySelectorAll(".toast").forEach(t=>t.remove());
+    if(a==="ord"&&o)openModal("ord:"+o.n,"Instrucción #"+o.n,ordModalHTML(o.n));else if(a==="instr")openInstr();else if(a==="fuel")openModal("fuel","Supuestos de combustible",fuelCfgHTML());render()},3200)}
 
 /* =====================================================================
    PRODUCT TOUR (HU-08) · recorrido guiado a elegir por sprint
