@@ -512,6 +512,34 @@ label.chk{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut
 .okline{font-size:13px;font-weight:700;color:var(--ok)}
 .bkdone{padding:12px;border-radius:12px;background:var(--okbg);color:var(--ok);font-weight:700;font-size:14px}
 @media(max-width:900px){.dgrid.bkgrid{grid-template-columns:1fr}.qbars{height:140px;gap:4px}}
+/* ---------- Sprint 4 · datos viejos atenuados (HU-24) ---------- */
+.fb.stale,.cr2.stale{opacity:.45;filter:grayscale(.6)}
+.tbl.devs tr.bad td{background:#FFF8F1}.tbl.devs td{vertical-align:middle}
+pre.rep{font-family:var(--f-mono,monospace);font-size:12.5px;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:10px 12px;white-space:pre-wrap;margin:10px 0}
+.tbl.priv td{vertical-align:top;font-size:13.5px}.tbl.priv td:first-child{min-width:170px}
+/* ---------- Sprint 4 · app del estudiante (HU-29) ---------- */
+.dgrid.stugrid{grid-template-columns:minmax(0,380px) minmax(0,1fr);align-items:start}
+.sphone{border:10px solid #0B1B3F;border-radius:34px;padding:16px 14px 18px;background:#fff;min-height:560px;display:grid;align-content:start;gap:12px;box-shadow:0 12px 30px rgba(1,35,99,.15)}
+.sp-h{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--line);padding-bottom:8px}.sp-h b{font:800 18px var(--f-head);color:var(--navy)}
+.snext{display:grid;gap:8px}.sn{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:14px}
+.sn>div{display:flex;gap:8px;align-items:center}.sn>b{font-size:16px;color:var(--navy)}.sn.first{background:var(--sky);border-color:var(--sky2)}.sn.first>b{font-size:20px}
+.sbk{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:10px 12px;border-radius:14px;background:var(--soft);font-size:13.5px}.sbk>b{color:var(--navy);margin-right:auto}.sbk span b{color:var(--navy);font-size:15px}
+.sqr{justify-self:center}.sback{justify-self:start;color:var(--blue);font-weight:700;font-size:14px}
+.sbus b{font:800 20px var(--f-head);color:var(--navy);margin-right:8px}.sbus p{color:var(--muted);margin-top:4px}
+.sstops{display:grid;gap:2px}.sstops>div{display:flex;justify-content:space-between;padding:8px 4px;border-bottom:1px solid var(--line);font-size:14px}.sstops b{color:var(--navy)}
+.sync{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;border-radius:12px;border:1px solid var(--line)}.sync>span:first-child{font-size:12px;font-weight:700;text-transform:uppercase;color:var(--muted)}.sync b{color:var(--navy)}
+ul.plain{margin:4px 0 10px;padding-left:18px;font-size:14px;color:var(--ink)}ul.plain li{margin:3px 0}
+/* ---------- Sprint 4 · hoja de ruta (HU-30) ---------- */
+.road{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:16px}
+.phase{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;display:grid;align-content:start;gap:8px;position:relative}
+.phase.now{border-color:var(--navy);box-shadow:0 0 0 2px var(--navy) inset}.phase.opt{border-style:dashed}
+.ph-n{display:flex;justify-content:space-between;align-items:center}.ph-n .num{width:26px;height:26px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:800;font-size:13px}
+.phase h3{font:800 16px var(--f-head);color:var(--navy);margin:0}
+.ph-c b{display:block;font:800 18px var(--f-head);color:var(--navy)}.ph-c small{font-size:12px}
+.ph-d{display:flex;gap:6px;align-items:center;font-size:12.5px;color:var(--muted);font-weight:600}.ph-d svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8}
+.phase ul{margin:0;padding-left:16px;font-size:13px}.phase li{margin:2px 0}
+@media(max-width:1200px){.road{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.dgrid.stugrid{grid-template-columns:1fr}.road{grid-template-columns:1fr}.sphone{min-height:0}}
 
 </style>
 </head>
@@ -533,6 +561,8 @@ label.chk{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut
       <option value="crowd:garita">Multitud en Garita</option>
       <option value="full">Un bus se llena</option>
       <option value="lost">Un bus pierde señal</option>
+      <option value="block">Se bloquea un contador de puerta</option>
+      <option value="cam:fcnm">La cámara de FCNM deja de enviar</option>
     </select>
     <span class="sp"></span>
     <button id="tourBtn" aria-label="Iniciar recorrido guiado">Recorrido guiado <i id="tourBadge">0/0</i></button>
@@ -605,7 +635,7 @@ label.chk{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut
           <p class="srcnote" style="margin-top:12px">Vocabulario provisional, igual al de la consola del equipo; se ajusta con el que usa hoy DSG (N-02). La vista en cabina es una propuesta por validar (N-20).</p>
         </section>
         <section class="view" id="v-stats">
-          <div class="ophead stabs"><div class="seg" role="group" aria-label="Estadísticas" id="stSeg" data-tour="stseg"></div></div>
+          <div class="ophead stabs"><div class="seg" role="group" aria-label="Estadísticas" id="stSeg" data-tour="stseg"></div><span class="sp"></span><button class="btn sm" data-report-dl="1" data-tour="btn-report-dl">Descargar reporte</button></div>
           <div class="stp" data-stp="dem">
             <p class="lead">Dónde y cuándo suben los estudiantes, con los abordajes que registra cada bus.</p>
             <div class="kpis kp3" id="dmK" data-tour="demk"></div>
@@ -638,6 +668,38 @@ label.chk{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut
           </div>
           <p class="srcnote" style="margin-top:12px">Datos simulados: 30 bicis, estaciones Garita y Rectorado. En producción el encargado escanea con la cámara del celular y la ubicación sale del GPS del navegador. Modo de préstamo y tiempo de multa por confirmar con la Dirección (N-23, N-16).</p>
         </section>
+        <section class="view" id="v-sys">
+          <div id="syRo"></div>
+          <div class="ophead stabs"><div class="seg" role="group" aria-label="Dispositivos y datos" id="sySeg" data-tour="syseg"></div></div>
+          <div class="stp" data-stp="dev">
+            <p class="lead">Qué equipo no está enviando datos o tiene una falla, para no decidir con datos viejos y avisar a GTSI. Un nodo sin datos por más de 60 s pasa a «sin señal» y se ve atenuado en toda la consola.</p>
+            <div class="kpis" id="syK"></div>
+            <section class="card" data-tour="devtbl"><div class="card-h"><h2>Equipos</h2></div><div id="syTbl"></div></section>
+            <p class="srcnote" style="margin-top:12px">Datos simulados. Provoca una falla desde «Provocar evento…» en la barra de simulación.</p>
+          </div>
+          <div class="stp" data-stp="priv" hidden>
+            <p class="lead">Qué datos guarda MoveSpol, de dónde salen, para qué y cuánto tiempo. Ningún dato personal aparece en el mapa ni en los reportes.</p>
+            <section class="card" data-tour="privtbl"><div id="syPriv"></div></section>
+            <p class="srcnote" style="margin-top:12px">Los plazos exactos se fijan con el Delegado de Protección de Datos de ESPOL y GTSI, según la Ley Orgánica de Protección de Datos Personales (F-13). Usar las cámaras para contar personas requiere antes una evaluación de impacto.</p>
+          </div>
+        </section>
+        <section class="view" id="v-app">
+          <div class="dgrid stugrid">
+            <div data-tour="stuph" id="stuPh"></div>
+            <section class="card"><div class="card-h"><h2>Ver como estudiante</h2></div>
+              <p class="lead" style="margin-bottom:10px">La app usa los mismos datos de esta consola: el tiempo de llegada que ve el estudiante es el mismo que ve Servicios Generales.</p>
+              <div id="stuSync" data-tour="stusync"></div>
+              <h3 style="margin-top:14px">Qué muestra</h3><ul class="plain"><li>Próximos buses a su parada y en cuánto llegan</li><li>Bicis disponibles en cada estación</li><li>Al escanear el QR del bus, dónde está y a qué hora llega a cada parada</li></ul>
+              <h3>Qué no muestra</h3><ul class="plain"><li>Conteos ni ocupación de los buses</li><li>Datos de conductores</li></ul>
+              <p class="srcnote">Así lo definió el equipo MoveSpol (DEC-022). Datos simulados.</p></section>
+          </div>
+        </section>
+        <section class="view" id="v-road">
+          <p class="lead">Del prototipo al campus completo, por etapas, para decidir la inversión paso a paso.</p>
+          <div class="kpis" id="rdK"></div>
+          <div id="rdF" data-tour="road"></div>
+          <p class="srcnote" style="margin-top:12px">Costos y duraciones de MoveSpol_Inversion_FINAL.xlsx (equipo MoveSpol) y de MoveSpol_Presupuesto_Tecnico.pdf. El costo del piloto se agrega cuando el equipo cierre su presupuesto (F-17). El hardware de detección con cámaras lo presupuesta el equipo.</p>
+        </section>
         <section class="view" id="v-soon"><div id="soonBox"></div></section>
       </div>
     </div>
@@ -652,7 +714,7 @@ label.chk{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut
 const MAP={"road": "M175 189 L176 192 L196 203 L199 206 L197 222 L197 244 L200 269 L210 299 L220 314 L227 320 L242 325 L260 324 L277 321 L309 321 L329 325 L349 332 L378 347 L380 349 L377 352 L379 355 L403 367 L436 394 L482 428 L506 441 L521 446 L532 448 L552 448 L570 444 L598 434 L613 431 L631 432 L646 437 L663 448 L684 465 L741 519 L741 521 L704 554 L702 558 L705 558 L743 523 L745 523 L803 582 L803 585 L797 597 L792 604 L785 610 L771 613 L724 635 L704 643 L680 650 L661 650 L642 642 L625 627 L619 618 L616 610 L613 609 L613 612 L619 624 L625 632 L635 641 L649 649 L661 653 L679 653 L692 650 L722 639 L769 617 L789 611 L796 604 L806 586 L810 586 L826 593 L842 592 L876 578 L977 541 L975 534 L972 531 L835 583 L821 580 L811 574 L799 564 L724 486 L671 438 L665 429 L660 416 L659 388 L666 358 L680 318 L680 302 L674 288 L664 276 L644 260 L619 243 L605 229 L602 223 L602 213 L604 207 L604 184 L596 158 L581 133 L572 122 L554 105 L544 103 L528 109 L510 123 L469 163 L449 179 L429 190 L415 191 L405 187 L394 179 L376 160 L340 115 L320 96 L311 90 L295 83 L274 82 L264 85 L250 93 L240 102 L227 119 L215 142 L204 175 L200 199 L196 200 L178 189Z M651 406 L654 407 L658 425 L663 435 L668 441 L667 444 L644 431 L632 427 L632 425 L638 421Z M235 116 L247 102 L257 94 L267 89 L285 86 L303 91 L317 100 L336 118 L372 163 L391 183 L406 193 L416 196 L424 196 L444 188 L463 175 L513 127 L531 113 L542 108 L548 108 L554 111 L577 136 L593 163 L598 178 L600 190 L600 201 L597 214 L597 222 L600 230 L605 237 L616 247 L653 273 L668 288 L675 302 L675 319 L661 358 L655 388 L646 405 L635 417 L628 422 L618 426 L598 429 L567 440 L554 443 L540 444 L525 442 L514 439 L508 433 L487 423 L432 383 L408 363 L409 362 L400 355 L378 341 L352 328 L332 321 L306 316 L280 316 L255 320 L240 320 L230 316 L218 303 L207 278 L202 249 L202 217 L205 193 L212 164 L219 145Z", "fac": {"fcnm": {"d": "M222 197 L212 205 L207 220 L207 255 L213 278 L225 300 L237 311 L251 314 L269 310 L280 301 L285 270 L297 253 L299 241 L296 229 L291 220 L280 211 L240 196Z", "cx": 249.58864556009678, "cy": 252.26287643099695}, "fiec": {"d": "M224 148 L218 167 L218 181 L221 188 L226 192 L255 196 L281 208 L301 208 L309 203 L317 193 L318 183 L312 174 L292 165 L252 136 L240 135 L234 137Z", "cx": 264.02922785579017, "cy": 174.64651445313896}, "fict": {"d": "M328 158 L319 166 L319 178 L333 208 L336 232 L345 243 L356 248 L367 248 L383 239 L393 227 L395 204 L392 193 L383 177 L366 162 L348 156Z", "cx": 357.90701719178537, "cy": 200.7224229045421}, "fimcp": {"d": "M246 109 L245 117 L248 125 L299 163 L310 163 L334 150 L353 151 L353 146 L348 138 L336 126 L322 118 L308 116 L296 119 L281 119 L273 116 L263 105 L258 103 L251 104Z", "cx": 298.0886763313904, "cy": 134.34120460319832}, "fadcom": {"d": "M582 72 L572 62 L550 57 L520 59 L493 66 L475 75 L462 87 L455 103 L456 117 L459 123 L468 130 L485 129 L526 100 L537 97 L555 99 L572 97 L582 85Z", "cx": 514.0649260698045, "cy": 88.79874725208539}, "fimcm": {"d": "M414 221 L408 228 L403 242 L404 254 L409 263 L415 268 L439 278 L458 295 L468 299 L475 297 L483 284 L487 269 L487 256 L480 240 L466 228 L446 218 L427 216Z", "cx": 447.1773483628556, "cy": 254.02054034711037}, "fcsh": {"d": "M160 278 L150 300 L150 320 L158 340 L172 356 L197 371 L219 377 L243 376 L256 371 L266 363 L270 355 L270 345 L267 339 L255 331 L227 332 L216 327 L205 315 L201 306 L198 285 L189 273 L183 270 L172 270Z", "cx": 201.38425992779784, "cy": 331.7489530685921}, "fcv": {"d": "M683 350 L673 362 L666 383 L667 410 L678 434 L704 453 L738 491 L763 514 L775 519 L790 519 L812 508 L824 492 L824 478 L804 446 L794 411 L778 384 L754 361 L727 347 L715 344 L696 344Z", "cx": 743.5550603694952, "cy": 428.61842092144485}, "copol": {"d": "M844 466 L844 487 L852 506 L872 528 L885 535 L896 534 L923 519 L933 516 L949 515 L969 520 L979 519 L996 505 L1008 481 L1007 468 L997 456 L948 452 L933 445 L916 431 L899 426 L882 428 L864 437 L852 449Z", "cx": 918.2878812951624, "cy": 480.7760218434552}, "lake": {"d": "M490 151 L463 176 L473 187 L473 202 L446 203 L440 207 L440 211 L443 214 L456 212 L475 217 L482 217 L486 214 L501 214 L523 233 L524 247 L522 253 L535 256 L561 288 L561 300 L557 308 L550 314 L550 317 L564 317 L564 326 L558 332 L558 335 L566 342 L568 356 L575 361 L575 368 L582 369 L582 361 L570 345 L570 336 L579 324 L585 320 L598 320 L622 331 L625 331 L626 327 L599 306 L594 294 L586 292 L577 283 L571 271 L571 261 L557 244 L557 232 L551 230 L542 221 L520 186 L520 178 L533 160 L547 159 L552 161 L551 156 L544 150 L529 150 L514 156 L501 156Z", "cx": 530.8074970877017, "cy": 234.6176360459311}}, "comp": [[969.6, 538.4], [841.0, 585.9], [831.8, 586.9], [820.0, 584.7], [810.0, 579.6], [800.0, 571.7], [733.0, 503.0], [690.0, 463.1], [674.0, 450.3], [634.6, 430.0], [632.4, 426.5], [633.7, 421.8], [621.0, 427.7], [596.0, 432.5], [559.5, 444.0], [537.0, 445.6], [522.0, 443.3], [506.2, 437.2], [480.0, 421.9], [456.0, 405.1], [376.0, 343.7], [354.0, 332.0], [330.0, 323.5], [313.0, 319.8], [282.0, 319.0], [247.0, 322.0], [238.0, 321.1], [231.0, 318.4], [221.7, 312.0], [214.8, 302.7], [205.5, 279.0], [200.5, 251.0], [199.4, 222.9], [202.7, 195.0], [209.6, 165.0], [215.4, 147.2], [220.5, 135.4], [237.0, 110.0], [246.0, 100.5], [256.0, 92.7], [264.8, 87.8], [273.3, 85.2], [284.0, 84.4], [295.0, 86.2], [304.0, 89.6], [313.0, 94.6], [329.0, 108.0], [342.9, 123.0], [373.8, 161.0], [395.0, 182.1], [408.0, 190.3], [415.7, 192.3], [422.4, 192.6], [430.0, 191.3], [438.0, 188.0], [458.0, 175.1], [474.5, 161.9], [516.0, 121.9], [528.0, 112.8], [536.0, 108.6], [542.9, 106.5], [547.6, 106.6], [552.4, 108.4], [562.0, 116.1], [577.1, 133.0], [586.7, 147.0], [594.9, 162.9], [599.4, 176.2], [601.2, 186.0], [601.9, 197.0], [600.2, 219.3], [601.5, 225.0], [604.5, 231.0], [617.0, 243.8], [642.6, 261.6], [659.8, 276.3], [670.5, 289.0], [676.8, 303.0], [678.1, 312.8], [677.3, 319.1], [661.7, 366.0], [657.7, 384.0], [656.4, 397.3], [653.3, 402.3], [633.8, 422.4], [632.4, 426.4], [633.9, 429.4], [668.0, 446.8], [680.0, 454.4], [731.0, 501.0], [800.0, 571.7], [810.0, 579.5], [819.0, 584.3], [830.0, 586.9], [841.0, 586.1], [969.6, 538.4]], "ego": [[969.6, 538.4], [841.0, 585.9], [831.8, 586.9], [820.0, 584.7], [810.0, 579.6], [800.0, 571.7], [733.0, 503.0], [690.0, 463.1], [674.0, 450.3], [634.6, 430.0], [632.4, 426.5], [633.7, 421.8], [621.0, 427.7], [596.0, 432.5], [559.5, 444.0], [537.0, 445.6], [522.0, 443.3], [506.2, 437.2], [480.0, 421.9], [456.0, 405.1], [376.0, 343.7], [354.0, 332.0], [330.0, 323.5], [308.0, 319.3], [282.0, 319.0], [248.0, 322.0], [239.0, 321.3], [233.0, 319.4], [223.2, 313.4], [216.2, 305.1], [208.5, 288.0], [203.9, 273.0], [200.5, 251.0], [199.4, 222.9], [201.0, 206.0], [204.3, 187.4]]};
 MAP.fac.rectorado={d:"M312 270 L325 258 L350 252 L378 255 L394 268 L397 288 L392 304 L376 314 L350 317 L325 314 L311 303 L308 285 Z",cx:352,cy:285};
 
-const DATA={"version": "v2.3 · Sprint 4", "sprints": [{"id": "S1", "review": "6-nov"}, {"id": "S2", "review": "13-nov"}, {"id": "S3", "review": "27-nov"}, {"id": "S4", "review": "27-nov"}], "hu": [{"id": "HU-01", "titulo": "Mapa en vivo de los buses internos", "sprint": "S1", "prioridad": "Crítica", "vista": null}, {"id": "HU-02", "titulo": "Ocupación de cada bus con semáforo", "sprint": "S1", "prioridad": "Crítica", "vista": null}, {"id": "HU-03", "titulo": "Concentración de estudiantes por parada", "sprint": "S1", "prioridad": "Crítica", "vista": null}, {"id": "HU-04", "titulo": "Alerta de aglomeración con acción sugerida", "sprint": "S1", "prioridad": "Crítica", "vista": null}, {"id": "HU-05", "titulo": "Indicadores clave del momento", "sprint": "S1", "prioridad": "Alta", "vista": null}, {"id": "HU-06", "titulo": "Detalle al seleccionar parada o bus", "sprint": "S1", "prioridad": "Alta", "vista": null}, {"id": "HU-07", "titulo": "Escenarios y control de la simulación", "sprint": "S1", "prioridad": "Crítica", "vista": null}, {"id": "HU-08", "titulo": "Product Tour guiado", "sprint": "S1", "prioridad": "Crítica", "vista": null}, {"id": "HU-09", "titulo": "Enviar instrucción de despacho a un bus", "sprint": "S3", "prioridad": "Crítica", "vista": "desp"}, {"id": "HU-10", "titulo": "Panel de cabina propuesto: pantalla de 4 líneas + luz de 3 colores", "sprint": "S3", "prioridad": "Crítica", "vista": "desp"}, {"id": "HU-11", "titulo": "Estado de entrega de la instrucción", "sprint": "S3", "prioridad": "Alta", "vista": "desp"}, {"id": "HU-12", "titulo": "Luz de aforo visible en la puerta", "sprint": "S3", "prioridad": "Media", "vista": "desp"}, {"id": "HU-13", "titulo": "Registrar reporte de Seguridad Física", "sprint": "S3", "prioridad": "Alta", "vista": "desp"}, {"id": "HU-14", "titulo": "Configurar umbrales de alerta", "sprint": "S2", "prioridad": "Alta", "vista": "plan"}, {"id": "HU-15", "titulo": "Bitácora de decisiones de despacho", "sprint": "S3", "prioridad": "Alta", "vista": "desp"}, {"id": "HU-16", "titulo": "Disponibilidad diaria de flota y conductores", "sprint": "S2", "prioridad": "Alta", "vista": "plan"}, {"id": "HU-17", "titulo": "Modo de operación por franja horaria", "sprint": "S2", "prioridad": "Alta", "vista": "plan"}, {"id": "HU-18", "titulo": "Planificador de frecuencia ('qué pasa si')", "sprint": "S2", "prioridad": "Media", "vista": "plan"}, {"id": "HU-19", "titulo": "Demanda por hora y por parada", "sprint": "S4", "prioridad": "Alta", "vista": "stats"}, {"id": "HU-20", "titulo": "Desempeño de la flota", "sprint": "S4", "prioridad": "Alta", "vista": "stats"}, {"id": "HU-21", "titulo": "Estimación de km y combustible Express vs Completa", "sprint": "S3", "prioridad": "Alta", "vista": "stats"}, {"id": "HU-22", "titulo": "Roles Administrador y Supervisor", "sprint": "S2", "prioridad": "Alta", "vista": "plan"}, {"id": "HU-23", "titulo": "Reporte semanal exportable", "sprint": "S4", "prioridad": "Media", "vista": "stats"}, {"id": "HU-24", "titulo": "Estado de dispositivos y frescura de datos", "sprint": "S4", "prioridad": "Media", "vista": "road"}, {"id": "HU-25", "titulo": "Privacidad: qué se guarda y por cuánto tiempo", "sprint": "S4", "prioridad": "Media", "vista": "road"}, {"id": "HU-26", "titulo": "Préstamo y devolución con QR del estudiante, QR de la bici y GPS", "sprint": "S4", "prioridad": "Media", "vista": "bici"}, {"id": "HU-27", "titulo": "Timer de multa configurable", "sprint": "S4", "prioridad": "Media", "vista": "bici"}, {"id": "HU-28", "titulo": "Disponibilidad por estación y alerta de reposición", "sprint": "S4", "prioridad": "Media", "vista": "bici"}, {"id": "HU-29", "titulo": "App del estudiante conectada a los mismos datos", "sprint": "S4", "prioridad": "Baja", "vista": "app"}, {"id": "HU-30", "titulo": "Hoja de ruta: MVP, piloto y fases", "sprint": "S4", "prioridad": "Media", "vista": "road"}, {"id": "HU-31", "titulo": "Sugerir reposición de bicis usando buses internos (idea a validar)", "sprint": "Backlog", "prioridad": "Baja", "vista": "bici"}, {"id": "HU-32", "titulo": "Caja de puerta que cuenta pasajeros y envía la posición del bus", "sprint": "Extra", "prioridad": "Baja", "vista": null}, {"id": "HU-33", "titulo": "Backend de ingesta del prototipo físico", "sprint": "Extra", "prioridad": "Baja", "vista": null}, {"id": "HU-34", "titulo": "Contrato de datos entre el equipo del bus y la consola", "sprint": "Extra", "prioridad": "Baja", "vista": null}, {"id": "HU-35", "titulo": "Interruptor 'Simulación / Prototipo en bus' en la consola", "sprint": "Extra", "prioridad": "Baja", "vista": null}, {"id": "HU-36", "titulo": "Modo de préstamo: con encargado o autoservicio", "sprint": "S4", "prioridad": "Baja", "vista": "bici"}]};
+const DATA={"version": "v2.3 · Sprint 4", "sprints": [{"id": "S1", "review": "6-nov"}, {"id": "S2", "review": "13-nov"}, {"id": "S3", "review": "27-nov"}, {"id": "S4", "review": "27-nov"}], "hu": [{"id": "HU-01", "titulo": "Mapa en vivo de los buses internos", "sprint": "S1", "prioridad": "Crítica", "vista": null}, {"id": "HU-02", "titulo": "Ocupación de cada bus con semáforo", "sprint": "S1", "prioridad": "Crítica", "vista": null}, {"id": "HU-03", "titulo": "Concentración de estudiantes por parada", "sprint": "S1", "prioridad": "Crítica", "vista": null}, {"id": "HU-04", "titulo": "Alerta de aglomeración con acción sugerida", "sprint": "S1", "prioridad": "Crítica", "vista": null}, {"id": "HU-05", "titulo": "Indicadores clave del momento", "sprint": "S1", "prioridad": "Alta", "vista": null}, {"id": "HU-06", "titulo": "Detalle al seleccionar parada o bus", "sprint": "S1", "prioridad": "Alta", "vista": null}, {"id": "HU-07", "titulo": "Escenarios y control de la simulación", "sprint": "S1", "prioridad": "Crítica", "vista": null}, {"id": "HU-08", "titulo": "Product Tour guiado", "sprint": "S1", "prioridad": "Crítica", "vista": null}, {"id": "HU-09", "titulo": "Enviar instrucción de despacho a un bus", "sprint": "S3", "prioridad": "Crítica", "vista": "desp"}, {"id": "HU-10", "titulo": "Panel de cabina propuesto: pantalla de 4 líneas + luz de 3 colores", "sprint": "S3", "prioridad": "Crítica", "vista": "desp"}, {"id": "HU-11", "titulo": "Estado de entrega de la instrucción", "sprint": "S3", "prioridad": "Alta", "vista": "desp"}, {"id": "HU-12", "titulo": "Luz de aforo visible en la puerta", "sprint": "S3", "prioridad": "Media", "vista": "desp"}, {"id": "HU-13", "titulo": "Registrar reporte de Seguridad Física", "sprint": "S3", "prioridad": "Alta", "vista": "desp"}, {"id": "HU-14", "titulo": "Configurar umbrales de alerta", "sprint": "S2", "prioridad": "Alta", "vista": "plan"}, {"id": "HU-15", "titulo": "Bitácora de decisiones de despacho", "sprint": "S3", "prioridad": "Alta", "vista": "desp"}, {"id": "HU-16", "titulo": "Disponibilidad diaria de flota y conductores", "sprint": "S2", "prioridad": "Alta", "vista": "plan"}, {"id": "HU-17", "titulo": "Modo de operación por franja horaria", "sprint": "S2", "prioridad": "Alta", "vista": "plan"}, {"id": "HU-18", "titulo": "Planificador de frecuencia ('qué pasa si')", "sprint": "S2", "prioridad": "Media", "vista": "plan"}, {"id": "HU-19", "titulo": "Demanda por hora y por parada", "sprint": "S4", "prioridad": "Alta", "vista": "stats"}, {"id": "HU-20", "titulo": "Desempeño de la flota", "sprint": "S4", "prioridad": "Alta", "vista": "stats"}, {"id": "HU-21", "titulo": "Estimación de km y combustible Express vs Completa", "sprint": "S3", "prioridad": "Alta", "vista": "stats"}, {"id": "HU-22", "titulo": "Roles Administrador y Supervisor", "sprint": "S2", "prioridad": "Alta", "vista": "plan"}, {"id": "HU-23", "titulo": "Reporte semanal exportable", "sprint": "S4", "prioridad": "Media", "vista": "stats"}, {"id": "HU-24", "titulo": "Estado de dispositivos y frescura de datos", "sprint": "S4", "prioridad": "Media", "vista": "sys"}, {"id": "HU-25", "titulo": "Privacidad: qué se guarda y por cuánto tiempo", "sprint": "S4", "prioridad": "Media", "vista": "sys"}, {"id": "HU-26", "titulo": "Préstamo y devolución con QR del estudiante, QR de la bici y GPS", "sprint": "S4", "prioridad": "Media", "vista": "bici"}, {"id": "HU-27", "titulo": "Timer de multa configurable", "sprint": "S4", "prioridad": "Media", "vista": "bici"}, {"id": "HU-28", "titulo": "Disponibilidad por estación y alerta de reposición", "sprint": "S4", "prioridad": "Media", "vista": "bici"}, {"id": "HU-29", "titulo": "App del estudiante conectada a los mismos datos", "sprint": "S4", "prioridad": "Baja", "vista": "app"}, {"id": "HU-30", "titulo": "Hoja de ruta: MVP, piloto y fases", "sprint": "S4", "prioridad": "Media", "vista": "road"}, {"id": "HU-31", "titulo": "Sugerir reposición de bicis usando buses internos (idea a validar)", "sprint": "Backlog", "prioridad": "Baja", "vista": "bici"}, {"id": "HU-32", "titulo": "Caja de puerta que cuenta pasajeros y envía la posición del bus", "sprint": "Extra", "prioridad": "Baja", "vista": null}, {"id": "HU-33", "titulo": "Backend de ingesta del prototipo físico", "sprint": "Extra", "prioridad": "Baja", "vista": null}, {"id": "HU-34", "titulo": "Contrato de datos entre el equipo del bus y la consola", "sprint": "Extra", "prioridad": "Baja", "vista": null}, {"id": "HU-35", "titulo": "Interruptor 'Simulación / Prototipo en bus' en la consola", "sprint": "Extra", "prioridad": "Baja", "vista": null}, {"id": "HU-36", "titulo": "Modo de préstamo: con encargado o autoservicio", "sprint": "S4", "prioridad": "Baja", "vista": "bici"}]};
 /* =====================================================================
    MOTOR DE SIMULACIÓN · flota de la ruta interna, paradas y sensores
    Simula lo que enviarían los dispositivos: GPS del bus (cada 15 s),
@@ -768,7 +830,7 @@ const SCEN={
     buses:[["moving","completa",.3,40],["boarding","express",0,6],["moving","completa",.7,58],["moving","express",.6,35],["moving","completa",.05,8],["queue",null,0,0]]}
 };
 
-const SIM={scen:"entrada",clock:0,t:0,students:{},shown:{},shownAt:{},hist:{},histT:0,buses:[],lastDep:"express",events:[],cfg:{thrStop:30,thrOcc:90,waitG:5},listeners:[],onTick:[]};
+const SIM={scen:"entrada",clock:0,t:0,students:{},shown:{},shownAt:{},nodeOff:{},hist:{},histT:0,buses:[],lastDep:"express",events:[],cfg:{thrStop:30,thrOcc:90,waitG:5},listeners:[],onTick:[]};
 const mkBus=(id,type)=>({id,type,cap:CAP[type],state:"queue",route:null,s:0,ri:0,pax:0,timer:0,dwell:0,alight:0,dep:null,qAt:0,gps:0,lost:0,trips:0,km:0,evt:null});
 function nextIdx(route,s){const st=ROUTES[route].stops;for(let i=0;i<st.length;i++)if(st[i].s>s+1e-6)return i;return 0}
 function simInit(name){
@@ -782,7 +844,7 @@ function simInit(name){
     if(st==="moving"){b.s=ROUTES[route].P.L*frac;b.ri=nextIdx(route,b.s);b.dep=S.clock-6-frac*8}});
   S.surgeDone=false;S.franja=F.n;
   /* registro para estadísticas (HU-19, HU-20): abordajes por hora y parada, vueltas por bus */
-  S.stats={board:{},laps:{}};S.buses.forEach(b=>{b.paxTot=0;b.occSum=0;b.occT=0});
+  S.stats={board:{},laps:{}};S.nodeOff={};S.buses.forEach(b=>{b.paxTot=0;b.occSum=0;b.occT=0});
 }
 const serving=ex=>SIM.buses.filter(b=>b!==ex&&["moving","dwell","boarding"].includes(b.state));
 /* la franja define qué parte de los buses en servicio va en Express (HU-17) */
@@ -823,7 +885,7 @@ function stepStudents(dt){const S=SIM,C=SCEN[S.scen],wave=1+.35*Math.sin(S.clock
   S.events.forEach(e=>{if(e.kind==="crowd"&&e.left>0){const k=Math.min(e.left,e.rate*dt);S.students[e.stop]=Math.min(90,S.students[e.stop]+k);e.left-=k}});
   S.histT+=dt;if(S.histT>=10){S.histT=0;STOP_IDS.forEach(id=>{S.hist[id].push(S.students[id]);if(S.hist[id].length>24)S.hist[id].shift()})}
   /* el nodo de cada parada reporta un índice cada 30 s */
-  STOP_IDS.forEach(id=>{if(S.t-S.shownAt[id]>=STOP_EVERY){S.shown[id]=Math.round(S.students[id]);S.shownAt[id]=S.t}})}
+  STOP_IDS.forEach(id=>{if(S.t-S.shownAt[id]>=STOP_EVERY&&S.nodeOff[id]==null){S.shown[id]=Math.round(S.students[id]);S.shownAt[id]=S.t}})}
 function stepSignal(dt){SIM.buses.forEach(b=>{if(b.lost>0){b.lost-=dt;if(b.lost<=0){b.lost=0;emit("signal_back",{bus:b})}}else if(SIM.t-b.gps>=GPS_EVERY)b.gps=SIM.t})}
 function simTick(dt){const S=SIM;S.t+=dt;S.clock+=dt/60;stepStudents(dt);S.buses.slice().forEach(b=>stepBus(b,dt));stepSignal(dt);
   const F=franjaNow();if(F.n!==S.franja){S.franja=F.n;emit("franja",{f:F})}startBoarding();S.onTick.forEach(f=>f(dt))}
@@ -882,7 +944,8 @@ const IC={
   person:'<circle cx="12" cy="8" r="3.6"/><path d="M5 20.5c.8-4 3.6-6 7-6s6.2 2 7 6"/>',
   noperson:'<circle cx="12" cy="8" r="3.6"/><path d="M5 20.5c.8-4 3.6-6 7-6s6.2 2 7 6"/><path d="M4 4l16 16"/>',
   tel:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>',
-  eye:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'
+  eye:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  sys:'<rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/><path d="M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3"/>'
 };
 const svgI=k=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+IC[k]+"</svg>";
 
@@ -893,11 +956,12 @@ const NAV=[
   {id:"desp",t:"Despacho y cabina",ic:"desp",sp:"S3",built:true,title:"Despacho sin celular",lead:"El analista envía instrucciones cortas a cada bus, con el mismo lenguaje que usan hoy, y el conductor las recibe sin usar el celular. El medio en cabina (propuesta: pantalla pequeña de texto y luz de 3 colores) se valida antes con el sponsor.",pains:["D2 · conductor sin celular","D3 · estudiantes ven si va lleno","D1 · aviso de Seguridad Física"]},
   {sec:"Gestión"},
   {id:"plan",t:"Flota y operación",ic:"plan",sp:"S2",built:true},
+  {id:"sys",t:"Dispositivos y datos",ic:"sys",sp:"S4",built:true},
   {id:"stats",t:"Estadísticas",ic:"stats",sp:"S4",built:true,title:"Decidir con datos",lead:"Horas pico, paradas críticas, desempeño por bus y estimación de km y combustible de operar Express frente a solo Completa.",pains:["D9 · cuantificar combustible","D11 · datos de movilidad para la Dirección"]},
   {sec:"Fase 2 y valor agregado"},
   {id:"bici",t:"BiciESPOL",ic:"bici",sp:"S4",built:true,title:"BiciESPOL con QR (Fase 2)",lead:"Préstamo con el QR del carnet y el QR de la bicicleta, control de los 15 minutos, stock por estación y alerta de reposición, sin equipos costosos que se dañan.",pains:["D12 · reposición en camioneta","D14 · disponibilidad visible"]},
-  {id:"app",t:"App del estudiante",ic:"phone",sp:"S4",title:"La cereza del pastel: app del estudiante",lead:"Los mismos datos de la consola llegan al estudiante: dónde está el bus, cuánto falta y si viene lleno, para decidir si espera, camina o toma una bicicleta.",pains:["D3 · saber si el bus va lleno"]},
-  {id:"road",t:"Hoja de ruta",ic:"road",sp:"S4",title:"MVP, piloto y fases",lead:"Qué incluye el MVP, cómo sería un piloto alcanzable (2 buses y 1 parada) y qué viene después, con su costo estimado.",pains:["D9 · costos y piloto","D10 · ver la propuesta como sistema"]}
+  {id:"app",t:"App del estudiante",ic:"phone",sp:"S4",built:true,title:"La cereza del pastel: app del estudiante",lead:"Los mismos datos de la consola llegan al estudiante: dónde está el bus, cuánto falta y si viene lleno, para decidir si espera, camina o toma una bicicleta.",pains:["D3 · saber si el bus va lleno"]},
+  {id:"road",t:"Hoja de ruta",ic:"road",sp:"S4",built:true,title:"MVP, piloto y fases",lead:"Qué incluye el MVP, cómo sería un piloto alcanzable (2 buses y 1 parada) y qué viene después, con su costo estimado.",pains:["D9 · costos y piloto","D10 · ver la propuesta como sistema"]}
 ];
 const SPRINT_LBL={S1:"Sprint 1",S2:"Sprint 2",S3:"Sprint 3",S4:"Sprint 4"};
 const CUR_SP="S"+((DATA.version.match(/Sprint (\d)/)||[0,1])[1]);
@@ -914,7 +978,7 @@ function go(id){view=id;drawNav();const n=NAV.find(x=>x.id===id);$("#vt").textCo
 function renderSoon(n){
   const sp=DATA.sprints.find(s=>s.id===n.sp),hus=DATA.hu.filter(h=>h.vista===n.id);
   $("#soonBox").innerHTML='<section class="card soon"><div class="hero"><span class="ic">'+svgI(n.ic)+'</span><div><span class="pill dark">'+SPRINT_LBL[n.sp]+(sp?" · review "+esc(sp.review):"")+'</span><h2 style="margin-top:8px">'+esc(n.title)+'</h2><p class="lead">'+esc(n.lead)+'</p></div></div>'+
-   '<div class="pains">'+n.pains.map(p=>'<span class="pill warn">'+esc(p)+"</span>").join("")+'</div>'+
+   '<div class="pains">'+(n.pains||[]).map(p=>'<span class="pill warn">'+esc(p)+"</span>").join("")+'</div>'+
    (hus.length?'<h3>Historias de usuario de este módulo</h3><div class="hul">'+hus.map(h=>'<div><span>'+h.id+"</span><span>"+esc(h.titulo)+' <small class="age">· '+SPRINT_LBL[h.sprint]+'</small></span><span class="pill '+(h.prioridad==="Crítica"?"crit":h.prioridad==="Alta"?"warn":"mute")+'">'+h.prioridad+"</span></div>").join("")+"</div>":"")+
    '<p class="splash-note" style="margin-top:14px">Módulo planificado. Se presentará funcionando en la Sprint Review indicada.</p></section>'}
 
@@ -1070,11 +1134,11 @@ function renderCtrl(){
   put($("#alList"),alertHTML());put($("#selInfo"),selInfoHTML());
   const F=franjaNow();put($("#fleetN"),intUnits().length+" de 14 unidades · "+F.n+(F.out?"":" · cada "+F.int+" min"));
   put($("#fleet"),SIM.buses.map(b=>{const lv=occLevel(b),off=isOffline(b);
-    return'<div class="fb" data-goto-bus="'+b.id+'" style="cursor:pointer"><span class="gwrap">'+glyph(b.type)+'</span><div><div class="t"><b>Bus '+bn(b)+"</b>"+routeChip(b.route)+'<span class="pill '+(off?"mute":lv==="ok"?"ok":lv==="high"?"warn":"crit")+'">'+(off?"Sin señal":OCCT[lv])+"</span></div>"+
+    return'<div class="fb'+(APP.stale&&APP.stale(b)?" stale":"")+'" data-goto-bus="'+b.id+'" style="cursor:pointer"><span class="gwrap">'+glyph(b.type)+'</span><div><div class="t"><b>Bus '+bn(b)+"</b>"+routeChip(b.route)+'<span class="pill '+(off?"mute":lv==="ok"?"ok":lv==="high"?"warn":"crit")+'">'+(off?"Sin señal":OCCT[lv])+"</span></div>"+
      '<div class="bar2"><i class="l-'+lv+'" style="width:'+occPct(b)+'%"></i></div><small>'+esc(busWhere(b))+' · <span class="num">'+Math.floor(b.pax)+"/"+b.cap+"</span></small></div></div>"}).join(""));
   const ids=concSort==="n"?STOP_IDS.slice().sort((a,c)=>SIM.shown[c]-SIM.shown[a]):STOP_IDS;
   put($("#conc"),ids.map(id=>{const n=SIM.shown[id],alta=n>=SIM.cfg.thrStop,tr=trend(id);
-    return'<div class="cr2'+(selStop===id?" sel":"")+'" data-goto-stop="'+id+'"><span>'+esc(stopName(id))+'</span><span class="trk"><i class="'+(alta?"alta":"")+'" style="width:'+Math.min(100,n/60*100)+'%"></i><u style="left:'+Math.min(100,SIM.cfg.thrStop/60*100)+'%"></u></span><span class="trend '+tr.c+'">'+tr.t+'</span><b class="num'+(alta?" alta":"")+'">'+n+"</b></div>"}).join(""));
+    return'<div class="cr2'+(selStop===id?" sel":"")+(APP.staleStop&&APP.staleStop(id)?" stale":"")+'" data-goto-stop="'+id+'"><span>'+esc(stopName(id))+'</span><span class="trk"><i class="'+(alta?"alta":"")+'" style="width:'+Math.min(100,n/60*100)+'%"></i><u style="left:'+Math.min(100,SIM.cfg.thrStop/60*100)+'%"></u></span><span class="trend '+tr.c+'">'+tr.t+'</span><b class="num'+(alta?" alta":"")+'">'+n+"</b></div>"}).join(""));
   put($("#act"),LOG.length?LOG.slice(0,9).map(e=>'<div class="ev"><span class="num">'+fmtT(e.t)+"</span><span>"+esc(e.txt)+"</span></div>").join(""):'<div class="empty">Aún no hay actividad.</div>');
   if(admMap)admMap.update()}
 function glyph(type){return type==="G"
@@ -1096,6 +1160,7 @@ function demoEvent(v){
   if(k==="crowd"){crowd(a,36,30,"evento de demostración");toast("Evento provocado","Llegan estudiantes a "+stopName(a))}
   else if(k==="full"){const b=fillBus();if(b)toast("Evento provocado","El Bus "+bn(b)+" se llenó")}
   else if(k==="lost"){const b=loseSignal();if(b)toast("Evento provocado","El Bus "+bn(b)+" entra a una zona sin cobertura")}
+  else if(APP.extraDemo)APP.extraDemo(k,a);
   APP.emit("demo",v)}
 APP.demo=demoEvent;APP.setPaused=setPaused;
 document.addEventListener("click",e=>{
@@ -1371,7 +1436,7 @@ document.addEventListener("input",e=>{const t=e.target;if(!t.dataset)return;if(t
 document.addEventListener("change",e=>{const t=e.target;if(!t.dataset)return;if(t.dataset.ust)setUnit(t.dataset.ust,t.value);else if(t.dataset.thr&&canEdit())logThr(t.dataset.thr)});
 plFromNow();
 APP.on((t,d)=>{if((t==="view"&&d==="plan")||(t==="role"&&view==="plan"))drawPlan();if(t==="role"&&MODAL){const id=MODAL.id;if(id==="planner")modalBody(plModalHTML());else if(id==="thr")modalBody(thrHTML());else if(id==="franja")modalBody(fjFormHTML())}});
-if(QS.get("vista")&&NAV.some(n=>n.id===QS.get("vista")))go(QS.get("vista"));
+if(QS.get("vista")==="plan")go("plan");
 
 /* =====================================================================
    DESPACHO Y CABINA · Sprint 3 (mismo concepto: vista liviana, detalle en modales)
@@ -1703,6 +1768,196 @@ bkInit();
 if(QS.get("vista")==="bici")go("bici");
 
 /* =====================================================================
+   DISPOSITIVOS Y DATOS · Sprint 4
+   HU-24 estado de dispositivos y frescura de datos (bus, parada, estación) con «Reportar a GTSI»
+   HU-25 privacidad: qué se guarda, para qué y quién define los plazos
+   ===================================================================== */
+const SYS={tab:"dev",rep:{},solved:0};
+const STALE=SIGNAL_LOST;
+/* fallas que se pueden provocar desde la barra de simulación */
+function blockSensor(){const b=SIM.buses.find(x=>x.state==="moving"&&x.block==null&&!x.lost)||SIM.buses.find(x=>x.block==null);if(!b)return null;b.block=SIM.t;logE("Bus "+bn(b)+": el contador de puerta dejó de registrar (haz bloqueado)","alert");return b}
+function camOff(id){SIM.nodeOff[id]=SIM.t;logE("Parada "+stopName(id)+": la cámara dejó de enviar el conteo","alert")}
+APP.extraDemo=(k,a)=>{if(k==="block"){const b=blockSensor();if(b)toast("Evento provocado","Se bloqueó el contador de puerta del Bus "+bn(b))}
+  else if(k==="cam"){camOff(a);toast("Evento provocado","La cámara de "+stopName(a)+" dejó de enviar el conteo")}};
+APP.stale=b=>isOffline(b)||b.block!=null;
+APP.staleStop=id=>SIM.t-SIM.shownAt[id]>STALE;
+APP.on(t=>{if(t==="reset")SYS.rep={}});
+
+/* nodos: equipo de cada bus, conteo de cada parada, celular de cada estación BiciESPOL */
+function sysNodes(){const N=[];
+  SIM.buses.forEach(b=>{const off=isOffline(b),f=[];if(off)f.push("Sin señal");if(b.block!=null)f.push("Haz bloqueado");
+    N.push({id:"bus:"+b.id,tipo:"Unidad",nombre:"Bus "+bn(b),eq:"GPS y contador de puerta (dispositivo de la unidad)",age:Math.max(0,signalAge(b)),st:off?"off":b.block!=null?"warn":"ok",f,
+      since:b.block!=null?b.block:off?SIM.t-signalAge(b):null})});
+  STOP_IDS.forEach(id=>{const age=SIM.t-SIM.shownAt[id],off=age>STALE;
+    N.push({id:"stop:"+id,tipo:"Parada",nombre:stopName(id),eq:"Conteo de personas con cámara",age,st:off?"off":"ok",f:off?["Sin datos"]:[],since:off?SIM.shownAt[id]:null})});
+  Object.keys(BST).forEach(s=>N.push({id:"bici:"+s,tipo:"Estación",nombre:"BiciESPOL "+BST[s],eq:"Celular del encargado",age:null,st:"ok",f:[],since:null}));
+  return N}
+const stPill=n=>n.st==="off"?'<span class="pill crit">Sin señal</span>':n.st==="warn"?'<span class="pill warn">Con falla</span>':'<span class="pill ok">En línea</span>';
+const ageS=a=>a==null?"conectado":a<5?"ahora":a<90?"hace "+Math.round(a)+" s":"hace "+Math.round(a/60)+" min";
+/* alerta en el Centro de control cuando un sensor lleva más de 60 s bloqueado */
+const prevAl2=APP.extraAlerts;
+APP.extraAlerts=()=>(prevAl2?prevAl2():[]).concat(SIM.buses.filter(b=>b.block!=null&&SIM.t-b.block>=60).map(b=>({key:"d:"+b.id,bus:b.id,lvl:"warn",icon:"sys",
+  title:"Haz bloqueado · Bus "+bn(b),text:"El contador de puerta no registra desde las "+fmtT(SIM.clock-(SIM.t-b.block)/60)+". La ocupación de este bus puede no estar al día.",sug:"Reportarlo a GTSI desde <b>Dispositivos y datos</b>."})));
+
+function sysKpis(N){const on=N.filter(n=>n.st==="ok").length,off=N.filter(n=>n.st==="off").length,w=N.filter(n=>n.st==="warn").length,rp=Object.keys(SYS.rep).length;
+  return kpi("En línea",on+"/"+N.length,"buses, paradas y estaciones")+kpi("Sin señal",off,"más de 60 s sin datos",off>0)+kpi("Con falla",w,"sensor bloqueado u otra falla",w>0)+kpi("Reportados a GTSI",rp,"en esta sesión")}
+function sysTbl(N){const rank={off:0,warn:1,ok:2};N=N.slice().sort((a,b)=>rank[a.st]-rank[b.st]);
+  return'<div class="tblwrap"><table class="tbl devs"><thead><tr><th>Nodo</th><th>Equipo</th><th>Último dato</th><th>Estado</th><th>Falla</th><th></th></tr></thead><tbody>'+
+    N.map(n=>{const r=SYS.rep[n.id];return'<tr class="'+(n.st!=="ok"?"bad":"")+'"><td><small class="age">'+n.tipo+"</small><br><b>"+esc(n.nombre)+"</b></td><td>"+esc(n.eq)+'</td><td class="num">'+ageS(n.age)+"</td><td>"+stPill(n)+"</td><td>"+
+      (n.f.length?esc(n.f.join(" · ")+" · "+n.nombre)+(n.since!=null?'<br><small class="age">desde las '+fmtT(SIM.clock-(SIM.t-n.since)/60)+"</small>":""):'<span class="age">—</span>')+"</td><td>"+
+      (n.st==="ok"?"":r?'<span class="pill mute">Reportado '+fmtT(r.t)+"</span>":canEdit()?'<button class="btn sm ghost" data-gtsi="'+n.id+'">Reportar a GTSI</button>':"")+"</td></tr>"}).join("")+"</tbody></table></div>"}
+function gtsiHTML(id){const n=sysNodes().find(x=>x.id===id);if(!n)return'<div class="empty">El nodo ya está en línea.</div>';
+  const txt="MoveSpol · reporte de dispositivo\nNodo: "+n.nombre+" ("+n.tipo.toLowerCase()+")\nEquipo: "+n.eq+"\nFalla: "+n.f.join(", ")+(n.since!=null?" desde las "+fmtT(SIM.clock-(SIM.t-n.since)/60):"")+"\nÚltimo dato: "+ageS(n.age)+"\nReportado por: "+ROLES[ROLE].t+" de Servicios Generales";
+  return'<p class="age">Se envía a la mesa de servicio de GTSI con lo que la consola sabe del equipo.</p><pre class="rep">'+esc(txt)+"</pre>"+
+    (n.f.includes("Haz bloqueado")?'<p class="age">Si un técnico ya lo revisó, márcalo como resuelto.</p>':"")+
+    '<div class="row mfoot">'+(n.f.includes("Haz bloqueado")?'<button class="btn sm ghost" data-gfix="'+id+'">Marcar como resuelto</button>':"")+'<span class="sp"></span><button class="btn sm" data-gsend="'+id+'">Enviar a GTSI</button></div>'}
+
+/* ---------- HU-25 · privacidad ---------- */
+const PRIV=[
+  ["Posición del bus","GPS del <b>dispositivo de la unidad</b>, no el celular del conductor","Mapa, tiempos de llegada y vueltas","La posición en vivo se reemplaza cada 15 s; el historial queda resumido por vuelta para las estadísticas",false],
+  ["Pasajeros a bordo","Contador de puerta (dos haces y sensor de puerta)","Ocupación de cada bus","Solo números por bus y por hora",false],
+  ["Personas en cada parada","Conteo con las cámaras de ESPOL","Concentración y alertas","Solo el número. La imagen se procesa y se descarta: no se guarda video",false],
+  ["Conductor: nombre y teléfono","Dirección de Servicios Generales","Contacto solo en emergencias","Mientras el conductor esté asignado a la ruta interna",true],
+  ["Préstamo de bici: código del estudiante, bici, hora y estación","QR del carnet que escanea el encargado","Control del préstamo y de la multa","Mientras dure el préstamo y el plazo que se defina para multas. En la consola el código se ve enmascarado",true],
+  ["Ubicación del celular del encargado","GPS del navegador, solo al escanear","Comprobar que el préstamo se hace en la estación","Solo en el registro del préstamo; no hay rastreo continuo",true],
+  ["Parada que elige el estudiante en la app","El propio estudiante","Mostrarle el próximo bus","Se queda en su celular; no se envía al servidor",false]];
+function privHTML(){return'<div class="tblwrap"><table class="tbl priv"><thead><tr><th>Dato</th><th>De dónde sale</th><th>Para qué</th><th>Cuánto se guarda</th><th>¿Personal?</th></tr></thead><tbody>'+
+  PRIV.map(r=>"<tr><td><b>"+r[0]+"</b></td><td>"+r[1]+"</td><td>"+r[2]+"</td><td>"+r[3]+'</td><td><span class="pill '+(r[4]?"warn":"ok")+'">'+(r[4]?"Sí":"No")+"</span></td></tr>").join("")+"</tbody></table></div>"}
+
+function sysTick(){put($("#syRo"),canEdit()?"":'<div class="roban">'+svgI("eye")+"<span><b>Modo Supervisor · solo lectura.</b> Puedes ver el estado de los equipos; solo el Administrador reporta a GTSI.</span></div>");
+  put($("#sySeg"),'<button data-sytab="dev"'+(SYS.tab==="dev"?' class="on"':"")+'>Dispositivos</button><button data-sytab="priv"'+(SYS.tab==="priv"?' class="on"':"")+">Privacidad</button>");
+  $$("#v-sys .stp").forEach(p=>p.hidden=p.dataset.stp!==SYS.tab);
+  if(SYS.tab==="dev"){const N=sysNodes();put($("#syK"),sysKpis(N));put($("#syTbl"),sysTbl(N))}else put($("#syPriv"),privHTML());
+  if(MODAL&&MODAL.id.startsWith("gtsi:"))modalBody(gtsiHTML(MODAL.id.slice(5)))}
+VIEWS.sys=sysTick;
+APP.sysTab=k=>{SYS.tab=k;if(view==="sys")render()};
+document.addEventListener("click",e=>{const t=e.target.closest("[data-sytab],[data-gtsi],[data-gsend],[data-gfix]");if(!t)return;const d=t.dataset;
+  if(d.sytab){SYS.tab=d.sytab;render();return}
+  if(!canEdit())return denyEdit();
+  if(d.gtsi)openModal("gtsi:"+d.gtsi,"Reportar a GTSI",gtsiHTML(d.gtsi));
+  else if(d.gsend){const n=sysNodes().find(x=>x.id===d.gsend);SYS.rep[d.gsend]={t:SIM.clock};logE("Reporte enviado a GTSI: "+(n?n.nombre+" · "+n.f.join(", "):d.gsend),"order");closeModal();toast("Reporte enviado","GTSI recibe el detalle del equipo (simulado).");render()}
+  else if(d.gfix){const b=SIM.buses.find(x=>"bus:"+x.id===d.gfix);if(b){b.block=null;SYS.solved++;delete SYS.rep[d.gfix];logE("Bus "+bn(b)+": contador de puerta revisado y en funcionamiento","ok")}closeModal();render()}});
+SYS.demoBlock=()=>{const b=blockSensor();if(b)b.block-=70;return b};
+SYS.demoReport=()=>{const n=sysNodes().find(x=>x.st!=="ok"&&!SYS.rep[x.id]);if(n){SYS.rep[n.id]={t:SIM.clock};logE("Reporte enviado a GTSI: "+n.nombre+" · "+n.f.join(", "),"order");render()}};
+
+/* =====================================================================
+   REPORTE PARA LA DIRECCIÓN · Sprint 4 (HU-23)
+   Resumen de una página imprimible en A4 (se guarda como PDF desde el navegador) + CSV de eventos,
+   con la misma fecha en el nombre. Usa los mismos cálculos de la consola: los números coinciden.
+   ===================================================================== */
+const REP={ev:[],alerts:0,acks:0,n:0};
+const repEv=(tipo,det)=>{REP.ev.push({t:SIM.clock,tipo,det});if(REP.ev.length>3000)REP.ev.shift()};
+SIM.listeners.push((t,d)=>{
+  if(t==="depart")repEv("Salida","Bus "+bn(d.bus)+" sale de Garita · "+(d.bus.route==="express"?"Express":"Completa")+" con "+Math.round(d.bus.pax)+" estudiantes");
+  else if(t==="arrive_garita")repEv("Vuelta","Bus "+bn(d.bus)+" termina su vuelta en Garita");
+  else if(t==="signal_lost")repEv("Dispositivo","Bus "+bn(d.bus)+" sin señal");
+  else if(t==="released")repEv("Flota","Bus "+bn(d.bus)+" liberado de la ruta interna")});
+APP.on((t,d)=>{if(t==="reset"){REP.ev=[];REP.alerts=0;REP.acks=0}
+  else if(t==="alert"){REP.alerts++;repEv("Alerta",d.title)}else if(t==="ack"){REP.acks++;repEv("Alerta atendida",d)}
+  else if(t==="bici"&&d)repEv("BiciESPOL",d.bike+(d.st==="devuelto"?" devuelta en "+BST[d.to]:" prestada en "+BST[d.from]))});
+const isoDay=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+
+function repData(){const D=demData(),R=fleetRows(),top=Object.entries(D.byStop).sort((a,b)=>b[1]-a[1]),pk=Object.entries(D.byQ).sort((a,b)=>b[1]-a[1])[0];
+  const occT=SIM.buses.reduce((a,b)=>a+(b.occT||0),0),occS=SIM.buses.reduce((a,b)=>a+(b.occSum||0),0);
+  const P=fuel(),mes=fuelCalc("lj"),mv=fuelCalc("vie"),usdMes=(mes.usdC-mes.usdP)*P.dLJ+(mv.usdC-mv.usdP)*P.dV,co2Mes=((mes.co2C-mes.co2P)*P.dLJ+(mv.co2C-mv.co2P)*P.dV)/1000;
+  const ord=DESP.orders,ent=ord.filter(o=>o.st==="entregada").length,ref=ord.filter(o=>o.ins==="reinf").length,lo=BK.loans,mul=lo.filter(l=>loanState(l)[0]==="crit").length;
+  return{D,R,top,pk,occ:occT?Math.round(100*occS/occT):null,low:R.filter(r=>r.occ!=null&&r.occ<30),laps:R.reduce((a,r)=>a+r.trips,0),km:R.reduce((a,r)=>a+r.km,0),
+    usdMes,co2Mes,ord,ent,ref,rep:DESP.reports.length,lo,mul,t0:SCEN[SIM.scen].clock,t1:SIM.clock}}
+function repHTML(){const X=repData(),day=isoDay(),k=(s,b,sp)=>'<div class="k"><small>'+s+"</small><b>"+b+"</b><span>"+sp+"</span></div>";
+  const msg=X.D.tot?esc(stopName(X.top[0][0]))+" concentra el "+Math.round(100*X.top[0][1]/X.D.tot)+" % de los abordajes":"Sin abordajes registrados todavía";
+  return'<!doctype html><html lang="es"><head><meta charset="utf-8"><title>MoveSpol_Reporte_'+day+'</title><style>'+
+    '@page{size:A4;margin:14mm}*{box-sizing:border-box}body{font-family:Figtree,"Helvetica Neue",Arial,sans-serif;color:#0B1B3F;font-size:10pt;margin:0}'+
+    'h1{font:800 18pt Montserrat,Arial;color:#012363;margin:0}h2{font:800 11pt Montserrat,Arial;color:#012363;margin:14px 0 6px}.hd{display:flex;justify-content:space-between;border-bottom:2px solid #012363;padding-bottom:6px;margin-bottom:10px;font-size:8.5pt;color:#5A6788}'+
+    '.g{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.k{border:1px solid #E3E8F2;border-radius:8px;padding:6px 8px}.k small{display:block;font-size:7pt;font-weight:700;text-transform:uppercase;color:#5A6788}.k b{display:block;font:800 13pt Montserrat,Arial;color:#012363}.k span{font-size:7.6pt;color:#5A6788}'+
+    '.msg{background:#E8EFFF;color:#012363;font-weight:700;border-radius:8px;padding:7px 10px;margin:8px 0}table{width:100%;border-collapse:collapse;font-size:8.4pt}th{background:#012363;color:#fff;text-align:left;padding:4px 6px}td{border-bottom:1px solid #E3E8F2;padding:4px 6px}td.n{text-align:right;font-family:Menlo,monospace}'+
+    '.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.low td{background:#FFF8E6}.ft{margin-top:10px;font-size:7.6pt;color:#5A6788}.pb{break-before:page}</style></head><body>'+
+    '<div class="hd"><span><b style="color:#012363">MoveSpol</b> · Ruta interna de ESPOL · Dirección de Servicios Generales</span><span>Reporte del '+day+"</span></div>"+
+    "<h1>Reporte de la operación</h1><p style=\"color:#5A6788;margin:2px 0 8px\">Escenario "+esc(SCEN[SIM.scen].label)+" · de "+fmtT(X.t0)+" a "+fmtT(X.t1)+" · datos simulados</p>"+
+    '<div class="g">'+k("Estudiantes que abordaron",Math.round(X.D.tot),"en todas las paradas")+k("Franja pico",X.pk?q15(+X.pk[0])+"–"+q15(+X.pk[0]+1):"—",X.pk?Math.round(X.pk[1])+" abordajes en 15 min":"")+
+      k("Vueltas completas",X.laps,nf(X.km,1)+" km recorridos")+k("Ocupación promedio",X.occ==null?"—":X.occ+" %",X.low.length+" buses bajo 30 %")+
+      k("Alertas",REP.alerts,REP.acks+" atendidas")+k("Instrucciones al bus",X.ord.length,X.ent+" entregadas · "+X.ref+" refuerzos")+
+      k("BiciESPOL",X.lo.length+" préstamos",X.mul+" con multa")+k("Ahorro Express al mes","USD "+nf(X.usdMes),nf(X.co2Mes,2)+" t de CO₂ evitadas")+"</div>"+
+    '<div class="msg">'+msg+".</div>"+
+    '<div class="two"><div><h2>Demanda por parada</h2><table><tr><th>Parada</th><th class="n">Abordajes</th><th class="n">%</th></tr>'+
+      X.top.map(([s,n])=>"<tr><td>"+esc(stopName(s))+'</td><td class="n">'+Math.round(n)+'</td><td class="n">'+Math.round(100*n/X.D.tot)+"</td></tr>").join("")+"</table></div>"+
+    '<div><h2>Desempeño por bus</h2><table><tr><th>Bus</th><th class="n">Vueltas</th><th class="n">Km</th><th class="n">Ocupación</th></tr>'+
+      X.R.map(r=>"<tr"+(r.occ!=null&&r.occ<30?' class="low"':"")+"><td>Bus "+bn(r.b)+'</td><td class="n">'+r.trips+'</td><td class="n">'+nf(r.km,1)+'</td><td class="n">'+(r.occ==null?"—":Math.round(r.occ)+" %")+"</td></tr>").join("")+"</table></div></div>"+
+    '<h2>Decisiones de despacho</h2><table><tr><th>Hora</th><th>Bus</th><th>Instrucción</th><th>Origen</th><th>Estado</th></tr>'+
+      (X.ord.length?X.ord.slice(0,12).map(o=>'<tr><td class="n">'+fmtT(o.t0)+"</td><td>Bus "+bnum(o.bus)+"</td><td>"+esc(lcdOf(o))+"</td><td>"+esc(o.origin)+"</td><td>"+esc(o.st)+"</td></tr>").join(""):'<tr><td colspan="5">Sin instrucciones en este periodo.</td></tr>')+"</table>"+
+    '<p class="ft">Los números coinciden con la consola en el momento de generar el reporte. Ahorro de combustible con los supuestos de Estadísticas → Combustible. El detalle de eventos va en el archivo movespol_eventos_'+day+'.csv. Este reporte no incluye datos personales.</p>'+
+    "</body></html>"}
+function repCSV(){const rows=[],day=isoDay();
+  REP.ev.forEach(e=>rows.push([day,fmtT(e.t),e.tipo,e.det]));
+  DESP.orders.forEach(o=>rows.push([day,fmtT(o.t0),"Instrucción","Bus "+bnum(o.bus)+" · "+lcdOf(o)+" · "+o.origin+" · "+o.st]));
+  DESP.reports.forEach(r=>rows.push([day,fmtT(r.t0!=null?r.t0:SIM.clock),"Aviso Seguridad Física",stopName(r.stop)]));
+  rows.sort((a,b)=>a[1]<b[1]?-1:a[1]>b[1]?1:0);rows.unshift(["fecha","hora","tipo","detalle"]);
+  return"﻿"+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(";")).join("\r\n")}
+function downloadReport(){const day=isoDay();
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([repCSV()],{type:"text/csv;charset=utf-8"}));a.download="movespol_eventos_"+day+".csv";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);
+  const w=window.open("","_blank");if(w){w.document.write(repHTML());w.document.close();setTimeout(()=>{try{w.focus();w.print()}catch(e){}},400)}
+  else toast("Permite ventanas emergentes","El navegador bloqueó la ventana del reporte. El CSV sí se descargó.","warn");
+  REP.n++;logE("Reporte del "+day+" descargado (PDF para imprimir y CSV de eventos)","order")}
+document.addEventListener("click",e=>{if(e.target.closest("[data-report-dl]"))downloadReport()});
+
+/* =====================================================================
+   APP DEL ESTUDIANTE · Sprint 4 (HU-29, valor agregado)
+   «Ver como estudiante»: la misma simulación de la consola, en la vista que acordó el equipo (DEC-022):
+   solo el bus y su tiempo de llegada (sin conteos ni ocupación), bicis disponibles y QR del bus.
+   ===================================================================== */
+const STU={stop:"garita",bus:null};
+const rtName=r=>r==="express"?"Express":"Completa";
+function stuNext(id){return nextBuses(id).filter(x=>!isOffline(x.b)).slice(0,3)}
+function stuPhone(){const nx=stuNext(STU.stop);
+  let body;
+  if(STU.bus){const b=SIM.buses.find(x=>x.id===STU.bus);
+    const R=b&&b.route?ROUTES[b.route].stops.map(s=>s.id).filter((v,i,a)=>a.indexOf(v)===i):[];
+    body='<button class="sback" data-stu-back="1">‹ Volver</button><div class="sbus"><b>Bus '+bn(b)+"</b>"+(b.route?'<span class="rchip '+(b.route==="express"?"ex":"co")+'">'+rtName(b.route)+"</span>":"")+
+      "<p>"+esc(b.state==="queue"?"En Garita, esperando su salida":b.state==="boarding"?"Saliendo de Garita":"En camino a "+(nextStopOf(b)?stopName(nextStopOf(b)):"—"))+"</p></div>"+
+      (R.length?'<div class="sstops">'+R.map(id=>{const e=eta(b,id);return'<div><span>'+esc(stopName(id))+'</span><b class="num">'+(e==null?"—":etaTxt(e))+"</b></div>"}).join("")+"</div>":'<p class="age">Cuando salga de Garita verás a qué hora llega a cada parada.</p>');
+  }else body='<label class="pli"><span>¿Dónde estás?</span><select data-stu-stop>'+STOP_IDS.map(id=>'<option value="'+id+'"'+(id===STU.stop?" selected":"")+">"+esc(stopName(id))+"</option>").join("")+"</select></label>"+
+    '<div class="snext">'+(nx.length?nx.map((x,i)=>'<div class="sn'+(i?"":" first")+'"><div><b>Bus '+bn(x.b)+'</b><span class="rchip '+(x.b.route==="express"?"ex":"co")+'">'+rtName(x.b.route)+'</span></div><b class="num">'+etaTxt(x.e)+"</b></div>").join(""):'<div class="empty">No hay buses en camino a esta parada.</div>')+"</div>"+
+    '<div class="sbk"><b>BiciESPOL</b>'+Object.keys(BST).map(s=>"<span>"+BST[s]+' <b class="num">'+atSt(s).length+"</b></span>").join("")+"</div>"+
+    '<button class="btn sm ghost sqr" data-stu-qr="1">Escanear el QR de un bus</button>';
+  return'<div class="sphone"><div class="sp-h"><b>MoveSpol</b><small>Ruta interna</small></div>'+body+"</div>"}
+function stuTick(){put($("#stuPh"),stuPhone());
+  const nx=stuNext(STU.stop),x=nx[0];
+  put($("#stuSync"),x?'<div class="sync"><span>Consola</span><b>Bus '+bn(x.b)+(x.e<45?" está en "+esc(stopName(STU.stop)):" llega a "+esc(stopName(STU.stop))+" en "+etaTxt(x.e))+'</b><span class="pill ok">mismo dato en la app</span></div>':'<div class="sync"><span>Consola</span><b>Sin buses en camino a '+esc(stopName(STU.stop))+"</b></div>")}
+VIEWS.app=stuTick;
+document.addEventListener("change",e=>{if(e.target.dataset&&e.target.dataset.stuStop!=null){STU.stop=e.target.value;render()}});
+document.addEventListener("click",e=>{const t=e.target.closest("[data-stu-qr],[data-stu-back],[data-stu-bus]");if(!t)return;
+  if(t.dataset.stuBack!=null)STU.bus=null;
+  else if(t.dataset.stuBus)STU.bus=t.dataset.stuBus;
+  else{const b=SIM.buses.find(x=>x.state!=="queue"&&!isOffline(x))||SIM.buses[0];STU.bus=b.id;toast("QR del bus","Simulado: QR pegado dentro del Bus "+bn(b))}
+  render()});
+STU.demo=()=>{if(view!=="app")go("app");const b=SIM.buses.find(x=>x.state!=="queue"&&!isOffline(x))||SIM.buses[0];STU.bus=b.id;render()};
+
+/* =====================================================================
+   HOJA DE RUTA · Sprint 4 (HU-30)
+   Fases con alcance, duración y costo tomados del Excel de inversión del equipo (MoveSpol_Inversion_FINAL.xlsx, v9_1)
+   y del presupuesto técnico (MoveSpol_Presupuesto_Tecnico.pdf). Lo que no tiene cifra se dice.
+   ===================================================================== */
+const FASES=[
+  {n:"MVP · Consola",st:"now",dur:"Sprints 1 a 4 (nov-2026)",cost:"Prototipo funcional",costS:"Desarrollo de i3Lab",
+    alc:["Centro de control en vivo y alertas","Flota, franjas y roles","Despacho al bus sin celular","Estadísticas, reporte y BiciESPOL"]},
+  {n:"Piloto",st:"next",dur:"4 semanas de prueba",costS:"Por calcular con el presupuesto del piloto (F-17)",cost:"Por calcular",
+    alc:["2 buses: uno de 70 y una buseta de 30","Parada Garita","Datos reales de puerta y GPS","Validar con la Dirección antes de escalar"]},
+  {n:"Flota completa",st:"later",dur:"39 semanas (≈ 9 meses)",cost:"USD 17.705",costS:"Fase 1 del Excel de inversión, sin IVA",
+    alc:["Equipos en los buses de la ruta interna","Red y Wi-Fi en Garita","Servidor, consola y app del estudiante","Plataforma en GTSI: USD 0"]},
+  {n:"BiciESPOL · Fase 2",st:"later",dur:"Junto con la flota completa",cost:"USD 0 de plataforma",costS:"Misma plataforma de MoveSpol; etiquetas QR por cotizar",
+    alc:["Préstamo con QR y GPS del encargado","Timer de multa configurable","Alertas de reposición","Modo con encargado o autoservicio (N-23)"]},
+  {n:"Tótems en paradas",st:"opt",dur:"6 semanas (semanas 40 a 45)",cost:"USD 6.308",costS:"Fase 2 del Excel de inversión, sin IVA · opcional",
+    alc:["2 tótems informativos","Próximo bus en la parada","Para quien no tiene la app"]}];
+const FST={now:["ok","En construcción"],next:["warn","Siguiente"],later:["mute","Después"],opt:["mute","Opcional"]};
+function roadHTML(){return'<div class="road">'+FASES.map((f,i)=>{const s=FST[f.st];
+  return'<section class="phase '+f.st+'"><div class="ph-n"><span class="num">'+(i+1)+'</span><span class="pill '+s[0]+'">'+s[1]+"</span></div><h3>"+esc(f.n)+"</h3>"+
+    '<div class="ph-c"><b>'+esc(f.cost)+"</b><small>"+esc(f.costS)+"</small></div>"+'<div class="ph-d">'+svgI("plan")+esc(f.dur)+"</div>"+
+    "<ul>"+f.alc.map(a=>"<li>"+esc(a)+"</li>").join("")+"</ul></section>"}).join("")+"</div>"}
+function roadTick(){put($("#rdK"),kpi("Inversión inicial total","USD 30.377","con IVA e imprevistos · Excel del equipo",false,true)+kpi("Costo anual","USD 673","sin IVA · plan de datos y mantenimiento",false,true)+
+  kpi("Plataforma","USD 0","servidores y base de datos en GTSI",false,true)+kpi("Duración","45 semanas","flota completa y tótems",false,true));put($("#rdF"),roadHTML())}
+VIEWS.road=roadTick;
+if(["sys","app","road"].includes(QS.get("vista")))go(QS.get("vista"));
+
+/* =====================================================================
    PRODUCT TOUR (HU-08) · recorrido guiado a elegir por sprint
    Paso: {id, sp:"S1"|"S2"|"*", t:título, b:texto, pain?, target?, view?, todo?, check?(), extra?(), modal?}
    Cada sprint agrega sus pasos con su `sp` y su lista de cierre en TOUR_MODES.
@@ -1716,8 +1971,8 @@ const TOUR_MODES={
 ,
   S3:{t:"Sprint 3 · Comunicar sin celular",d:"Instrucciones de despacho que llegan al bus, estado de entrega, bitácora, aviso de Seguridad Física y combustible Express vs Completa.",min:4,
     chk:["Instrucción de despacho al bus, sin celular","Estado de entrega: enviada, entregada o pendiente","De la alerta al refuerzo en 2 clics","Bitácora con hora, origen y resultado","Aviso de Seguridad Física convertido en alerta","Combustible, dinero y CO₂ de Express vs solo Completa"]},
-  S4:{t:"Sprint 4 · BiciESPOL y datos",d:"Préstamo de bicis con QR del carnet, QR de la bici y GPS del encargado, timer de multa, reposición, demanda por parada y desempeño de la flota.",min:4,
-    chk:["Préstamo con QR del estudiante y QR de la bici","Validación GPS: solo cerca de la estación","Devolución en la estación de llegada","Timer de multa y modo de préstamo configurables","Stock por estación y alerta de reposición","Demanda por parada y franja","Desempeño por bus con subutilizados resaltados"]}
+  S4:{t:"Sprint 4 · BiciESPOL y datos",d:"BiciESPOL con QR y GPS, demanda y desempeño de la flota, reporte para la Dirección, estado de los equipos, privacidad, app del estudiante y hoja de ruta.",min:6,
+    chk:["Préstamo con QR del estudiante y QR de la bici","Validación GPS: solo cerca de la estación","Devolución en la estación de llegada","Timer de multa y modo de préstamo configurables","Stock por estación y alerta de reposición","Demanda por parada y franja","Desempeño por bus con subutilizados resaltados","Reporte en PDF y CSV para la Dirección","Equipos sin señal o con falla, y aviso a GTSI","Qué datos se guardan y para qué","App del estudiante con los mismos datos","Hoja de ruta: MVP, piloto y fases con su costo"]}
 };
 const TOUR_STEPS=[
   {id:"hola",modal:true,t:"Bienvenido a MoveSpol",b:"Hoy la Dirección de Servicios Generales se entera de las aglomeraciones por llamadas de Seguridad Física y coordina a los conductores sin que puedan usar el celular. Elige qué recorrido quieres ver."},
@@ -1782,7 +2037,16 @@ const TOUR_STEPS=[
     extra:()=>'<button class="btn sm" data-tour-act="bkcfg">Abrir configuración</button>'},
   {id:"dem",sp:"S4",target:"[data-tour=dembars]",view:"stats",tab:"dem",t:"Demanda por parada y franja",b:"Cuántos estudiantes suben cada 15 minutos y en qué parada. La franja pico se resalta y abajo hay un mensaje clave para la Dirección.",pain:"Decidir con datos y no con percepción."},
   {id:"flota4",sp:"S4",target:"[data-tour=fleettbl]",view:"stats",tab:"flota",t:"Desempeño de la flota",b:"Por bus: vueltas, km, pasajeros, ocupación promedio y tiempo de vuelta. Los buses con menos de 30 % de ocupación se resaltan: son candidatos a liberarse."},
-  {id:"sigue4",sp:"S4",target:"[data-tour=nav-road]",t:"Lo que sigue",b:"App del estudiante, hoja de ruta del piloto con costos y privacidad de los datos."},
+  {id:"rep4",sp:"S4",target:"[data-tour=btn-report-dl]",view:"stats",tab:"dem",t:"Reporte para la Dirección",b:"«Descargar reporte» genera el resumen de una página para imprimir o guardar como PDF y el CSV de eventos, con la misma fecha. Los números son los mismos de la consola y no incluye datos personales."},
+  {id:"sys4",sp:"S4",target:"[data-tour=nav-sys]",t:"Dispositivos y datos",b:"Qué equipo de bus, parada o estación no está enviando datos, para no decidir con datos viejos.",todo:"Abre «Dispositivos y datos»",check:()=>APP.view==="sys"},
+  {id:"falla4",sp:"S4",target:"[data-tour=devtbl]",view:"sys",tab:"dev",t:"Un sensor falla",b:"Si el contador de puerta de un bus se bloquea, aparece aquí con la hora y, al minuto, como alerta en el Centro de control. Ese bus se ve atenuado en toda la consola: su ocupación puede no estar al día.",pain:"Datos confiables antes de decidir.",todo:"Bloquea un contador de puerta",check:()=>SIM.buses.some(b=>b.block!=null),
+    extra:()=>'<button class="btn sm" data-tour-act="sysblock">Hacerlo por mí</button>'},
+  {id:"gtsi4",sp:"S4",target:"[data-tour=devtbl]",view:"sys",tab:"dev",t:"Avisar a GTSI",b:"«Reportar a GTSI» arma el aviso con el equipo, la falla y desde qué hora. Queda registrado en la consola.",todo:"Reporta la falla a GTSI",check:()=>Object.keys(SYS.rep).length>0,
+    extra:()=>'<button class="btn sm" data-tour-act="sysrep">Hacerlo por mí</button>'},
+  {id:"priv4",sp:"S4",target:"[data-tour=privtbl]",view:"sys",tab:"priv",t:"Privacidad",b:"Qué datos guarda MoveSpol, de dónde salen y para qué. El GPS es del dispositivo de la unidad, no del conductor, y de las cámaras solo se guarda el número de personas.",pain:"Los plazos se fijan con el Delegado de Protección de Datos de ESPOL."},
+  {id:"stu4",sp:"S4",target:"[data-tour=stuph]",view:"app",t:"App del estudiante",b:"La app muestra los mismos tiempos de llegada que la consola, las bicis disponibles y, con el QR del bus, a qué hora llega a cada parada. Sin conteos ni ocupación, como lo definió el equipo.",todo:"Escanea el QR de un bus",check:()=>STU.bus!=null,
+    extra:()=>'<button class="btn sm" data-tour-act="stuqr">Hacerlo por mí</button>'},
+  {id:"road4",sp:"S4",target:"[data-tour=road]",view:"road",t:"Hoja de ruta",b:"Del prototipo al campus completo: MVP, piloto con 2 buses en Garita, flota completa, BiciESPOL y tótems, con la duración y el costo del Excel de inversión del equipo."},
   {id:"fin",modal:true,final:true,t:"Recorrido completado",b:""}
 ];
 const TOUR={i:0,mode:null,active:false,done:{S1:false,S2:false}};
@@ -1797,13 +2061,13 @@ function tourStart(){TOUR.i=0;TOUR.active=true;document.body.classList.add("tour
 function tourClose(){TOUR.active=false;document.body.classList.remove("touring");$("#tourLayer").hidden=true;saveTour();tourBadge()}
 function tourGo(d){const n=TOUR.i+d;if(n<0||n>=tSteps().length)return;TOUR.i=n;saveTour();tourBadge();tourShow()}
 /* cada recorrido arranca como Administrador; el del Sprint 2 con la flota y el plan de ejemplo */
-function tourMode(m){TOUR.mode=m;if(APP.role!=="adm")APP.setRole("adm");if(m==="S2"||m==="S3")PLAN.demoReset();if(m==="S3"){reset("entrada");DESP.demoReset()}if(m==="S4"){reset("entrada");BICI.stats.pre=BICI.stats.dev=0}TOUR.i=1;saveTour();tourBadge();tourShow()}
+function tourMode(m){TOUR.mode=m;if(APP.role!=="adm")APP.setRole("adm");if(m==="S2"||m==="S3")PLAN.demoReset();if(m==="S3"){reset("entrada");DESP.demoReset()}if(m==="S4"){reset("entrada");BICI.stats.pre=BICI.stats.dev=0;STU.bus=null}TOUR.i=1;saveTour();tourBadge();tourShow()}
 function stepOk(s){return!s.check||s.check()}
 const tTarget=s=>typeof s.target==="function"?s.target():s.target&&$(s.target);
 function tourShow(){
   const st=tSteps(),s=st[Math.min(TOUR.i,st.length-1)],tip=$("#tourTip"),spot=$("#tourSpot"),M=TOUR_MODES[TOUR.mode];
   if(MODAL&&!s.modalOk)closeModal();
-  if(s.view&&view!==s.view)go(s.view);if(s.tab&&APP.statTab)APP.statTab(s.tab);
+  if(s.view&&view!==s.view)go(s.view);if(s.tab){if(s.view==="sys"&&APP.sysTab)APP.sysTab(s.tab);else if(APP.statTab)APP.statTab(s.tab)}
   if(s.final&&M){TOUR.done[TOUR.mode]=true;saveTour();tourBadge()}
   const n=st.slice(0,TOUR.i+1).filter(x=>!x.modal).length,ok=stepOk(s),R=tReal();
   const otro=TOUR.mode==="S1"?"S2":"S1";
@@ -1846,6 +2110,9 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-tour-act]"
   else if(a==="s3rep")DESP.demoReport();
   else if(a==="thr20"){openThr();PLAN.demoThr(20)}
   else if(a==="bkpre")BICI.demoPre();
+  else if(a==="sysblock")SYS.demoBlock();
+  else if(a==="sysrep")SYS.demoReport();
+  else if(a==="stuqr")STU.demo();
   else if(a==="bkdev")BICI.demoDev();
   else if(a==="bkcfg"){if(view!=="bici")go("bici");openModal("bkcfg","Configuración de BiciESPOL",bkCfgHTML())}
   else if(a==="free6"){setUnit("B6","dis");closeModal()}
