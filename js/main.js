@@ -9,7 +9,7 @@ window.MS = window.MS || {};
       document.body.innerHTML = '<div style="padding:40px;font-family:Manrope,sans-serif">No se pudo cargar el mapa (Leaflet). Verifica tu conexión a internet y recarga la página.</div>';
       return;
     }
-    MS.sim.init('B');
+    MS.sim.init('A');
     const bar = document.querySelector('[data-r=bar]');
     const stage = document.querySelector('[data-r=stage]');
     let vista = new URLSearchParams(location.hash.slice(1)).get('vista') || 'integrada';
@@ -24,7 +24,7 @@ window.MS = window.MS || {};
 
     function renderBar() {
       const S = MS.state();
-      bar.innerHTML = `<span class="brand"><span class="iso" style="width:24px;height:24px;border-radius:8px;background:#fff;display:grid;place-items:center"><svg width="14" height="14" viewBox="0 0 28 28" fill="none"><path d="M5 21V8l9 8 9-8v13" stroke="#003B71" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>MoveSpol · prototipo</span>
+      bar.innerHTML = `<span class="brand">${ui.iso(18, true)}MoveSpol · prototipo</span>
         <div class="seg">${VISTAS.map(([k, l]) => `<button class="${vista === k ? 'on' : ''}" data-v="${k}">${l}</button>`).join('')}</div>
         <span class="dnote">${MS.ESCENARIOS[S.escenario].nombre}</span>
         <div class="clock"><span class="num" style="color:#fff;font-size:15px">${ui.fmtClockS(S.reloj)}</span>${S.velocidad !== 1 ? `<span class="speed-tag">ACELERADO ${S.velocidad}x</span>` : '<span class="dnote">tiempo real 1x</span>'}${!S.corriendo ? '<span class="speed-tag" style="background:#64748B">PAUSA</span>' : ''}
@@ -45,12 +45,10 @@ window.MS = window.MS || {};
     function apply() {
       stage.dataset.view = vista;
       renderBar();
-      // en la vista integrada la barra lateral se contrae para dar espacio al mapa
       MS.apps.admin.collapsed = vista === 'integrada'; MS.apps.admin.renderSide();
       setTimeout(() => {
         const st = MS.apps.student; if (st.map) st.map.invalidate();
       }, 120);
-      // reencuadrar después de la transición de la barra lateral (200 ms)
       setTimeout(() => { const am = MS.apps.admin.map; am.map.invalidateSize(); am.fit(); }, 400);
     }
     let lastBar = 0;

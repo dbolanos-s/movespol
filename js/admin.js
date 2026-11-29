@@ -1,8 +1,4 @@
-/* MoveSpol Control — plataforma de Servicios Generales
- * Cuatro módulos: Centro de operaciones · Flota y rutas · Reportes · Configuración.
- * Cámaras, demanda, alertas, asistente, What-if, Demand Forecast, Garita y sensores
- * se integran de forma contextual (capas, paneles y modales), sin módulos propios.
- */
+/* MoveSpol Control — Servicios Generales: Centro de operaciones, Flota y rutas, Reportes, Configuración. */
 window.MS = window.MS || {};
 (function (MS) {
   const { ui, sim, store } = MS;
@@ -51,6 +47,15 @@ window.MS = window.MS || {};
         <div data-r="drawer"></div>
         <button class="fab-ai" data-a="asistente">${I('sparkles', 's16')}Asistente</button>
         <div data-r="modal"></div>
+        <div class="adm-login" data-r="login">
+          <div class="box">
+            ${ui.logo(64)}
+            <h2>Centro de control de movilidad</h2>
+            <p>Servicios Generales · Campus Gustavo Galindo</p>
+            <button class="btn btn-primary btn-block" data-a="ingresar">Ingresar con cuenta institucional</button>
+            <small>Acceso de prueba</small>
+          </div>
+        </div>
       </div>`;
       this.$ = s => this.root.querySelector(`[data-r=${s}]`);
       this.root.addEventListener('click', e => this.onClick(e));
@@ -65,7 +70,7 @@ window.MS = window.MS || {};
     /* ---------------- Estructura ---------------- */
     renderSide() {
       this.$('side').className = 'adm-side' + (this.collapsed ? ' collapsed' : '');
-      this.$('side').innerHTML = `<div class="logo-wrap">${this.collapsed ? `<span class="logo" style="padding:0 10px 18px"><span class="iso"><svg width="16" height="16" viewBox="0 0 28 28" fill="none"><path d="M5 21V8l9 8 9-8v13" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span>` : ui.logo()}</div>
+      this.$('side').innerHTML = `<div class="side-brand">${ui.iso(26)}${this.collapsed ? '' : '<span><b>MoveSpol</b><small>Servicios Generales</small></span>'}</div>
         ${MODS.map(([k, ic, l]) => `<button class="nav-it ${this.mod === k ? 'on' : ''}" data-a="mod" data-v="${k}" title="${l}">${I(ic)}<span class="lbl">${l}</span></button>`).join('')}
         <div class="spacer"></div>
         <button class="nav-it" data-a="colapsar" title="${this.collapsed ? 'Expandir menú' : 'Contraer menú'}">${I(this.collapsed ? 'right' : 'left')}<span class="lbl">Contraer menú</span></button>`;
@@ -104,7 +109,8 @@ window.MS = window.MS || {};
               <button class="icon-btn" data-a="zoom" data-v="-1" title="Alejar">${I('minus')}</button>
               <button class="icon-btn" data-a="ancho" title="Ampliar mapa">${I('swap')}</button>
             </div>
-            <div class="map-legend"><div class="row"><span class="line" style="background:#005CA9"></span>Ruta Completa</div><div class="row"><span class="line" style="background:#7C3AED"></span>Ruta Exprés</div><div style="font-size:10px;margin-top:2px">Vías: OpenStreetMap · paradas pendientes de verificación</div></div>
+            <div class="map-legend"><div class="row"><span class="line" style="background:#005CA9"></span>Ruta Completa</div><div class="row"><span class="line" style="background:#D62828"></span>Ruta Exprés · 06:45–09:15</div>
+              <div class="row" style="margin-top:4px;gap:8px">Personas esperando: <span class="lg-dot" style="background:#16A34A"></span>poca <span class="lg-dot" style="background:#EAB308"></span>varias <span class="lg-dot" style="background:#F97316"></span>mucha <span class="lg-dot" style="background:#DC2626"></span>aglomeración</div></div>
           </div>
           <aside class="ctx" data-r="ctx"></aside>
         </div>`;
@@ -199,11 +205,20 @@ window.MS = window.MS || {};
       const fc = [5, 15, 30].map(m => ({ m, ...sim.pronostico(id, m) }));
       const rec = S.recs.find(r => r.stopId === id && (r.estado === 'nueva' || r.estado === 'aplicada'));
       const primero = prox[0];
-      return `<div class="ctx-head"><div style="flex:1"><h3>${P.nombre}</h3><small>Parada${P.aprox ? ' · ubicación aproximada' : ''}${P.cam ? ` · cámara ${P.cam.online ? 'conectada' : 'sin conexión'}` : ''}</small></div><button class="icon-btn" style="box-shadow:none" data-a="desel" aria-label="Cerrar">${I('x', 's16')}</button></div>
+      const head = `<div class="ctx-head"><div style="flex:1"><h3>${P.nombre}</h3><small>${P.nota}${P.aprox ? ' · ubicación aproximada' : ''}${P.cam ? ` · cámara ${P.cam.online ? 'conectada' : 'sin conexión'}` : ''}</small></div><button class="icon-btn" style="box-shadow:none" data-a="desel" aria-label="Cerrar">${I('x', 's16')}</button></div>`;
+      if (!P.subida) {
+        const enRuta = S.buses.filter(b => b.ruta && S.rutas[b.ruta].paradas.includes(id) && b.estado === 'recorrido');
+        const bajan = enRuta.reduce((a, b) => a + (b.abordo[id] || 0), 0);
+        return `${head}<div class="ctx-body"><div class="note" style="margin-top:0">${P.base ? 'Base operativa: aquí se estacionan las unidades disponibles. No es una parada de abordaje.' : 'Parada de descenso: la app no permite esperar aquí para subir.'}</div>
+          ${P.base ? `<div class="sec-label">Unidades en UPC</div>${S.buses.filter(b => !b.ruta && b.donde === 'upc').map(b => `<button class="prio" data-a="unidad" data-v="${b.id}"><span class="lv" style="background:${b.estado === 'fuera' ? '#94A3B8' : '#16A34A'}"></span><span class="grow"><b>${b.nombre}</b><small>${ESTADOS[b.estado]}</small></span></button>`).join('')}` :
+          `<div class="mini-stat"><div><small>Pasajeros que bajarán aquí</small><b>${bajan}</b><small>buses en recorrido</small></div><div><small>Próximo bus</small><b>${primero ? ui.fmtEta(primero.eta).v : '—'}</b><small>${primero ? ui.fmtEta(primero.eta).u : ''}</small></div></div>`}</div>`;
+      }
+      return `${head}
         <div class="ctx-body">
+          ${lv.key === 'lleno' ? `<div class="aglo-banner">${I('alert', 's16')}Aglomeración en ${P.corto || P.nombre}</div>` : ''}
           <div class="mini-stat">
             <div><small>Personas esperando</small><b>${est.valor}</b><small>${est.fuente}</small></div>
-            <div><small>Nivel de demanda</small><b class="t" style="color:${lv.text || lv.color}">${lv.label}</b></div>
+            <div><small>Concentración</small><b class="t" style="color:${lv.text || lv.color}">${lv.gente}</b></div>
             <div><small>Próximo bus</small><b>${primero ? ui.fmtEta(primero.eta).v : '—'}</b><small>${primero ? `${ui.fmtEta(primero.eta).u} · ${S.rutas[primero.b.ruta].corto}` : 'sin buses'}</small></div>
             <div><small>Capacidad disponible (15 min)</small><b>${cap15}</b><small>espacios estimados</small></div>
           </div>
@@ -227,14 +242,15 @@ window.MS = window.MS || {};
       const e = estadoBus(b);
       return `<div class="ctx-head"><div style="flex:1"><h3>${b.nombre}</h3><small>${R ? R.nombre : 'Sin ruta asignada'} · ${b.puertas} puerta${b.puertas > 1 ? 's' : ''}</small></div><button class="icon-btn" style="box-shadow:none" data-a="desel" aria-label="Cerrar">${I('x', 's16')}</button></div>
         <div class="ctx-body">
+          <div class="ctx-bus">${ui.fleetSvg(b)}</div>
           <div class="occ-box" style="margin-top:0">${ui.busTop(b.ocup, b.capacidad, 52)}<div style="flex:1"><small class="muted" style="font-weight:700">Ocupación estimada</small><div class="big">${b.ocup}<span style="font-size:15px;color:var(--txt-2)"> / ${b.capacidad}</span></div>${ui.occChip(b.ocup, b.capacidad)}</div></div>
           <div class="kv">
-            <div><small>Identificador</small><b>${b.id}</b></div>
+            <div><small>Tipo</small><b>${{ urbano: 'Bus urbano', coach: 'Bus tipo coach', buseta: 'Buseta' }[b.clase]}</b></div>
             <div><small>Estado</small><b>${ESTADOS[e]}</b></div>
             <div><small>Próxima parada</small><b>${sig ? S.paradas[sig.id].nombre : b.estado === 'recorrido' ? 'Garita' : '—'}</b></div>
             <div><small>GPS</small><b style="color:${b.gps ? 'var(--ok)' : 'var(--lleno)'}">${b.gps ? 'Conectado' : 'Sin señal'}</b></div>
           </div>
-          ${b.nota ? `<div class="note" style="margin-top:4px">${b.nota}</div>` : ''}
+          ${b.nota ? `<div class="note" style="margin-top:4px">${b.nota}</div>` : ''}${b.aviso ? `<div class="note" style="margin-top:4px">${b.aviso}</div>` : ''}
           ${b.instruccion ? `<div class="note" style="border:1px solid rgba(0,59,113,.2)"><b>${b.instruccion.texto}</b><br>${b.instruccion.confirmada ? 'Confirmada por el conductor' : 'Esperando confirmación del conductor (unidad detenida)'}</div>` : ''}
           <div style="display:flex;gap:8px;margin-top:12px"><button class="btn btn-primary btn-sm" data-a="unidad" data-v="${b.id}">Ver detalle</button><button class="btn btn-secondary btn-sm" data-a="reasignar" data-v="${b.id}">Reasignar</button></div>
         </div>`;
@@ -249,9 +265,10 @@ window.MS = window.MS || {};
       const cards = list.map(b => {
         const R = b.ruta ? S.rutas[b.ruta] : null; const lv = ui.occLevel(b.ocup, b.capacidad);
         return `<button class="fcard" data-a="unidad" data-v="${b.id}">
-          <div class="img">${ui.busIso(b.puertas, R ? R.color : '#94A3B8')}</div>
-          <div class="fh"><b>${b.nombre}</b><span class="chip ${b.estado === 'fuera' ? 'lleno' : b.estado === 'disponible' ? 'neutral' : 'ok'}">${ESTADOS[estadoBus(b)]}</span></div>
-          <div class="meta">${R ? `<span class="chip ${R.id}">${R.nombre}</span>` : '<span class="chip neutral">Sin ruta</span>'}<span class="chip neutral">${I('door', 's14')}${b.puertas} puerta${b.puertas > 1 ? 's' : ''}</span><span class="chip neutral">Cap. ${b.capacidad}</span></div>
+          <div class="img">${ui.fleetSvg(b)}</div>
+          <div class="fh"><b>${b.nombre}</b><span class="chip ${b.estado === 'fuera' ? 'neutral' : b.estado === 'disponible' ? 'neutral' : 'ok'}">${ESTADOS[estadoBus(b)]}</span></div>
+          <div class="muted" style="font-size:11px;margin-top:-4px">${b.verif}</div>
+          <div class="meta">${R ? `<span class="chip ${R.id}">${R.nombre}</span>` : `<span class="chip neutral">${b.donde === 'upc' ? 'En UPC' : 'Sin ruta'}</span>`}<span class="chip neutral">${I('door', 's14')}${b.puertas} puerta${b.puertas > 1 ? 's' : ''}</span><span class="chip neutral" title="${b.ref}">Cupo ${b.capacidad}</span></div>
           <div style="display:flex;justify-content:space-between;font-size:12px" class="muted"><span>Ocupación</span><span class="num" style="color:var(--txt);font-weight:600">${b.ocup}/${b.capacidad}</span></div>
           <div class="bar"><i style="width:${Math.min(100, b.ocup / b.capacidad * 100)}%;background:${lv.color}"></i></div>
         </button>`;
@@ -267,8 +284,7 @@ window.MS = window.MS || {};
         return `<div class="route-card"><div class="rh"><span class="route-dot ${R.id}" style="width:14px;height:14px"></span><b>${R.nombre}</b><span class="chip ${u.length ? 'ok' : 'neutral'}" style="margin-left:auto">${u.length ? 'Operando' : enHorario ? 'Sin unidades' : 'Fuera de horario'}</span></div>
           <div class="muted" style="font-size:12px;margin:-6px 0 10px">${R.paradas.map(id => S.paradas[id].nombre).join(' → ')} → Garita · ${(R.L / 1000).toFixed(1)} km${R.id === 'expres' ? ` · ${ui.fmtClock(S.params.expresInicio)}–${ui.fmtClock(S.params.expresFin)}` : ''}</div>
           <div class="stats"><div><small>Unidades asignadas</small><b>${u.length}</b></div><div><small>Ciclo estimado</small><b>${Math.round(ciclo / 60)} min</b></div><div><small>Frecuencia efectiva</small><b>${u.length ? Math.round(ciclo / u.length / 60) + ' min' : '—'}</b></div><div><small>Demanda (esperando)</small><b>${dem}</b></div><div><small>Ocupación media</small><b>${Math.round(oc * 100)}%</b></div><div><small>Unidades</small><b style="font-size:13px;font-family:Manrope">${u.map(b => b.id).join(', ') || '—'}</b></div></div>
-          <div style="margin-top:10px;display:flex;gap:8px"><button class="btn btn-sm btn-secondary" data-a="reasignar" data-ruta="${R.id}">${I('swap', 's16')}Asignar o reasignar</button></div>
-          <div class="muted" style="font-size:11px;margin-top:8px">Frecuencia = ciclo completo ÷ unidades. Ciclo = recorrido a ${S.params.velocidadKmh} km/h + paradas + abordaje en Garita (parámetros configurables).</div></div>`;
+          <div style="margin-top:10px;display:flex;gap:8px"><button class="btn btn-sm btn-secondary" data-a="reasignar" data-ruta="${R.id}">${I('swap', 's16')}Asignar o reasignar</button></div></div>`;
       }).join('');
       return `<div class="summary-row">
           <div><small>${I('bus', 's14')}Unidades activas</small><b>${cnt(b => b.ruta && b.estado !== 'disponible' && b.estado !== 'fuera')}</b></div>
@@ -297,7 +313,6 @@ window.MS = window.MS || {};
       const horas = this.rep.franja === 'manana' ? [6, 7, 8, 9, 10, 11] : this.rep.franja === 'tarde' ? [12, 13, 14, 15, 16, 17] : [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18];
       const espera = horas.map(h => ({ l: h + 'h', v: 2 + (h === 7 || h === 8 ? 7 : h === 15 || h === 16 ? 8 : 2) * (0.7 + r() * .5) }));
       const dem = Object.values(S.paradas).map(p => ({ l: p.nombre, v: Math.round((p.id === 'garita' ? 420 : p.id === 'fcsh' || p.id === 'terminal' ? 260 : 90) * (0.7 + r() * .6)) })).sort((a, b) => b.v - a.v);
-      // comparación de puertas: usa estadísticas vivas de la simulación si existen
       const st = p => { const bs = S.buses.filter(b => b.puertas === p && b.stats.paradas > 0); const n = bs.reduce((a, b) => a + b.stats.paradas, 0); return n >= 8 ? bs.reduce((a, b) => a + b.stats.permanencia, 0) / n : null; };
       const p1 = st(1), p2 = st(2);
       const puertas = [{ l: 'Ascenso por persona (s)', a: S.params.ascensoPorPersonaS[1], b: S.params.ascensoPorPersonaS[2] }, { l: 'Descenso por persona (s)', a: S.params.descensoPorPersonaS[1], b: S.params.descensoPorPersonaS[2] }, { l: 'Permanencia media en parada (s)', a: p1 != null ? +p1.toFixed(0) : 41, b: p2 != null ? +p2.toFixed(0) : 31 }];
@@ -313,7 +328,7 @@ window.MS = window.MS || {};
           <div class="rep-card"><h4>Tiempo promedio de espera por hora</h4><div class="sub">Minutos · picos de ingreso y salida</div><div class="chart">${this.lineChart(espera)}</div></div>
           <div class="rep-card"><h4>Demanda por parada</h4><div class="sub">Personas registradas en la jornada</div><div class="chart">${this.barChart(dem, '#003B71')}</div></div>
           <div class="rep-card"><h4>Rendimiento por ruta</h4><div class="sub">Duración estimada del ciclo (min)</div><div class="chart">${this.barChart(ciclos.map(c => ({ l: c.l, v: c.v, c: c.c })))}</div></div>
-          <div class="rep-card"><h4>Buses de una y dos puertas</h4><div class="sub">Parámetros configurables y permanencia ${p1 != null || p2 != null ? 'medida en esta simulación' : 'de referencia'}. No se asume que dos puertas reduzcan los tiempos a la mitad.</div><div class="chart">${this.pairChart(puertas)}</div></div>
+          <div class="rep-card"><h4>Buses de una y dos puertas</h4><div class="sub">Tiempos por persona y permanencia en parada${p1 != null || p2 != null ? ' (simulación)' : ''}</div><div class="chart">${this.pairChart(puertas)}</div></div>
         </div>`;
     }
     barChart(d, color) {
@@ -341,14 +356,14 @@ window.MS = window.MS || {};
       const time = (path, l) => `<label class="field"><span>${l}</span><input type="time" data-pt="${path}" value="${ui.fmtClock(p[path])}"/></label>`;
       const acc = (ic, t, body, open) => `<details class="acc" ${open ? 'open' : ''}><summary>${I(ic)}${t}<span class="chev">${I('right', 's16')}</span></summary>${body}</details>`;
       return `<div class="cfg">
-        ${acc('clock', 'Horarios operativos', `<div class="fields">${time('expresInicio', 'Inicio Ruta Exprés')}${time('expresFin', 'Fin Ruta Exprés')}<div class="muted" style="font-size:12px;grid-column:1/-1">Horario propuesto inicial 06:45–09:15. Después del horario, las unidades Exprés pasan a UPC al completar su ciclo.</div></div>`, true)}
-        ${acc('bus', 'Capacidades de buses', `<div class="fields">${S.buses.map(b => `<label class="field"><span>${b.nombre} · ${b.puertas} puerta${b.puertas > 1 ? 's' : ''}</span><input type="number" min="1" data-cap="${b.id}" value="${b.capacidad}"/></label>`).join('')}<div class="muted" style="font-size:12px;grid-column:1/-1">Valores de demostración: reemplazar por la capacidad oficial de cada unidad.</div></div>`)}
-        ${acc('route', 'Configuración de recorridos', `<div style="padding-bottom:16px;font-size:13px">${Object.values(S.rutas).map(R => `<div style="margin-bottom:8px"><b style="color:${R.color}">${R.nombre}</b> · ${(R.L / 1000).toFixed(2)} km · ${R.paradas.map(id => S.paradas[id].nombre).join(' → ')}</div>`).join('')}<div class="note">${MS.config.fuente}. Coordenadas editables en <code>js/config.js</code> hasta contar con información verificada.</div></div>`)}
+        ${acc('clock', 'Horarios operativos', `<div class="fields">${time('expresInicio', 'Inicio Ruta Exprés')}${time('expresFin', 'Fin Ruta Exprés')}<div class="muted" style="font-size:12px;grid-column:1/-1">Después del cierre, las unidades Exprés terminan su vuelta y pasan a UPC.</div></div>`, true)}
+        ${acc('bus', 'Capacidades de buses', `<div class="fields">${S.buses.map(b => `<label class="field"><span>${b.nombre} · ${b.puertas} puerta${b.puertas > 1 ? 's' : ''} · ${b.ref}</span><input type="number" min="1" data-cap="${b.id}" value="${b.capacidad}"/></label>`).join('')}</div>`)}
+        ${acc('route', 'Configuración de recorridos', `<div style="padding-bottom:16px;font-size:13px">${Object.values(S.rutas).map(R => `<div style="margin-bottom:8px"><b style="color:${R.color}">${R.nombre}</b> · ${(R.L / 1000).toFixed(2)} km · ${R.paradas.map(id => S.paradas[id].nombre).join(' → ')}</div>`).join('')}<div class="note">${MS.config.fuente}.</div></div>`)}
         ${acc('users', 'Umbrales de demanda', `<div class="fields">${num('umbrales.moderada', 'Demanda moderada desde (personas)')}${num('umbrales.alta', 'Demanda alta desde')}${num('umbrales.aglomeracion', 'Aglomeración desde')}</div>`)}
-        ${acc('bell', 'Preferencias de alertas', `<div class="fields">${num('esperaMaxMin', 'Fin automático de sesión de espera (min)')}${num('radioValidacionM', 'Radio de validación GPS (m)')}<div class="muted" style="font-size:12px;grid-column:1/-1">Las alertas no se repiten mientras siguen activas; se cierran cuando la condición desaparece.</div></div>`)}
+        ${acc('bell', 'Preferencias de alertas', `<div class="fields">${num('esperaMaxMin', 'Fin automático de sesión de espera (min)')}${num('radioValidacionM', 'Radio de validación GPS (m)')}</div>`)}
         ${acc('flag', 'Cobertura mínima', `<div class="fields">${num('coberturaMinCompleta', 'Unidades mínimas en Ruta Completa')}</div>`)}
         ${acc('cpu', 'Parámetros de simulación', `<div class="fields">${num('velocidadKmh', 'Velocidad media (km/h)')}${num('tiempoPuertasS', 'Apertura y cierre de puertas (s)')}${num('ascensoPorPersonaS.1', 'Ascenso por persona · 1 puerta (s)', .1)}${num('ascensoPorPersonaS.2', 'Ascenso por persona · 2 puertas (s)', .1)}${num('descensoPorPersonaS.1', 'Descenso por persona · 1 puerta (s)', .1)}${num('descensoPorPersonaS.2', 'Descenso por persona · 2 puertas (s)', .1)}${num('revisionAbiertoS', 'Revisión en Garita · carné abierto (s)', .5)}${num('revisionAbrirS', 'Revisión en Garita · debe abrirse (s)', .5)}${num('pctAbierto', 'Proporción con carné abierto (0–1)', .05)}${num('salidaMaxEsperaMin', 'Salida por excepción tras (min)')}${num('esperaParadaEstimadaS', 'Permanencia estimada por parada (s)')}${num('factorDemanda', 'Factor de demanda', .1)}</div>`)}
-        <label class="list-item" style="cursor:pointer"><span class="li-ic">${I('play')}</span><span class="grow"><b>Controles de demostración</b><small>Ocultos durante la operación normal</small></span><input type="checkbox" data-a="demoToggle" ${this.demo ? 'checked' : ''}/></label>
+        <label class="list-item" style="cursor:pointer"><span class="li-ic">${I('play')}</span><span class="grow"><b>Controles de demostración</b><small>Velocidad, escenarios y eventos de prueba</small></span><input type="checkbox" data-a="demoToggle" ${this.demo ? 'checked' : ''}/></label>
         ${this.demo ? MS.demoPanelHtml() : ''}
       </div>`;
     }
@@ -370,7 +385,7 @@ window.MS = window.MS || {};
       }
       const recs = S.recs.filter(r => r.estado === 'nueva' || r.estado === 'aplicada').slice(0, 3);
       const db = box.querySelector('.db'); const st = db ? db.scrollTop : null;
-      box.innerHTML = `<div class="drawer${this._dk()}"><div class="dh"><span class="si" style="width:32px;height:32px;border-radius:10px;background:var(--azul);color:#fff;display:grid;place-items:center">${I('sparkles', 's16')}</span><div style="flex:1"><b>Asistente operativo</b><div class="muted" style="font-size:12px">Usa el estado actual del sistema · no ejecuta cambios sin aprobación</div></div><button class="icon-btn" style="box-shadow:none" data-a="cerrarDrawer">${I('x', 's16')}</button></div>
+      box.innerHTML = `<div class="drawer${this._dk()}"><div class="dh"><span class="si" style="width:32px;height:32px;border-radius:10px;background:var(--azul);color:#fff;display:grid;place-items:center">${I('sparkles', 's16')}</span><div style="flex:1"><b>Asistente operativo</b><div class="muted" style="font-size:12px">Nada se aplica sin tu aprobación</div></div><button class="icon-btn" style="box-shadow:none" data-a="cerrarDrawer">${I('x', 's16')}</button></div>
         <div class="db">
           ${recs.length ? `<div class="sec-label" style="margin-top:0">Recomendaciones activas</div>${recs.map(r => this.recCard(r)).join('')}` : '<div class="muted" style="font-size:13px;margin-bottom:12px">No hay recomendaciones activas en este momento.</div>'}
           <div class="sec-label">Consultas rápidas</div>
@@ -405,7 +420,7 @@ window.MS = window.MS || {};
         a = `En 15 min, <b>${f.p.nombre}</b> podría tener ~${f.f.valor} personas sin espacio (estimado, confianza ${f.f.confianza.toLowerCase()}). ${f.f.valor >= S.params.umbrales.aglomeracion ? 'Riesgo de aglomeración.' : f.f.valor >= S.params.umbrales.alta ? 'Demanda alta prevista.' : 'Sin aglomeración prevista.'}`;
       } else if (n.includes('retras')) {
         a = S.congestion ? 'Hay <b>retraso en el tramo de retorno a Garita</b> en ambas rutas por congestión. Los ETA ya incluyen la reducción de velocidad.' : 'No se detectan retrasos significativos en las rutas.';
-      } else a = 'Puedo responder sobre demanda, unidades disponibles, Ruta Exprés, aglomeraciones y retrasos usando el estado actual de la simulación.';
+      } else a = 'Puedo responder sobre demanda, unidades disponibles, Ruta Exprés, aglomeraciones y retrasos.';
       this.chat.push({ r: 'user', t: ui.esc(q) }, { r: 'bot', t: a });
       this._scrollEnd = true;
       const i = this.$('drawer').querySelector('[data-r=ask]'); if (i) i.value = '';
@@ -448,7 +463,7 @@ window.MS = window.MS || {};
             <div class="ov"><span class="rec-dot">${c.online ? 'EN VIVO (simulado)' : 'DESCONECTADA'}</span><span>${this.camDet ? 'Detección YOLO' : 'Imagen original'}</span></div></div>
           <div class="seg2" style="display:inline-flex;margin:12px 0;box-shadow:none"><button class="${!this.camDet ? 'on' : ''}" data-a="camDet" data-v="0">Imagen original</button><button class="${this.camDet ? 'on' : ''}" data-a="camDet" data-v="1">Detección</button></div>
           <div class="mini-stat" style="grid-template-columns:repeat(4,1fr)"><div><small>Estado</small><b class="t" style="color:${c.online ? 'var(--ok)' : 'var(--lleno)'}">${c.online ? 'Conectada' : 'Sin conexión'}</b></div><div><small>Personas detectadas</small><b>${c.online ? n : '—'}</b></div><div><small>Concentración</small><b class="t" style="color:${lv.text || lv.color}">${c.online ? lv.label : '—'}</b></div><div><small>Actualización</small><b class="t">${c.online ? ui.fmtClockS(c.act) : '—'}</b></div></div>
-          <div class="note">Imagen y detección simuladas con cuadros delimitadores. Solo se cuentan personas: no se realiza reconocimiento facial ni se almacenan identidades. El conteo de cámara no se suma a los registros de la app para evitar duplicados.</div>
+          <div class="note">Solo se cuentan personas, sin reconocimiento facial. Este conteo no se suma al de la app.</div>
         </div>`;
     }
     modalGarita() {
@@ -459,7 +474,6 @@ window.MS = window.MS || {};
       const falta = head ? head.capacidad - head.ocup : 0;
       const tasaG = sim.tasa("garita", S.reloj);
       const llenado = head ? (g.esperando >= falta ? falta * tpp : tasaG > 0.2 ? Math.max(falta * tpp, (falta - g.esperando) / tasaG * 60) : null) : null;
-      // escena superior/isométrica simplificada
       const n = Math.min(g.esperando, 60);
       let fila = '';
       for (let i = 0; i < n; i++) { const row = Math.floor(i / 20), col = i % 20; const x = row % 2 ? 560 - col * 22 : 120 + col * 22; fila += `<circle cx="${x}" cy="${250 + row * 22}" r="7" fill="#64748B"/>`; }
@@ -478,7 +492,7 @@ window.MS = window.MS || {};
             <div><small>Orden de salida</small><b class="t">${cola.map(b => b.id).join(' → ') || '—'}</b></div>
             <div><small>Revisión por persona</small><b class="t">${S.params.revisionAbiertoS} s abierto · ${S.params.revisionAbrirS} s si debe abrirse</b></div>
           </div>
-          <div class="note">El primer bus inicia el abordaje y sale al alcanzar su capacidad; la salida anticipada por tiempo máximo es una excepción autorizada configurable. No se divide a los estudiantes en dos filas.</div></div>`;
+          <div class="note">Fila única. El bus sale al completar su cupo o por excepción autorizada.</div></div>`;
     }
     modalWhatIf(id) {
       const S = this.S(); const r = S.recs.find(x => x.id === id); if (!r) return '';
@@ -486,10 +500,10 @@ window.MS = window.MS || {};
       const t = v => v == null ? '<span class="muted" style="font-family:Manrope;font-weight:600;font-size:12px">Sin información suficiente</span>' : `${Math.round(v / 60)} min`;
       return `<div class="mh">${I('sparkles', 's24')}<div style="flex:1"><h3>Simular impacto</h3><small>${r.titulo} · la operación no cambia hasta que apruebes</small></div><button class="icon-btn" style="box-shadow:none" data-a="cerrarModal">${I('x', 's16')}</button></div>
         <div class="mb"><div class="compare">
-          <div><h4>Situación actual</h4><div class="row"><span>Personas esperando en ${w.parada}</span><b>${w.esperando}</b></div><div class="row"><span>Espacios disponibles (15 min)</span><b>${w.actual.espacios}</b></div><div class="row"><span>Podrían quedar esperando</span><b style="color:${w.actual.pendientes ? 'var(--lleno)' : 'var(--ok)'}">${w.actual.pendientes}</b></div><div class="row"><span>Tiempo estimado de espera</span><b>${t(w.actual.espera)}</b></div></div>
+          <div><h4>Situación actual</h4><div class="row"><span>Personas en ${w.parada} en 15 min</span><b>${w.esperando}</b></div><div class="row"><span>Espacios disponibles (15 min)</span><b>${w.actual.espacios}</b></div><div class="row"><span>Podrían quedar esperando</span><b style="color:${w.actual.pendientes ? 'var(--lleno)' : 'var(--ok)'}">${w.actual.pendientes}</b></div><div class="row"><span>Tiempo estimado de espera</span><b>${t(w.actual.espera)}</b></div></div>
           <div class="prop"><h4>Situación propuesta</h4><div class="row"><span>${r.tipo === 'asignar' ? 'Unidad adicional' : 'Unidad reasignada'}</span><b style="font-family:Manrope">${b.nombre}</b></div><div class="row"><span>Espacios disponibles (15 min)</span><b>${w.propuesta.espacios}</b></div><div class="row"><span>Podrían quedar esperando</span><b style="color:${w.propuesta.pendientes ? 'var(--lleno)' : 'var(--ok)'}">${w.propuesta.pendientes}${w.propuesta.llega ? '' : '*'}</b></div><div class="row"><span>Tiempo estimado de espera</span><b>${t(w.propuesta.espera)}</b></div></div>
         </div>
-        <div class="note"><b>Llegada estimada de la unidad:</b> ${w.propuesta.etaNuevo != null ? `${Math.round(w.propuesta.etaNuevo / 60)} min desde ${r.tipo === 'asignar' ? 'Garita' : 'su posición actual vía Garita'}` : 'no calculable'}.${w.propuesta.llega ? '' : ' *No llegaría dentro de 15 min; el beneficio sería posterior.'}<br><b>Afectación a otras rutas:</b> ${w.otras}<br>Resultados calculados con los parámetros actuales; no se usan porcentajes de mejora predefinidos.</div></div>
+        <div class="note"><b>Llegada estimada de la unidad:</b> ${w.propuesta.etaNuevo != null ? `${Math.round(w.propuesta.etaNuevo / 60)} min desde ${r.tipo === 'asignar' ? 'Garita' : 'su posición actual vía Garita'}` : 'no calculable'}.${w.propuesta.llega ? '' : ' *No llegaría dentro de 15 min.'}<br><b>Afectación a otras rutas:</b> ${w.otras}</div></div>
         <div class="mf"><button class="btn btn-secondary" data-a="cerrarModal">Cancelar</button><button class="btn btn-primary" data-a="aplicar" data-v="${r.id}">Aplicar decisión</button></div>`;
     }
     modalUnidad(id) {
@@ -499,12 +513,12 @@ window.MS = window.MS || {};
       const mods = b.puertas === 2 ? ['Módulo puerta delantera (M1)', 'Módulo puerta trasera (M2)'] : ['Módulo puerta (M1)'];
       return `<div class="mh"><div style="flex:1"><h3>${b.nombre}</h3><small>Ficha de unidad</small></div><button class="icon-btn" style="box-shadow:none" data-a="cerrarModal">${I('x', 's16')}</button></div>
         <div class="mb"><div class="unit-sheet">
-          <div class="unit-hero">${ui.busIso(b.puertas, R ? R.color : '#94A3B8')}<span class="tag-sim" style="position:absolute;left:12px;bottom:12px">Modelo conceptual</span></div>
+          <div class="unit-hero">${ui.fleetSvg(b)}<span class="tag-sim" style="position:absolute;left:12px;bottom:12px">${b.verif}</span></div>
           <div>
             <div class="kv" style="margin-top:0">
-              <div><small>Identificador</small><b>${b.id}</b></div><div><small>Placa</small><b class="muted">No registrada</b></div>
+              <div><small>Placa</small><b>${b.placa}</b></div><div><small>Tipo</small><b>${{ urbano: 'Bus urbano', coach: 'Bus tipo coach', buseta: 'Buseta' }[b.clase]}</b></div>
               <div><small>Ruta</small><b>${R ? R.nombre : 'Sin ruta'}</b></div><div><small>Estado</small><b>${ESTADOS[estadoBus(b)]}</b></div>
-              <div><small>Capacidad</small><b>${b.capacidad} <span class="muted" style="font-weight:500;font-size:11px">(configurable)</span></b></div><div><small>Puertas</small><b>${b.puertas}</b></div>
+              <div><small>Cupo de referencia</small><b>${b.capacidad} <span class="muted" style="font-weight:500;font-size:11px">${b.ref}</span></b></div><div><small>Puertas</small><b>${b.puertas}</b></div>
               <div><small>Próxima parada</small><b>${sig ? S.paradas[sig.id].nombre : '—'}</b></div><div><small>Estado GPS</small><b style="color:${b.gps ? 'var(--ok)' : 'var(--lleno)'}">${b.gps ? 'Conectado' : 'Sin señal'}</b></div>
             </div>
             <div class="occ-box">${ui.busTop(b.ocup, b.capacidad, 54)}<div style="flex:1"><small class="muted" style="font-weight:700">Smart Occupancy</small><div class="big">${b.ocup}<span style="font-size:15px;color:var(--txt-2)"> de ${b.capacidad}</span></div><div style="margin-top:4px">${ui.occChip(b.ocup, b.capacidad)} <span class="muted" style="font-size:12px">${Math.max(0, b.capacidad - b.ocup)} espacios</span></div></div></div>
@@ -517,7 +531,6 @@ window.MS = window.MS || {};
           <div class="log">${b.sensor.log.slice(0, 14).map(l => `<div>${l}</div>`).join('') || '<div>Sin eventos todavía</div>'}</div>
           ${b.sensor.inconsistencias ? `<div class="alert-row"><span class="ai" style="background:rgba(249,115,22,.12);color:var(--alta)">${I('alert', 's16')}</span><div class="grow"><b>${b.sensor.inconsistencias} inconsistencia(s) detectada(s)</b><small>Salida registrada con ocupación 0: se ignoró para no generar valores negativos.</small></div></div>` : ''}
           <div style="display:flex;gap:8px;margin-bottom:12px"><button class="btn btn-sm btn-secondary" data-a="sensor" data-v="${b.id}" data-d="1">Simular A→B (entrada)</button><button class="btn btn-sm btn-secondary" data-a="sensor" data-v="${b.id}" data-d="-1">Simular B→A (salida)</button></div>
-          <div class="note" style="margin-bottom:12px">El conteo es una estimación pendiente de validación experimental.</div>
         </details></div>
         <div class="mf"><button class="btn btn-ghost" data-a="fuera" data-v="${b.id}">${b.estado === 'fuera' ? 'Habilitar unidad' : 'Marcar fuera de servicio'}</button><button class="btn btn-primary" data-a="reasignar" data-v="${b.id}">Asignar o reasignar</button></div>`;
     }
@@ -581,6 +594,7 @@ window.MS = window.MS || {};
         case 'sensor': sim.ocupacionManual(v, +t.dataset.d); this.renderModal(); break;
         case 'fv': this.fleetView = v; this.render(true); break;
         case 'demoToggle': this.demo = t.checked; this.render(true); break;
+        case 'ingresar': this.$('login').classList.add('out'); setTimeout(() => { this.$('login').remove(); this.map.invalidate(); }, 300); break;
         default: if (MS.demoAction(a, v, t)) this.render(true);
       }
     }
@@ -635,13 +649,13 @@ window.MS = window.MS || {};
   /* ---------- Panel de demostración (Configuración o activación manual) ---------- */
   MS.demoPanelHtml = function () {
     const S = MS.state();
-    return `<div class="demo-panel"><h4>Panel de demostración</h4><div class="muted" style="font-size:12px">Controles del motor de simulación. No forman parte de la operación normal.</div>
+    return `<div class="demo-panel"><h4>Panel de demostración</h4>
       <div class="row"><button class="btn btn-sm btn-secondary" data-a="demoRun">${I(S.corriendo ? 'pause' : 'play', 's16')}${S.corriendo ? 'Pausar' : 'Reanudar'}</button><button class="btn btn-sm btn-secondary" data-a="demoReset">${I('reset', 's16')}Reiniciar</button>
         <span class="muted" style="font-size:12px;margin-left:8px">Velocidad</span><div class="seg2" style="box-shadow:none">${[1, 2, 5, 10].map(v => `<button class="${S.velocidad === v ? 'on' : ''}" data-a="demoSpeed" data-v="${v}">${v}x</button>`).join('')}</div></div>
       <div class="row"><span class="muted" style="font-size:12px">Escenario</span><select data-demo="esc" style="height:34px;border:1px solid var(--borde);border-radius:10px;padding:0 8px">${Object.entries(MS.ESCENARIOS).map(([k, e]) => `<option value="${k}" ${S.escenario === k ? 'selected' : ''}>${e.nombre} (${e.rango})</option>`).join('')}</select></div>
-      <div class="row"><button class="btn btn-sm btn-secondary" data-a="demoGente" data-v="fcsh">+15 personas en FCSH</button><button class="btn btn-sm btn-secondary" data-a="demoGente" data-v="terminal">+15 en Terminal</button><button class="btn btn-sm btn-secondary" data-a="demoGente" data-v="garita">+20 en Garita</button><button class="btn btn-sm btn-secondary" data-a="demoDem">Demanda ×${S.params.factorDemanda >= 1.5 ? '1' : '1.5'}</button></div>
-      <div class="row"><button class="btn btn-sm ${S.congestion ? 'btn-primary' : 'btn-secondary'}" data-a="demoCong">${S.congestion ? 'Quitar congestión' : 'Simular congestión'}</button><button class="btn btn-sm btn-secondary" data-a="demoGps">GPS U02 ${S.buses.find(b => b.id === 'U02').gps ? 'desconectar' : 'reconectar'}</button><button class="btn btn-sm btn-secondary" data-a="demoCam">Cámara Terminal ${S.paradas.terminal.cam.online ? 'desconectar' : 'reconectar'}</button></div>
-      <div class="muted" style="font-size:11px">${S.velocidad !== 1 ? `<b style="color:var(--alta)">Modo acelerado ${S.velocidad}x:</b> el tiempo simulado avanza ${S.velocidad} veces más rápido.` : 'Tiempo real (1x): un ETA de 20 min tarda ~20 min reales.'}</div></div>`;
+      <div class="row"><button class="btn btn-sm btn-secondary" data-a="demoGente" data-v="garita">+40 en Garita</button><button class="btn btn-sm btn-secondary" data-a="demoGente" data-v="fcsh">+40 en FCSH</button><button class="btn btn-sm btn-secondary" data-a="demoGente" data-v="terminal">+40 en Terminal</button><button class="btn btn-sm btn-secondary" data-a="demoDem">Demanda ×${S.params.factorDemanda >= 1.5 ? '1' : '1.5'}</button></div>
+      <div class="row"><button class="btn btn-sm ${S.congestion ? 'btn-primary' : 'btn-secondary'}" data-a="demoCong">${S.congestion ? 'Quitar congestión' : 'Simular congestión'}</button><button class="btn btn-sm btn-secondary" data-a="demoGps">GPS GEA-5568 ${S.buses.find(b => b.id === '5568').gps ? 'desconectar' : 'reconectar'}</button><button class="btn btn-sm btn-secondary" data-a="demoCam">Cámara Terminal ${S.paradas.terminal.cam.online ? 'desconectar' : 'reconectar'}</button></div>
+      <div class="muted" style="font-size:11px">${S.velocidad !== 1 ? `<b style="color:var(--alta)">Acelerado ${S.velocidad}x</b>` : 'Tiempo real (1x)'}</div></div>`;
   };
   MS.demoAction = function (a, v, t) {
     const S = MS.state();
@@ -649,10 +663,10 @@ window.MS = window.MS || {};
       case 'demoRun': sim.toggle(); return true;
       case 'demoReset': sim.reiniciar(); return true;
       case 'demoSpeed': sim.setVelocidad(+v); return true;
-      case 'demoGente': sim.agregarPersonas(v, v === 'garita' ? 20 : 15); return true;
+      case 'demoGente': sim.agregarPersonas(v, 40); return true;
       case 'demoDem': sim.demanda(null, S.params.factorDemanda >= 1.5 ? 1 : 1.5); return true;
       case 'demoCong': sim.congestion(!S.congestion); return true;
-      case 'demoGps': sim.gps('U02', !S.buses.find(b => b.id === 'U02').gps); return true;
+      case 'demoGps': sim.gps('5568', !S.buses.find(b => b.id === '5568').gps); return true;
       case 'demoCam': sim.camara('terminal', !S.paradas.terminal.cam.online); return true;
       case 'demoChange': if (t.dataset.demo === 'esc') sim.escenario(v); return true;
     }
