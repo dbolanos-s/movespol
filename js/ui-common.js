@@ -187,8 +187,8 @@ window.MS = window.MS || {};
   function h(html) { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; }
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-  const logo = (h = 30) => `<img class="logo-img" src="assets/logo-movespol.png?v=17" alt="MoveSpol" style="height:${h}px"/>`;
-  const iso = (h = 24, blanco) => `<img class="iso-img" src="assets/isotipo-movespol${blanco ? '-blanco' : ''}.png?v=17" alt="MoveSpol" style="height:${h}px"/>`;
+  const logo = (h = 30) => `<img class="logo-img" src="assets/logo-movespol.png?v=18" alt="MoveSpol" style="height:${h}px"/>`;
+  const iso = (h = 24, blanco) => `<img class="iso-img" src="assets/isotipo-movespol${blanco ? '-blanco' : ''}.png?v=18" alt="MoveSpol" style="height:${h}px"/>`;
   const fleetSvg = b => busFleet(b.clase, { puertas: b.puertas, placa: b.placa !== 'Por asociar' ? b.placa : '', numero: { 5096: '29', 5091: '36' }[b.id] });
 
   MS.ui = { icon, busIso, busFleet, fleetSvg, busTop, occLevel, occChip, demandLevel, fmtEta, fmtClock, fmtClockS, fmtDist, ago, h, esc, logo, iso };
