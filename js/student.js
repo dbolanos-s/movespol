@@ -31,9 +31,8 @@ window.MS = window.MS || {};
       if (v === 'bienvenida') {
         this.screen.innerHTML = `<div class="st-status"><span>9:41</span>${I('signal', 's16')}</div>
           <div class="st-view st-welcome">
-            <div class="blob" style="width:520px;height:520px;left:-80px;top:150px"></div>
-            <div class="blob" style="width:240px;height:240px;right:-70px;top:60px;background:rgba(0,59,113,.05)"></div>
-            ${ui.logo(52)}
+            <div class="blob" style="width:520px;height:520px;left:-80px;top:230px"></div>
+            <div class="brand-head">${ui.logo(56)}<span>Movilidad en ESPOL</span></div>
             <div class="hero">${ui.busIso(2)}</div>
             <h1>El campus en movimiento</h1>
             <p>Buses internos y BiciPOL en ESPOL</p>

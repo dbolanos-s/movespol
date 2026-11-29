@@ -157,7 +157,9 @@ svg.ic.s24 { width: 24px; height: 24px; }
 .st-view { position: absolute; inset: 0; }
 .st-welcome { background: #fff; display: flex; flex-direction: column; padding: 56px 24px 28px; overflow: hidden; }
 .st-welcome .blob { position: absolute; border-radius: 50%; background: rgba(0, 92, 169, .06); }
-.st-welcome .logo-img { position: relative; z-index: 1; height: 52px; margin-top: 18px; }
+.st-welcome .brand-head { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: 30px; }
+.st-welcome .brand-head .logo-img { height: 56px; max-width: 100%; image-rendering: auto; }
+.st-welcome .brand-head span { font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--txt-2); }
 .st-welcome .hero { position: relative; flex: 1; display: grid; place-items: center; }
 .st-welcome .hero svg { width: 300px; height: auto; animation: floaty 5s ease-in-out infinite; }
 @keyframes floaty { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
