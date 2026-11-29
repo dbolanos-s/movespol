@@ -15,7 +15,7 @@ window.MS = window.MS || {};
       { id: 'garita', nombre: 'Garita', ll: [-2.152736, -79.954242], camara: true, subida: true, bajada: true, nota: 'Fila única · revisión del Académico' },
       { id: 'fcv', nombre: 'FCV', ll: [-2.151880, -79.957490], subida: true, bajada: true, aprox: true, nota: 'FCV · COPOL' },
       { id: 'rectorado', nombre: 'Rectorado', ll: [-2.148622, -79.964834], subida: false, bajada: true, aprox: true, nota: 'Abordaje pendiente de confirmación de SG' },
-      { id: 'fcsh', nombre: 'FCSH', ll: [-2.147430, -79.968330], camara: true, subida: true, bajada: true, nota: 'Junto al Decanato FCSH · subida y bajada' },
+      { id: 'fcsh', nombre: 'FCSH', ll: [-2.147960, -79.968010], camara: true, subida: true, bajada: true, nota: 'Parada frente al Bloque 8C' },
       { id: 'fcnm', nombre: 'FCNM', ll: [-2.146681, -79.968552], subida: true, bajada: true, nota: 'Subida y bajada' },
       { id: 'fiec', nombre: 'Gimnasio Bienestar', ll: [-2.143809, -79.967855], subida: true, bajada: true, nota: 'Frente a FIEC · giro de la Ruta Exprés' },
       { id: 'terminal', nombre: 'Terminal', ll: [-2.144836, -79.965174], camara: true, subida: true, bajada: true, nota: 'Reemplaza a FIMCP como parada' },

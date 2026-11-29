@@ -104,7 +104,7 @@ window.MS = window.MS || {};
       bici: { b1: { disp: 9, total: 15, reservadas: 0, act: 0 }, b2: { disp: 5, total: 15, reservadas: 0, act: 0 } },
       historial: [], tick: 0, nextId: 1, alterna: 'completa', modo: prev ? prev.modo : 'analista',
       estudiante: prev ? { ...prev.estudiante, espera: null, notifs: [], vistos: {}, bici: null } : {
-        parada: 'fcsh', espera: null, ubicacion: [-2.14760, -79.96745], permiso: null,
+        parada: 'fcsh', espera: null, ubicacion: [-2.14812, -79.96812], permiso: null,
         lejos: false, notifs: [], vistos: {}, alertasActivas: true, bici: null,
       },
     };

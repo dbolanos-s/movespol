@@ -37,7 +37,7 @@ Atajo: en el Panel de demostración usa **+40 en Garita** y velocidad **10x**.
 | Garita | Subida principal · fila única | Sí |
 | FCV | Subida y bajada | — |
 | Rectorado | Bajada · abordaje pendiente de confirmación | — |
-| FCSH | Subida y bajada, junto al Decanato FCSH | Sí |
+| FCSH | Subida y bajada, frente al Bloque 8C | Sí |
 | FCNM | Subida y bajada | No |
 | Gimnasio Bienestar | Subida y bajada, frente a FIEC · giro de la Ruta Exprés | — |
 | Terminal | Subida y bajada (reemplaza a FIMCP) | Sí |

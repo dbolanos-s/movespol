@@ -118,7 +118,7 @@ window.MS = window.MS || {};
         case 'cancelarBici': sim.cancelarBici(); this.render(true); break;
         case 'retirar': sim.retirarBici(); this.toast({ titulo: 'Préstamo iniciado', detalle: `Tienes ${S.params.prestamoBiciMin} min para devolverla en una estación.`, icono: 'bike' }); this.render(true); break;
         case 'devolver': sim.devolverBici(v); this.render(true); break;
-        case 'lejos': E.lejos = !E.lejos; E.ubicacion = E.lejos ? [-2.14555, -79.96305] : [-2.14760, -79.96745]; this.render(true); break;
+        case 'lejos': E.lejos = !E.lejos; E.ubicacion = E.lejos ? [-2.14555, -79.96305] : [-2.14812, -79.96812]; this.render(true); break;
         case 'permisoToggle': E.permiso = !E.permiso; if (!E.permiso && E.espera) sim.finEspera('cancelado'); this.render(true); break;
         case 'alertasToggle': E.alertasActivas = !E.alertasActivas; this.render(true); break;
         case 'cerrarToast': t.closest('.toast').remove(); break;
