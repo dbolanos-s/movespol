@@ -36,12 +36,12 @@ window.MS = window.MS || {};
     let r = 0.3;
     if (sc === 'A' || sc === 'E') {
       if (stopId === 'garita') r = tasaGarita(t);
-      else r = { fcv: 0.2, fcsh: 0.35, fiec: 0.3, terminal: 0.4, fadcom: 0.2 }[stopId] || 0.2;
+      else r = { fcv: 0.2, fcsh: 0.35, fcnm: 0.25, fiec: 0.3, terminal: 0.4, fadcom: 0.2 }[stopId] || 0.2;
     } else if (sc === 'B' || sc === 'D') {
-      r = { garita: 0.2, fcv: 0.6, fcsh: 2.6, fiec: 1.0, terminal: 2.4, fadcom: 0.9 }[stopId] || 0.3;
+      r = { garita: 0.2, fcv: 0.6, fcsh: 2.6, fcnm: 0.8, fiec: 1.0, terminal: 2.4, fadcom: 0.9 }[stopId] || 0.3;
       if (!pico(15 * 3600, 17 * 3600)) r *= 0.5;
     } else {
-      r = { garita: 1.4, fcv: 0.4, fcsh: 0.7, fiec: 0.5, terminal: 0.8, fadcom: 0.4 }[stopId] || 0.3;
+      r = { garita: 1.4, fcv: 0.4, fcsh: 0.7, fcnm: 0.4, fiec: 0.5, terminal: 0.8, fadcom: 0.4 }[stopId] || 0.3;
     }
     return r * S.params.factorDemanda * (S.extraDemanda[stopId] || 1);
   }
@@ -102,9 +102,9 @@ window.MS = window.MS || {};
       paradas: {}, buses: [], colaGarita: [],
       alertas: [], recs: [], decisiones: [], congestion: false, extraDemanda: {},
       bici: { b1: { disp: 9, total: 15, reservadas: 0, act: 0 }, b2: { disp: 5, total: 15, reservadas: 0, act: 0 } },
-      historial: [], tick: 0, nextId: 1,
+      historial: [], tick: 0, nextId: 1, alterna: 'completa', modo: prev ? prev.modo : 'analista',
       estudiante: prev ? { ...prev.estudiante, espera: null, notifs: [], vistos: {}, bici: null } : {
-        parada: 'fcsh', espera: null, ubicacion: [-2.14760, -79.96745], permiso: null,
+        parada: 'fcsh', espera: null, ubicacion: [-2.14812, -79.96812], permiso: null,
         lejos: false, notifs: [], vistos: {}, alertasActivas: true, bici: null,
       },
     };
@@ -125,7 +125,14 @@ window.MS = window.MS || {};
     for (let i = 0; i < n; i++) subir(b, R, b.sigIdx - 1, true);
     b.stats.inicioCiclo = S.reloj - s / vel();
   }
-  function aGarita(b, ruta, estado) { b.ruta = ruta; b.estado = estado; b.s = 0; b.esperaDesde = S.reloj; S.colaGarita.push(b.id); b.sigIdx = 1; }
+  function aGarita(b, ruta, estado) { b.ruta = ruta; b.estado = estado; b.s = 0; b.esperaDesde = S.reloj; S.colaGarita.push(b.id); b.sigIdx = 1; if (estado === 'abordaje') turnoGarita(b); }
+  /* 06:45–09:15: las salidas de Garita alternan Completa y Exprés. Fuera de ese horario sale Completa salvo decisión de SG. */
+  const enPlanEntrada = t => t >= S.params.expresInicio && t < S.params.expresFin;
+  function turnoGarita(b) {
+    if (b.fija) { b.ruta = b.fija; return; }
+    if (enPlanEntrada(S.reloj)) { b.ruta = S.alterna; S.alterna = S.alterna === 'completa' ? 'expres' : 'completa'; }
+    else b.ruta = 'completa';
+  }
   function aparcar(b, estado, donde = 'garita') { b.ruta = null; b.estado = estado; b.donde = donde; }
 
   /* De 07:00 a 09:00 solo cuatro unidades circulan de forma constante (5093, 5568, 5569, 5096). */
@@ -279,16 +286,13 @@ window.MS = window.MS || {};
     b.estado = 'recorrido'; b.s = 0.5; b.sigIdx = 1; b.fase = null; b.nota = 'Salida: ' + motivo;
     b.stats.inicioCiclo = S.reloj;
     const sig = S.colaGarita[0];
-    if (sig) { const nb = S.buses.find(x => x.id === sig); nb.estado = 'abordaje'; nb.esperaDesde = S.reloj; nb.faseT = 0; }
+    if (sig) { const nb = S.buses.find(x => x.id === sig); nb.estado = 'abordaje'; nb.esperaDesde = S.reloj; nb.faseT = 0; turnoGarita(nb); }
   }
 
   function llegarGarita(b) {
     for (const d of Object.keys(b.abordo)) while (b.abordo[d] > 0) bajar(b, d);
     b.stats.ciclos++; b.stats.duracionCiclos += S.reloj - b.stats.inicioCiclo;
-    if (b.rutaPendiente) { b.ruta = b.rutaPendiente; b.rutaPendiente = null; b.nota = 'Reasignada en Garita'; notificarRutaReforzada(b); }
-    if (b.ruta === 'expres' && (S.reloj > S.params.expresFin || S.reloj < S.params.expresInicio) && !b.expresAutorizada) {
-      aparcar(b, 'disponible', 'upc'); b.nota = 'Transición a UPC (fin de horario Exprés)'; posicionar(b); return;
-    }
+    if (b.rutaPendiente) { b.ruta = b.fija = b.rutaPendiente; b.rutaPendiente = null; b.nota = 'Reasignada en Garita'; notificarRutaReforzada(b); }
     b.s = 0; b.sigIdx = 1;
     const enCola = S.colaGarita.length;
     aGarita(b, b.ruta, enCola ? 'espera' : 'abordaje'); b.faseT = 0;
@@ -401,6 +405,7 @@ window.MS = window.MS || {};
     const cob = S.buses.filter(b => b.ruta === 'completa' && b.estado !== 'fuera' && !b.rutaPendiente).length;
     upsertAlerta('cov', cob < S.params.coberturaMinCompleta, { tipo: 'Cobertura insuficiente', nivel: 'crit', titulo: 'Cobertura mínima de Ruta Completa', detalle: `${cob} unidades activas (mínimo ${S.params.coberturaMinCompleta})` });
     generarRecs();
+    if (S.modo === 'auto') for (const r of S.recs.filter(x => x.estado === 'nueva' && S.reloj - x.t >= 30)) aplicarRec(r.id, 'Sistema automático');
     notifEstudiante();
   }
 
@@ -486,7 +491,7 @@ window.MS = window.MS || {};
     return R.L / vel() + (R.orden.length - 1) * S.params.esperaParadaEstimadaS + 240;
   }
 
-  function aplicarRec(id) {
+  function aplicarRec(id, por = 'Analista de SG') {
     const r = S.recs.find(x => x.id === id); if (!r) return;
     const b = S.buses.find(x => x.id === r.busId);
     r.estado = 'aplicada';
@@ -500,7 +505,7 @@ window.MS = window.MS || {};
       b.instruccion = { tipo: 'reasignacion', ruta: r.ruta, texto: `Reasignación: ${S.rutas[r.ruta].nombre}`, detalle: 'Aplicar al llegar a Garita (punto de transición autorizado). No recoger pasajeros en el retorno.', t: S.reloj, confirmada: false };
       b.expresAutorizada = true;
     }
-    S.decisiones.unshift({ t: S.reloj, texto: `${r.tipo === 'asignar' ? 'Asignación' : 'Reasignación'} aprobada: ${b.nombre} → ${S.rutas[r.ruta].nombre}`, por: 'Servicios Generales' });
+    S.decisiones.unshift({ t: S.reloj, texto: `${r.tipo === 'asignar' ? 'Asignación' : 'Reasignación'} aprobada: ${b.nombre} → ${S.rutas[r.ruta].nombre}`, por });
     store.fire('decision', r);
   }
   function descartarRec(id) { const r = S.recs.find(x => x.id === id); if (r) { r.estado = 'descartada'; r.t = S.reloj; } store.emit(); }
@@ -509,6 +514,7 @@ window.MS = window.MS || {};
   function confirmarInstruccion(busId) {
     const b = S.buses.find(x => x.id === busId); if (!b || !b.instruccion) return;
     b.instruccion.confirmada = true; b.instruccion.tConf = S.reloj;
+    if (b.instruccion.tipo === 'asignacion') b.fija = b.instruccion.ruta;
     if (b.instruccion.tipo === 'asignacion' && b.instruccion.stopId === 'garita') {
       b.donde = null; b.fase = null;
       aGarita(b, b.instruccion.ruta, S.colaGarita.length ? 'espera' : 'abordaje'); b.faseT = 0; posicionar(b);
@@ -529,14 +535,14 @@ window.MS = window.MS || {};
   function reasignar(busId, ruta) {
     const b = S.buses.find(x => x.id === busId); if (!b) return;
     if (b.estado === 'disponible') {
-      b.instruccion = { tipo: 'asignacion', ruta, texto: `Nueva asignación: ${S.rutas[ruta].nombre}`, detalle: 'Iniciar recorrido desde Garita.', t: S.reloj, confirmada: false };
+      b.instruccion = { tipo: 'asignacion', ruta, stopId: 'garita', texto: `Nueva asignación: ${S.rutas[ruta].nombre}`, detalle: 'Dirigirse a Garita y ponerse en la cola de abordaje.', t: S.reloj, confirmada: false };
       if (ruta === 'expres') b.expresAutorizada = true;
     } else if (b.ruta !== ruta) {
       b.rutaPendiente = ruta;
       b.instruccion = { tipo: 'reasignacion', ruta, texto: `Reasignación: ${S.rutas[ruta].nombre}`, detalle: 'Se aplica al llegar a Garita.', t: S.reloj, confirmada: false };
       if (ruta === 'expres') b.expresAutorizada = true;
     }
-    S.decisiones.unshift({ t: S.reloj, texto: `Reasignación manual: ${b.nombre} → ${S.rutas[ruta].nombre}`, por: 'Servicios Generales' });
+    S.decisiones.unshift({ t: S.reloj, texto: `Reasignación manual: ${b.nombre} → ${S.rutas[ruta].nombre}`, por: 'Analista de SG' });
     store.emit();
   }
   function setFuera(busId, fuera) { const b = S.buses.find(x => x.id === busId); if (!b) return; if (fuera) { S.colaGarita = S.colaGarita.filter(i => i !== b.id); aparcar(b, 'fuera'); } else aparcar(b, 'disponible'); posicionar(b); store.emit(); }
@@ -688,7 +694,8 @@ window.MS = window.MS || {};
   MS.sim = {
     init, eta, proximos, pronostico, estimacionParada, espaciosAlLlegar, capacidadEn, whatIf, cicloS, kpis, tasa,
     aplicarRec, descartarRec, confirmarInstruccion, reasignar, setFuera, iniciarEspera, finEspera, notificar, candidatos,
-    reservarBici, cancelarBici, retirarBici, devolverBici,
+    reservarBici, cancelarBici, retirarBici, devolverBici, enPlanEntrada: t => enPlanEntrada(t),
+    setModo(m) { S.modo = m; S.decisiones.unshift({ t: S.reloj, texto: m === 'auto' ? 'Sin analista: decisiones automáticas con reglas preaprobadas' : 'Analista de SG en turno', por: 'Sistema' }); store.emit(); },
     setVelocidad(v) { S.velocidad = v; store.emit(); },
     toggle() { S.corriendo = !S.corriendo; store.emit(); },
     reiniciar() { init(S.escenario); },

@@ -31,9 +31,8 @@ window.MS = window.MS || {};
       if (v === 'bienvenida') {
         this.screen.innerHTML = `<div class="st-status"><span>9:41</span>${I('signal', 's16')}</div>
           <div class="st-view st-welcome">
-            <div class="blob" style="width:520px;height:520px;left:-80px;top:150px"></div>
-            <div class="blob" style="width:240px;height:240px;right:-70px;top:60px;background:rgba(0,59,113,.05)"></div>
-            ${ui.logo(52)}
+            <div class="blob" style="width:520px;height:520px;left:-80px;top:230px"></div>
+            <div class="brand-head">${ui.logo(56)}<span>Movilidad en ESPOL</span></div>
             <div class="hero">${ui.busIso(2)}</div>
             <h1>El campus en movimiento</h1>
             <p>Buses internos y BiciPOL en ESPOL</p>
@@ -88,6 +87,7 @@ window.MS = window.MS || {};
         onBici: () => this.openBici(), onBlank: () => { if (this.modo !== 'parada') { this.modo = 'parada'; this.busSel = null; this.render(true); } },
       });
       this.map.filtroParada = S.estudiante.parada;
+      this.map.rutaSel = this.rutaSeguida(S.estudiante.parada);
       this.map.select(S.estudiante.parada, null);
       this.map.invalidate();
     }
@@ -111,14 +111,14 @@ window.MS = window.MS || {};
         case 'bici': this.openBici(); break;
         case 'bus': this.selBus(v); break;
         case 'volver': this.modo = 'parada'; this.busSel = null; this.map.select(E.parada, null); this.render(true); break;
-        case 'why': this.why = this.why === v ? null : v; this.render(true); break;
+        case 'seguir': E.ruta = v; this.map.rutaSel = v; this.map.update(true); this.render(true); break;
         case 'esperar': this.esperar(); break;
         case 'cancelar': sim.finEspera('cancelado'); this.toast({ titulo: 'Espera cancelada', detalle: 'Tu registro se eliminó de la demanda.', icono: 'x' }); break;
         case 'reservar': { const r = sim.reservarBici(v); if (!r.ok) this.toast({ titulo: r.motivo === 'activa' ? 'Ya tienes una reserva o préstamo' : 'Sin bicicletas disponibles', detalle: 'Revisa otra estación.', icono: 'bike', warn: true }); this.render(true); break; }
         case 'cancelarBici': sim.cancelarBici(); this.render(true); break;
         case 'retirar': sim.retirarBici(); this.toast({ titulo: 'Préstamo iniciado', detalle: `Tienes ${S.params.prestamoBiciMin} min para devolverla en una estación.`, icono: 'bike' }); this.render(true); break;
         case 'devolver': sim.devolverBici(v); this.render(true); break;
-        case 'lejos': E.lejos = !E.lejos; E.ubicacion = E.lejos ? [-2.14555, -79.96305] : [-2.14760, -79.96745]; this.render(true); break;
+        case 'lejos': E.lejos = !E.lejos; E.ubicacion = E.lejos ? [-2.14555, -79.96305] : [-2.14812, -79.96812]; this.render(true); break;
         case 'permisoToggle': E.permiso = !E.permiso; if (!E.permiso && E.espera) sim.finEspera('cancelado'); this.render(true); break;
         case 'alertasToggle': E.alertasActivas = !E.alertasActivas; this.render(true); break;
         case 'cerrarToast': t.closest('.toast').remove(); break;
@@ -141,7 +141,7 @@ window.MS = window.MS || {};
     selStop(id) {
       const S = this.S(); S.estudiante.parada = id;
       this.modo = 'parada'; this.busSel = null; this.why = null;
-      this.map.filtroParada = id; this.map.select(id, null);
+      this.map.filtroParada = id; this.map.rutaSel = this.rutaSeguida(id); this.map.select(id, null);
       const P = S.paradas[id]; this.map.focus([P.ll[0] - 0.0005, P.ll[1]], 17);
       if (this.sheet === 'contraido') this.setSheet('intermedio');
       this.render(true);
@@ -207,96 +207,60 @@ window.MS = window.MS || {};
       body.scrollTop = st;
     }
 
+    rutaSeguida(stopId) {
+      const S = this.S(), E = S.estudiante;
+      const sirveExpres = S.rutas.expres.paradas.includes(stopId);
+      return E.ruta === 'expres' && sirveExpres ? 'expres' : 'completa';
+    }
+
     proximosConInfo(stopId) {
-      return sim.proximos(stopId, 4).map(x => ({ ...x, esp: sim.espaciosAlLlegar(x.b, stopId) }));
+      const ruta = this.rutaSeguida(stopId);
+      return sim.proximos(stopId, 10).filter(x => x.b.ruta === ruta).slice(0, 3).map(x => ({ ...x, esp: sim.espaciosAlLlegar(x.b, stopId) }));
     }
 
     direccion(b) {
       const S = this.S(); const R = S.rutas[b.ruta];
       const sig = R.orden[Math.min(b.sigIdx, R.orden.length - 1)];
       if (b.estado !== 'recorrido') return 'Sale desde Garita';
-      return `Hacia ${S.paradas[sig ? sig.id : 'garita'].nombre} · retorna a Garita`;
+      return `Hacia ${S.paradas[sig ? sig.id : 'garita'].nombre}`;
     }
 
     busCard(x, stopId) {
       const S = this.S(); const b = x.b; const R = S.rutas[b.ruta];
       const e = ui.fmtEta(x.eta);
       const occAt = b.capacidad - x.esp;
-      const garitaTxt = (b.estado === 'abordaje' || b.estado === 'espera') && stopId !== 'garita' ? 'Saldrá de Garita al completar abordaje' : this.direccion(b);
+      const txt = (b.estado === 'abordaje' || b.estado === 'espera') && stopId !== 'garita' ? 'Subiendo pasajeros en Garita' : this.direccion(b);
       return `<button class="bus-card" data-a="bus" data-v="${b.id}">
         <span class="thumb ${R.id}">${I('bus', 's24')}</span>
-        <span class="info"><b>${R.nombre}</b><small>${garitaTxt}</small><span>${ui.occChip(occAt, b.capacidad)}</span></span>
+        <span class="info"><b>${R.nombre}</b><small>${txt}</small><span>${ui.occChip(occAt, b.capacidad)}</span></span>
         <span class="eta"><div class="v num ${e.txt ? 'txt' : ''}">${e.v}</div><div class="u">${e.u}</div></span>
       </button>`;
     }
 
-    moveSmart(stopId, lista) {
-      const S = this.S(), E = S.estudiante, P = S.paradas[stopId];
-      const recs = [];
-      if (!lista.length || !P.subida) return recs;
-      const delante = sim.estimacionParada(stopId).valor;
-      const primeroCon = lista.find(x => x.esp > 0);
-      const primero = lista[0];
-      if (primero && primero.eta <= 300 && primero.esp >= Math.min(delante, primero.b.capacidad)) {
-        recs.push({ k: 'esperar', t: `Tu próximo bus llega en ${ui.fmtEta(primero.eta).txt ? 'menos de 1 min' : Math.round(primero.eta / 60) + ' min'}`, d: `${S.rutas[primero.b.ruta].nombre} con ${primero.esp} espacios estimados. Te conviene esperar.`,
-          j: `Comparado: ${delante} personas esperando delante de ti y ${primero.esp} espacios estimados al llegar. Fuente: ${sim.estimacionParada(stopId).fuente.toLowerCase()}.` });
-      } else if (primero && primero.esp < delante) {
-        recs.push({ k: 'pocos', t: 'El siguiente bus tiene pocos espacios', d: `${primero.esp} espacios para ~${delante} personas esperando.${primeroCon && primeroCon !== primero ? ` El bus de ${Math.round(primeroCon.eta / 60)} min tiene más espacio.` : ''}`,
-          j: `Ocupación estimada por sensores del bus y personas esperando estimadas en ${P.nombre} (${sim.estimacionParada(stopId).fuente.toLowerCase()}).` });
-      }
-      const aqui = primeroCon ? primeroCon.eta : Infinity;
-      let mejor = null;
-      for (const Q of Object.values(S.paradas)) {
-        if (Q.id === stopId || !Q.subida) continue;
-        const d = geo.dist(P.ll, Q.ll) * 1.3; if (d > 450) continue;
-        const caminar = d / 1.3;
-        const pq = sim.proximos(Q.id, 4).map(x => ({ ...x, esp: sim.espaciosAlLlegar(x.b, Q.id) })).find(x => x.esp > sim.estimacionParada(Q.id).valor * 0.5 && x.eta > caminar);
-        if (!pq) continue;
-        const tot = pq.eta;
-        if (tot + 120 < aqui && (!mejor || tot < mejor.tot)) mejor = { Q, d, caminar, tot, b: pq.b };
-      }
-      if (mejor) recs.push({ k: 'caminar', t: `Caminar a ${mejor.Q.nombre} podría ser más rápido`, d: `${Math.round(mejor.caminar / 60)} min a pie · bus en ${Math.round(mejor.tot / 60)} min`,
-        j: `Aquí el primer bus con espacio llega en ${isFinite(aqui) ? Math.round(aqui / 60) + ' min' : 'un tiempo no estimado'}. Caminar ${ui.fmtDist(mejor.d)} por vías peatonales del campus hasta ${mejor.Q.nombre} y tomar ${S.rutas[mejor.b.ruta].nombre} reduce el tiempo total.` });
-      const bici = MS.config.bicipol.map(b => ({ ...b, d: geo.dist(P.ll, b.ll), ...S.bici[b.id] })).sort((a, b) => a.d - b.d)[0];
-      if (bici && bici.d < 700 && bici.disp - bici.reservadas > 0 && aqui > 480) recs.push({ k: 'bici', t: 'Puedes ir en BiciPOL', d: `${bici.nombre} a ${ui.fmtDist(bici.d)} · ${bici.disp - bici.reservadas} bicicletas`,
-        j: 'El primer bus con espacio tarda más de 8 min. Las bicicletas disponibles son las registradas por Bienestar Politécnico.' });
-      return recs.slice(0, 2);
-    }
-
-    smartHtml(r) {
-      return `<div class="smart"><span class="si">${I('sparkles', 's16')}</span><span class="t"><b>${r.t}</b><small>${r.d}</small></span><button class="why" data-a="why" data-v="${r.k}">${this.why === r.k ? 'Ocultar' : '¿Por qué?'}</button></div>${this.why === r.k ? `<div class="smart-why">${r.j}</div>` : ''}`;
-    }
-
     renderParada() {
       const S = this.S(), E = S.estudiante, P = S.paradas[E.parada];
+      const ruta = this.rutaSeguida(P.id);
       const lista = this.proximosConInfo(P.id);
       const est = sim.estimacionParada(P.id);
       const lv = ui.demandLevel(est.valor);
       const d = E.permiso ? geo.dist(E.ubicacion, P.ll) : null;
       const cerca = E.permiso && this.cercana().id === P.id;
-      const recs = this.moveSmart(P.id, lista);
       const esperando = E.espera && E.espera.parada === P.id;
       const otraEspera = E.espera && E.espera.parada !== P.id;
-      const cards = lista.map(x => this.busCard(x, P.id));
-      const vacio = `<div class="list-item"><span class="li-ic">${I('info')}</span><span class="grow"><b>No hay buses próximos</b><small>Ninguna unidad se dirige ahora a esta parada.</small></span></div>`;
-      const accion = !P.subida ? '' : esperando ? `<button class="btn btn-danger btn-sm" data-a="cancelar">${I('x', 's16')}Cancelar espera</button>`
-        : otraEspera ? '' : `<button class="btn btn-primary btn-sm" data-a="esperar">${I('clock', 's16')}Estoy esperando</button>`;
-      const finExpres = S.reloj > S.params.expresFin && S.rutas.expres.paradas.includes(P.id) && !S.buses.some(b => b.ruta === 'expres' && b.estado === 'recorrido');
+      const vacio = `<div class="list-item"><span class="li-ic">${I('info')}</span><span class="grow"><b>No hay buses próximos</b><small>${S.rutas[ruta].nombre}</small></span></div>`;
+      const accion = !P.subida || otraEspera ? '' : esperando ? `<button class="btn btn-danger btn-sm" data-a="cancelar">${I('x', 's16')}Cancelar</button>`
+        : `<button class="btn btn-primary btn-sm" data-a="esperar">${I('clock', 's16')}Estoy esperando</button>`;
+      const exOk = S.rutas.expres.paradas.includes(P.id);
+      const chip = (id, l, ok) => `<button class="rt-chip ${id} ${ruta === id ? 'on' : ''}" data-a="seguir" data-v="${id}" ${ok ? '' : 'disabled'}><i></i>${l}</button>`;
       return `
         <div class="sheet-head">
           <div class="grow"><h2>${P.nombre}</h2>
-            <small class="muted">${!P.subida ? 'Solo descenso · ' : cerca ? 'Parada más cercana · ' : ''}${d != null ? `${ui.fmtDist(d)} · ${Math.max(1, Math.round(d / 1.3 / 60))} min a pie` : 'Ubicación desactivada'}</small></div>
+            <small class="muted">${cerca ? 'Parada más cercana · ' : ''}${d != null ? `${ui.fmtDist(d)} · ${Math.max(1, Math.round(d / 1.3 / 60))} min a pie` : ''}</small></div>
           ${accion}
         </div>
-        ${!P.subida ? `<div class="demand-pill" style="background:#F1F5F9;color:var(--txt-2)">${I('info', 's16')}Aquí los buses solo dejan pasajeros. Para subir, elige otra parada.</div>` : ''}
-        ${esperando ? `<div class="demand-pill" style="background:rgba(0,59,113,.07);color:var(--azul)">${I('check', 's16')}Esperando desde ${ui.fmtClock(E.espera.inicio)}</div>` : ''}
-        ${finExpres ? `<div class="demand-pill" style="background:rgba(214,40,40,.08);color:#9B1C1C">${I('info', 's16')}Ruta Exprés finalizada (${ui.fmtClock(S.params.expresFin)}). Sigue la Ruta Completa.</div>` : ''}
-        <div class="sec-label" style="margin-top:4px"><span>Próximos buses</span>${P.subida ? `<span class="muted" style="font-weight:600;display:inline-flex;align-items:center;gap:4px">${I('users', 's14').replace('class="ic', `style="color:${lv.color}" class="ic`)}${P.cam ? lv.gente : `<span class="num">${est.valor}</span> esperando`}</span>` : ''}</div>
-        ${cards[0] || vacio}
-        ${recs.slice(0, 1).map(r => this.smartHtml(r)).join('')}
-        ${cards.slice(1).join('')}
-        ${recs.slice(1).map(r => this.smartHtml(r)).join('')}
-        ${P.subida ? `<div class="muted" style="font-size:12px;text-align:center;margin-top:8px">${otraEspera ? `Ya tienes una espera activa en ${S.paradas[E.espera.parada].nombre}.` : '“Estoy esperando” no reserva asiento.'}</div>` : ''}`;
+        <div class="rt-sel">${chip('completa', 'Ruta Completa', true)}${chip('expres', 'Ruta Exprés', exOk)}</div>
+        <div class="sec-label"><span>Próximos buses</span>${P.subida ? `<span class="muted" style="font-weight:600;display:inline-flex;align-items:center;gap:4px">${I('users', 's14').replace('class="ic', `style="color:${lv.color}" class="ic`)}${lv.gente}</span>` : ''}</div>
+        ${lista.length ? lista.map(x => this.busCard(x, P.id)).join('') : vacio}`;
     }
 
     renderBus() {

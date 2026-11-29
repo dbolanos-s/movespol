@@ -15,7 +15,6 @@ window.MS = window.MS || {};
       this.mod = 'ops';
       this.collapsed = false;
       this.sel = null;          // {t:'stop'|'bus', id}
-      this.vista = '2d';
       this.layersOpen = false;
       this.wide = false;
       this.drawer = null;       // 'asistente' | 'alertas'
@@ -84,6 +83,8 @@ window.MS = window.MS || {};
         <div class="right">
           ${S.velocidad !== 1 ? `<span class="chip sim">Modo acelerado ${S.velocidad}x</span>` : ''}
           ${!S.corriendo ? '<span class="chip neutral">Simulación en pausa</span>' : ''}
+          ${sim.enPlanEntrada(S.reloj) ? '<span class="chip neutral">Entrada: Completa y Exprés alternadas</span>' : ''}
+          <button class="mode-chip ${S.modo === 'auto' ? 'auto' : ''}" data-a="modo" title="Cambiar quién toma las decisiones">${I(S.modo === 'auto' ? 'cpu' : 'user', 's14')}${S.modo === 'auto' ? 'Automático' : 'Analista en turno'}</button>
           <span class="sys-status ${warn ? 'warn' : ''}"><i></i>${warn ? 'Atención requerida' : 'Sistema operativo'}</span>
           <span class="time" data-r="clock">${ui.fmtClock(S.reloj)}</span>
           <button class="icon-btn" data-a="alertas" aria-label="Notificaciones" data-r="bell">${I('bell')}${pend ? '<span class="badge-dot"></span>' : ''}</button>
@@ -99,9 +100,7 @@ window.MS = window.MS || {};
         <div class="ops" data-r="opsgrid">
           <div class="map-card">
             <div class="lmap" data-r="lmap"></div>
-            <div class="lmap hidden" data-r="iso"></div>
             <div class="map-tools">
-              <div class="seg2"><button class="on" data-a="vista" data-v="2d">2D</button><button data-a="vista" data-v="3d">3D</button></div>
               <div><button class="icon-btn" data-a="capas" title="Capas">${I('layers')}</button><div data-r="layers"></div></div>
             </div>
             <div class="map-tools-r">
@@ -119,7 +118,6 @@ window.MS = window.MS || {};
         onStop: id => this.select('stop', id), onBus: id => this.select('bus', id), onCam: id => this.openModal({ t: 'cam', id }),
         onBlank: () => { if (this.sel) { this.sel = null; this.map.select(null, null); this.render(true); } },
       });
-      this.iso = new MS.Iso3D(this.$('iso'));
       this.map.invalidate();
     }
     select(t, id) {
@@ -186,7 +184,7 @@ window.MS = window.MS || {};
       const prio = Object.values(S.paradas).map(p => ({ p, e: sim.estimacionParada(p.id).valor })).sort((a, b) => b.e - a.e).slice(0, 4);
       const alertas = S.alertas.filter(a => !a.cerrada && !a.atendida).sort((a, b) => ({ crit: 0, adv: 1, info: 2 }[a.nivel] - { crit: 0, adv: 1, info: 2 }[b.nivel])).slice(0, 3);
       const recs = S.recs.filter(r => r.estado === 'nueva' || r.estado === 'aplicada').slice(0, 2);
-      return `<div class="ctx-head"><div style="flex:1"><h3>Atención prioritaria</h3><small>Selecciona una parada o bus en el mapa para ver su detalle</small></div></div>
+      return `<div class="ctx-head"><div style="flex:1"><h3>Atención prioritaria</h3></div></div>
         <div class="ctx-body">
           <div class="sec-label" style="margin-top:0">Paradas prioritarias</div>
           ${prio.map(({ p, e }) => { const lv = ui.demandLevel(e); const pr = sim.proximos(p.id, 1)[0];
@@ -413,7 +411,7 @@ window.MS = window.MS || {};
         const sector = ['fiec', 'fcsh'].reduce((x, id) => x + sim.estimacionParada(id).valor, 0);
         const enH = S.reloj >= S.params.expresInicio && S.reloj <= S.params.expresFin;
         const activos = S.buses.filter(b => b.ruta === 'expres' && b.estado !== 'disponible').length;
-        a = `Sector FIEC/FCSH: <b>${sector}</b> personas esperando. Ruta Exprés ${enH ? 'dentro' : 'fuera'} de su horario (${ui.fmtClock(S.params.expresInicio)}–${ui.fmtClock(S.params.expresFin)}) con ${activos} unidad(es). ` +
+        a = `Sector Gimnasio Bienestar/FCSH: <b>${sector}</b> personas esperando. Ruta Exprés ${enH ? 'dentro' : 'fuera'} de su horario (${ui.fmtClock(S.params.expresInicio)}–${ui.fmtClock(S.params.expresFin)}) con ${activos} unidad(es). ` +
           (sector >= S.params.umbrales.alta ? (disp.length ? `Conviene activarla con ${disp[0].nombre}${enH ? '' : ' como excepción autorizada'}. Usa "Simular impacto" antes de aplicar.` : 'Convendría activarla, pero no hay unidades disponibles.') : 'Con la demanda actual no es necesario activarla.');
       } else if (n.includes('aglomer')) {
         const f = Object.values(S.paradas).map(p => ({ p, f: sim.pronostico(p.id, 15) })).sort((x, y) => y.f.valor - x.f.valor)[0];
@@ -565,7 +563,6 @@ window.MS = window.MS || {};
       switch (a) {
         case 'mod': this.mod = v; this.renderSide(); this.render(true); if (v === 'ops') this.map.invalidate(); break;
         case 'colapsar': this.collapsed = !this.collapsed; this.renderSide(); this.map.invalidate(); break;
-        case 'vista': this.vista = v; t.parentElement.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === v)); this.$('iso').classList.toggle('hidden', v !== '3d'); this.$('lmap').style.visibility = v === '3d' ? 'hidden' : ''; if (v === '3d') this.iso.render(); break;
         case 'capas': this.layersOpen = !this.layersOpen; this.renderLayers(); break;
         case 'horizonte': this.map.horizonte = +v; this.renderLayers(); this.map.update(); break;
         case 'zoom': this.map.userMoved = true; this.map.map.setZoom(this.map.map.getZoom() + (+v)); break;
@@ -594,6 +591,7 @@ window.MS = window.MS || {};
         case 'sensor': sim.ocupacionManual(v, +t.dataset.d); this.renderModal(); break;
         case 'fv': this.fleetView = v; this.render(true); break;
         case 'demoToggle': this.demo = t.checked; this.render(true); break;
+        case 'modo': sim.setModo(S.modo === 'auto' ? 'analista' : 'auto'); this.render(true); break;
         case 'ingresar': this.$('login').classList.add('out'); setTimeout(() => { this.$('login').remove(); this.map.invalidate(); }, 300); break;
         default: if (MS.demoAction(a, v, t)) this.render(true);
       }
@@ -626,7 +624,6 @@ window.MS = window.MS || {};
         ops.classList.remove('hidden'); other.classList.add('hidden');
         this.renderKpis(); this.renderCtx();
         if (force) this.renderLayers();
-        if (this.vista === '3d') this.iso.render();
       } else {
         ops.classList.add('hidden'); other.classList.remove('hidden');
         const active = document.activeElement;

@@ -139,6 +139,21 @@ svg.ic.s24 { width: 24px; height: 24px; }
 @keyframes aglo { 0% { box-shadow: 0 0 0 0 rgba(220, 38, 38, .5); } 100% { box-shadow: 0 0 0 14px rgba(220, 38, 38, 0); } }
 .bus-marker .plate { position: absolute; left: 50%; top: 44px; transform: translateX(-50%); background: #0F172A; color: #fff; font: 700 9px var(--num); padding: 1px 5px; border-radius: 4px; white-space: nowrap; pointer-events: none; }
 .logo-img, .iso-img { display: block; width: auto; }
+.stop-lbl { display: inline-flex; align-items: center; gap: 6px; transform: translate(-7px, -7px); white-space: nowrap; font-weight: 800; font-size: 13px; color: #0F2A4A; cursor: pointer; text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 6px #fff, 0 0 8px #fff; }
+.stop-lbl i { width: 14px; height: 14px; border-radius: 50%; background: var(--azul); border: 3px solid #fff; box-shadow: 0 1px 4px rgba(15, 23, 42, .35); flex: none; position: relative; }
+.stop-lbl.sel { color: var(--azul-2); font-size: 14px; }
+.stop-lbl.sel i { background: var(--azul-2); box-shadow: 0 0 0 4px rgba(0, 92, 169, .25); }
+.stop-lbl.base { color: var(--txt-2); font-weight: 700; }
+.stop-lbl.base i { background: #94A3B8; }
+.stop-lbl.dim { opacity: .5; }
+.stop-lbl.aglo { color: #B91C1C; }
+.stop-lbl.aglo i { background: var(--lleno); }
+.stop-lbl.aglo i::after { content: ''; position: absolute; inset: -3px; border-radius: 50%; border: 2px solid var(--lleno); animation: ring 1.4s ease-out infinite; }
+.bus-marker .body { position: absolute; }
+.bus-marker.mov .body::after { content: ''; position: absolute; inset: -5px; border-radius: 50%; border: 2px solid var(--c); animation: ring 1.8s ease-out infinite; }
+.bus-marker.parada .upright { animation: bob .9s ease-in-out infinite; }
+@keyframes ring { from { transform: scale(.85); opacity: .75; } to { transform: scale(1.7); opacity: 0; } }
+@keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
 .me-marker { width: 18px; height: 18px; border-radius: 50%; background: var(--azul-2); border: 3px solid #fff; box-shadow: 0 0 0 10px rgba(0, 92, 169, .18); }
 .bici-marker { width: 30px; height: 30px; border-radius: 10px; background: #fff; border: 1px solid var(--borde); display: grid; place-items: center; color: var(--ok); box-shadow: var(--sombra); }
 .cam-marker { width: 26px; height: 26px; border-radius: 8px; background: #0F172A; color: #fff; display: grid; place-items: center; }
@@ -157,7 +172,9 @@ svg.ic.s24 { width: 24px; height: 24px; }
 .st-view { position: absolute; inset: 0; }
 .st-welcome { background: #fff; display: flex; flex-direction: column; padding: 56px 24px 28px; overflow: hidden; }
 .st-welcome .blob { position: absolute; border-radius: 50%; background: rgba(0, 92, 169, .06); }
-.st-welcome .logo-img { position: relative; z-index: 1; height: 52px; margin-top: 18px; }
+.st-welcome .brand-head { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: 30px; }
+.st-welcome .brand-head .logo-img { height: 56px; max-width: 100%; image-rendering: auto; }
+.st-welcome .brand-head span { font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--txt-2); }
 .st-welcome .hero { position: relative; flex: 1; display: grid; place-items: center; }
 .st-welcome .hero svg { width: 300px; height: auto; animation: floaty 5s ease-in-out infinite; }
 @keyframes floaty { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
@@ -536,10 +553,42 @@ details.acc[open] summary .chev { transform: rotate(90deg); }
 .ctx-bus { background: linear-gradient(180deg, #F8FAFC, #EEF2F7); border-radius: 14px; display: grid; place-items: center; height: 130px; margin-bottom: 10px; }
 .ctx-bus svg { height: 126px; width: auto; }
 
-/* Vista 3D */
-.iso-wrap { position: absolute; inset: 0; background: linear-gradient(180deg, #F3F6FA, #E6ECF3); }
-.iso-wrap svg { width: 100%; height: 100%; }
-.iso-tag { position: absolute; right: 12px; bottom: 12px; z-index: 5; background: rgba(255, 255, 255, .92); border: 1px solid var(--borde); border-radius: 10px; padding: 6px 10px; font-size: 12px; color: var(--txt-2); }
-
 /* Garita */
 .garita svg { width: 100%; height: auto; display: block; border-radius: 16px; background: #F8FAFC; }
+
+/* Símbolos del mapa: paradero y bus visto desde arriba */
+.stop-lbl { transform: translate(-11px, -11px); }
+.stop-lbl i.sign { width: 22px; height: 22px; border-radius: 6px; background: var(--azul); border: 2px solid #fff; display: grid; place-items: center; color: #fff; box-shadow: 0 1px 4px rgba(15, 23, 42, .35); }
+.stop-lbl i.sign svg { width: 13px; height: 13px; stroke-width: 2.4; }
+.stop-lbl i.sign b { font: 800 12px var(--num); }
+.stop-lbl.sel i.sign { background: var(--azul-2); box-shadow: 0 0 0 4px rgba(0, 92, 169, .25); }
+.stop-lbl.base i.sign { background: #64748B; }
+.stop-lbl.aglo i.sign { background: var(--lleno); }
+.stop-lbl.aglo i.sign::after { border-radius: 8px; }
+.bus-marker .bus-top { position: absolute; left: 13px; top: 8px; width: 18px; height: 36px; border-radius: 7px 7px 4px 4px; background: var(--c); border: 2px solid #fff; box-shadow: 0 2px 6px rgba(15, 23, 42, .35); }
+.bus-marker .bus-top .ws { position: absolute; left: 2px; right: 2px; top: 2px; height: 6px; border-radius: 4px 4px 1px 1px; background: rgba(15, 23, 42, .75); }
+.bus-marker .bus-top .ac { position: absolute; left: 4px; right: 4px; top: 13px; height: 9px; border-radius: 2px; background: rgba(255, 255, 255, .55); }
+.bus-marker .bus-top .rw { position: absolute; left: 3px; right: 3px; bottom: 2px; height: 3px; border-radius: 1px; background: rgba(15, 23, 42, .45); }
+.bus-marker.mov .bus-top::after { content: ''; position: absolute; inset: -6px; border-radius: 10px; border: 2px solid var(--c); animation: ring 1.8s ease-out infinite; }
+.bus-marker.parada .bus-top { animation: bob .9s ease-in-out infinite; }
+.bus-marker.sel .bus-top { box-shadow: 0 0 0 5px rgba(0, 59, 113, .22), 0 2px 6px rgba(15, 23, 42, .35); }
+.bus-marker.sel::before { display: none; }
+.bus-marker .nogps { position: absolute; left: 14px; top: 14px; width: 16px; height: 16px; border-radius: 50%; background: #fff; color: var(--lleno); display: grid; place-items: center; }
+.bus-marker .nogps svg { width: 12px; height: 12px; }
+.bus-marker .plate { top: 48px; }
+.mode-chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 99px; font-size: 12px; font-weight: 700; background: #EEF3FA; color: var(--azul); border: 1px solid #D6E4F5; }
+.mode-chip.auto { background: #0F172A; color: #fff; border-color: #0F172A; }
+.ofield.ro { background: #F4F6FA; border-bottom-color: #CBD5E1; }
+.ofield.ro b { display: flex; align-items: center; gap: 8px; font-size: 17px; padding: 4px 0 6px; }
+.ofield.ro b i { width: 12px; height: 12px; border-radius: 50%; }
+.rt-sel { display: flex; gap: 8px; margin: 0 0 6px; }
+.rt-chip { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 99px; border: 1px solid var(--borde); background: #fff; font-size: 13px; font-weight: 700; color: var(--txt-2); }
+.rt-chip i { width: 10px; height: 10px; border-radius: 50%; background: var(--azul-2); }
+.rt-chip.expres i { background: var(--expres); }
+.rt-chip.on.completa { background: rgba(0, 92, 169, .1); border-color: var(--azul-2); color: var(--azul-2); }
+.rt-chip.on.expres { background: rgba(214, 40, 40, .08); border-color: var(--expres); color: #B21F1F; }
+.rt-chip[disabled] { opacity: .4; }
+.adm-head > div:first-child { min-width: 0; flex: 0 1 auto; }
+.adm-head h1, .adm-head .campus { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.adm-head .right { flex: none; min-width: 0; }
+@media (max-width: 1500px) { .adm-head .right .chip.neutral { display: none; } }
