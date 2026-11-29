@@ -588,3 +588,7 @@ details.acc[open] summary .chev { transform: rotate(90deg); }
 .rt-chip.on.completa { background: rgba(0, 92, 169, .1); border-color: var(--azul-2); color: var(--azul-2); }
 .rt-chip.on.expres { background: rgba(214, 40, 40, .08); border-color: var(--expres); color: #B21F1F; }
 .rt-chip[disabled] { opacity: .4; }
+.adm-head > div:first-child { min-width: 0; flex: 0 1 auto; }
+.adm-head h1, .adm-head .campus { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.adm-head .right { flex: none; min-width: 0; }
+@media (max-width: 1500px) { .adm-head .right .chip.neutral { display: none; } }
