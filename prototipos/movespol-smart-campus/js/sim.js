@@ -36,12 +36,12 @@ window.MS = window.MS || {};
     let r = 0.3;
     if (sc === 'A' || sc === 'E') {
       if (stopId === 'garita') r = tasaGarita(t);
-      else r = { fcv: 0.2, fcsh: 0.35, fiec: 0.3, terminal: 0.4, fadcom: 0.2 }[stopId] || 0.2;
+      else r = { fcv: 0.2, fcsh: 0.35, fcnm: 0.25, fiec: 0.3, terminal: 0.4, fadcom: 0.2 }[stopId] || 0.2;
     } else if (sc === 'B' || sc === 'D') {
-      r = { garita: 0.2, fcv: 0.6, fcsh: 2.6, fiec: 1.0, terminal: 2.4, fadcom: 0.9 }[stopId] || 0.3;
+      r = { garita: 0.2, fcv: 0.6, fcsh: 2.6, fcnm: 0.8, fiec: 1.0, terminal: 2.4, fadcom: 0.9 }[stopId] || 0.3;
       if (!pico(15 * 3600, 17 * 3600)) r *= 0.5;
     } else {
-      r = { garita: 1.4, fcv: 0.4, fcsh: 0.7, fiec: 0.5, terminal: 0.8, fadcom: 0.4 }[stopId] || 0.3;
+      r = { garita: 1.4, fcv: 0.4, fcsh: 0.7, fcnm: 0.4, fiec: 0.5, terminal: 0.8, fadcom: 0.4 }[stopId] || 0.3;
     }
     return r * S.params.factorDemanda * (S.extraDemanda[stopId] || 1);
   }
