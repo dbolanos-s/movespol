@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MoveSpol — El campus en movimiento</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- Barra externa del prototipo (no forma parte del producto) -->
+  <div class="demo-bar" data-r="bar"></div>
+  <div data-r="demo"></div>
+
+  <main class="stage" data-r="stage" data-view="integrada">
+    <div class="w-student"><div class="slot-label">Aplicación del estudiante</div><div data-r="student"></div></div>
+    <div class="w-admin"><div class="slot-label">MoveSpol Control · Servicios Generales</div><div class="slot-admin" data-r="admin"></div></div>
+    <div class="w-driver"><div class="slot-label">Interfaz del conductor (1024 × 600)</div><div class="slot-driver" data-r="driver"></div></div>
+  </main>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/geo.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/ui-common.js"></script>
+  <script src="js/sim.js"></script>
+  <script src="js/map.js"></script>
+  <script src="js/student.js"></script>
+  <script src="js/admin.js"></script>
+  <script src="js/driver.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
