@@ -38,7 +38,7 @@ Atajo: en el Panel de demostración usa **+40 en Garita** y velocidad **10x**.
 | FCV | Subida y bajada | — |
 | Rectorado | Bajada · abordaje pendiente de confirmación | — |
 | FCSH | Subida y bajada, incluido regreso a Garita | Sí |
-| FCNM | **Solo descenso** | No |
+| FCNM | Subida y bajada | No |
 | Frente a FIEC (Gimnasio) | Subida y bajada, en la acera del gimnasio | — |
 | Terminal | Subida y bajada (reemplaza a FIMCP) | Sí |
 | FADCOM | Solo Ruta Completa | — |
@@ -85,7 +85,7 @@ movespol-smart-campus/
   js/store.js         estado compartido
   js/sim.js           motor de simulación
   js/ui-common.js     íconos, buses ilustrados, formatos
-  js/map.js           mapa 2D (Leaflet) y vista 3D
+  js/map.js           mapa del campus (Leaflet)
   js/student.js       app del estudiante
   js/admin.js         MoveSpol Control
   js/driver.js        tablet del conductor

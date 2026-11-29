@@ -16,7 +16,7 @@ window.MS = window.MS || {};
       { id: 'fcv', nombre: 'FCV', ll: [-2.151880, -79.957490], subida: true, bajada: true, aprox: true, nota: 'FCV · COPOL' },
       { id: 'rectorado', nombre: 'Rectorado', ll: [-2.148622, -79.964834], subida: false, bajada: true, aprox: true, nota: 'Abordaje pendiente de confirmación de SG' },
       { id: 'fcsh', nombre: 'FCSH', ll: [-2.147419, -79.967609], camara: true, subida: true, bajada: true, nota: 'Subida y bajada, incluido regreso a Garita' },
-      { id: 'fcnm', nombre: 'FCNM', ll: [-2.146681, -79.968552], subida: false, bajada: true, nota: 'Solo descenso' },
+      { id: 'fcnm', nombre: 'FCNM', ll: [-2.146681, -79.968552], subida: true, bajada: true, nota: 'Subida y bajada' },
       { id: 'fiec', nombre: 'Frente a FIEC (Gimnasio)', corto: 'Frente a FIEC', ll: [-2.143809, -79.967855], subida: true, bajada: true, nota: 'Acera del gimnasio, al otro lado de la avenida' },
       { id: 'terminal', nombre: 'Terminal', ll: [-2.144836, -79.965174], camara: true, subida: true, bajada: true, nota: 'Reemplaza a FIMCP como parada' },
       { id: 'fadcom', nombre: 'FADCOM', ll: [-2.143824, -79.961786], subida: true, bajada: true, aprox: true, nota: 'Solo Ruta Completa' },

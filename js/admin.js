@@ -15,7 +15,6 @@ window.MS = window.MS || {};
       this.mod = 'ops';
       this.collapsed = false;
       this.sel = null;          // {t:'stop'|'bus', id}
-      this.vista = '2d';
       this.layersOpen = false;
       this.wide = false;
       this.drawer = null;       // 'asistente' | 'alertas'
@@ -99,9 +98,7 @@ window.MS = window.MS || {};
         <div class="ops" data-r="opsgrid">
           <div class="map-card">
             <div class="lmap" data-r="lmap"></div>
-            <div class="lmap hidden" data-r="iso"></div>
             <div class="map-tools">
-              <div class="seg2"><button class="on" data-a="vista" data-v="2d">2D</button><button data-a="vista" data-v="3d">3D</button></div>
               <div><button class="icon-btn" data-a="capas" title="Capas">${I('layers')}</button><div data-r="layers"></div></div>
             </div>
             <div class="map-tools-r">
@@ -119,7 +116,6 @@ window.MS = window.MS || {};
         onStop: id => this.select('stop', id), onBus: id => this.select('bus', id), onCam: id => this.openModal({ t: 'cam', id }),
         onBlank: () => { if (this.sel) { this.sel = null; this.map.select(null, null); this.render(true); } },
       });
-      this.iso = new MS.Iso3D(this.$('iso'));
       this.map.invalidate();
     }
     select(t, id) {
@@ -186,7 +182,7 @@ window.MS = window.MS || {};
       const prio = Object.values(S.paradas).map(p => ({ p, e: sim.estimacionParada(p.id).valor })).sort((a, b) => b.e - a.e).slice(0, 4);
       const alertas = S.alertas.filter(a => !a.cerrada && !a.atendida).sort((a, b) => ({ crit: 0, adv: 1, info: 2 }[a.nivel] - { crit: 0, adv: 1, info: 2 }[b.nivel])).slice(0, 3);
       const recs = S.recs.filter(r => r.estado === 'nueva' || r.estado === 'aplicada').slice(0, 2);
-      return `<div class="ctx-head"><div style="flex:1"><h3>Atención prioritaria</h3><small>Selecciona una parada o bus en el mapa para ver su detalle</small></div></div>
+      return `<div class="ctx-head"><div style="flex:1"><h3>Atención prioritaria</h3></div></div>
         <div class="ctx-body">
           <div class="sec-label" style="margin-top:0">Paradas prioritarias</div>
           ${prio.map(({ p, e }) => { const lv = ui.demandLevel(e); const pr = sim.proximos(p.id, 1)[0];
@@ -565,7 +561,6 @@ window.MS = window.MS || {};
       switch (a) {
         case 'mod': this.mod = v; this.renderSide(); this.render(true); if (v === 'ops') this.map.invalidate(); break;
         case 'colapsar': this.collapsed = !this.collapsed; this.renderSide(); this.map.invalidate(); break;
-        case 'vista': this.vista = v; t.parentElement.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === v)); this.$('iso').classList.toggle('hidden', v !== '3d'); this.$('lmap').style.visibility = v === '3d' ? 'hidden' : ''; if (v === '3d') this.iso.render(); break;
         case 'capas': this.layersOpen = !this.layersOpen; this.renderLayers(); break;
         case 'horizonte': this.map.horizonte = +v; this.renderLayers(); this.map.update(); break;
         case 'zoom': this.map.userMoved = true; this.map.map.setZoom(this.map.map.getZoom() + (+v)); break;
@@ -626,7 +621,6 @@ window.MS = window.MS || {};
         ops.classList.remove('hidden'); other.classList.add('hidden');
         this.renderKpis(); this.renderCtx();
         if (force) this.renderLayers();
-        if (this.vista === '3d') this.iso.render();
       } else {
         ops.classList.add('hidden'); other.classList.remove('hidden');
         const active = document.activeElement;
