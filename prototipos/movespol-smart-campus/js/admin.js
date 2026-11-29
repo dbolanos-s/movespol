@@ -83,6 +83,8 @@ window.MS = window.MS || {};
         <div class="right">
           ${S.velocidad !== 1 ? `<span class="chip sim">Modo acelerado ${S.velocidad}x</span>` : ''}
           ${!S.corriendo ? '<span class="chip neutral">Simulación en pausa</span>' : ''}
+          ${sim.enPlanEntrada(S.reloj) ? '<span class="chip neutral">Entrada: Completa y Exprés alternadas</span>' : ''}
+          <button class="mode-chip ${S.modo === 'auto' ? 'auto' : ''}" data-a="modo" title="Cambiar quién toma las decisiones">${I(S.modo === 'auto' ? 'cpu' : 'user', 's14')}${S.modo === 'auto' ? 'Automático' : 'Analista en turno'}</button>
           <span class="sys-status ${warn ? 'warn' : ''}"><i></i>${warn ? 'Atención requerida' : 'Sistema operativo'}</span>
           <span class="time" data-r="clock">${ui.fmtClock(S.reloj)}</span>
           <button class="icon-btn" data-a="alertas" aria-label="Notificaciones" data-r="bell">${I('bell')}${pend ? '<span class="badge-dot"></span>' : ''}</button>
@@ -409,7 +411,7 @@ window.MS = window.MS || {};
         const sector = ['fiec', 'fcsh'].reduce((x, id) => x + sim.estimacionParada(id).valor, 0);
         const enH = S.reloj >= S.params.expresInicio && S.reloj <= S.params.expresFin;
         const activos = S.buses.filter(b => b.ruta === 'expres' && b.estado !== 'disponible').length;
-        a = `Sector FIEC/FCSH: <b>${sector}</b> personas esperando. Ruta Exprés ${enH ? 'dentro' : 'fuera'} de su horario (${ui.fmtClock(S.params.expresInicio)}–${ui.fmtClock(S.params.expresFin)}) con ${activos} unidad(es). ` +
+        a = `Sector Gimnasio Bienestar/FCSH: <b>${sector}</b> personas esperando. Ruta Exprés ${enH ? 'dentro' : 'fuera'} de su horario (${ui.fmtClock(S.params.expresInicio)}–${ui.fmtClock(S.params.expresFin)}) con ${activos} unidad(es). ` +
           (sector >= S.params.umbrales.alta ? (disp.length ? `Conviene activarla con ${disp[0].nombre}${enH ? '' : ' como excepción autorizada'}. Usa "Simular impacto" antes de aplicar.` : 'Convendría activarla, pero no hay unidades disponibles.') : 'Con la demanda actual no es necesario activarla.');
       } else if (n.includes('aglomer')) {
         const f = Object.values(S.paradas).map(p => ({ p, f: sim.pronostico(p.id, 15) })).sort((x, y) => y.f.valor - x.f.valor)[0];
@@ -589,6 +591,7 @@ window.MS = window.MS || {};
         case 'sensor': sim.ocupacionManual(v, +t.dataset.d); this.renderModal(); break;
         case 'fv': this.fleetView = v; this.render(true); break;
         case 'demoToggle': this.demo = t.checked; this.render(true); break;
+        case 'modo': sim.setModo(S.modo === 'auto' ? 'analista' : 'auto'); this.render(true); break;
         case 'ingresar': this.$('login').classList.add('out'); setTimeout(() => { this.$('login').remove(); this.map.invalidate(); }, 300); break;
         default: if (MS.demoAction(a, v, t)) this.render(true);
       }

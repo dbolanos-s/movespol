@@ -555,3 +555,36 @@ details.acc[open] summary .chev { transform: rotate(90deg); }
 
 /* Garita */
 .garita svg { width: 100%; height: auto; display: block; border-radius: 16px; background: #F8FAFC; }
+
+/* Símbolos del mapa: paradero y bus visto desde arriba */
+.stop-lbl { transform: translate(-11px, -11px); }
+.stop-lbl i.sign { width: 22px; height: 22px; border-radius: 6px; background: var(--azul); border: 2px solid #fff; display: grid; place-items: center; color: #fff; box-shadow: 0 1px 4px rgba(15, 23, 42, .35); }
+.stop-lbl i.sign svg { width: 13px; height: 13px; stroke-width: 2.4; }
+.stop-lbl i.sign b { font: 800 12px var(--num); }
+.stop-lbl.sel i.sign { background: var(--azul-2); box-shadow: 0 0 0 4px rgba(0, 92, 169, .25); }
+.stop-lbl.base i.sign { background: #64748B; }
+.stop-lbl.aglo i.sign { background: var(--lleno); }
+.stop-lbl.aglo i.sign::after { border-radius: 8px; }
+.bus-marker .bus-top { position: absolute; left: 13px; top: 8px; width: 18px; height: 36px; border-radius: 7px 7px 4px 4px; background: var(--c); border: 2px solid #fff; box-shadow: 0 2px 6px rgba(15, 23, 42, .35); }
+.bus-marker .bus-top .ws { position: absolute; left: 2px; right: 2px; top: 2px; height: 6px; border-radius: 4px 4px 1px 1px; background: rgba(15, 23, 42, .75); }
+.bus-marker .bus-top .ac { position: absolute; left: 4px; right: 4px; top: 13px; height: 9px; border-radius: 2px; background: rgba(255, 255, 255, .55); }
+.bus-marker .bus-top .rw { position: absolute; left: 3px; right: 3px; bottom: 2px; height: 3px; border-radius: 1px; background: rgba(15, 23, 42, .45); }
+.bus-marker.mov .bus-top::after { content: ''; position: absolute; inset: -6px; border-radius: 10px; border: 2px solid var(--c); animation: ring 1.8s ease-out infinite; }
+.bus-marker.parada .bus-top { animation: bob .9s ease-in-out infinite; }
+.bus-marker.sel .bus-top { box-shadow: 0 0 0 5px rgba(0, 59, 113, .22), 0 2px 6px rgba(15, 23, 42, .35); }
+.bus-marker.sel::before { display: none; }
+.bus-marker .nogps { position: absolute; left: 14px; top: 14px; width: 16px; height: 16px; border-radius: 50%; background: #fff; color: var(--lleno); display: grid; place-items: center; }
+.bus-marker .nogps svg { width: 12px; height: 12px; }
+.bus-marker .plate { top: 48px; }
+.mode-chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 99px; font-size: 12px; font-weight: 700; background: #EEF3FA; color: var(--azul); border: 1px solid #D6E4F5; }
+.mode-chip.auto { background: #0F172A; color: #fff; border-color: #0F172A; }
+.ofield.ro { background: #F4F6FA; border-bottom-color: #CBD5E1; }
+.ofield.ro b { display: flex; align-items: center; gap: 8px; font-size: 17px; padding: 4px 0 6px; }
+.ofield.ro b i { width: 12px; height: 12px; border-radius: 50%; }
+.rt-sel { display: flex; gap: 8px; margin: 0 0 6px; }
+.rt-chip { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 99px; border: 1px solid var(--borde); background: #fff; font-size: 13px; font-weight: 700; color: var(--txt-2); }
+.rt-chip i { width: 10px; height: 10px; border-radius: 50%; background: var(--azul-2); }
+.rt-chip.expres i { background: var(--expres); }
+.rt-chip.on.completa { background: rgba(0, 92, 169, .1); border-color: var(--azul-2); color: var(--azul-2); }
+.rt-chip.on.expres { background: rgba(214, 40, 40, .08); border-color: var(--expres); color: #B21F1F; }
+.rt-chip[disabled] { opacity: .4; }
