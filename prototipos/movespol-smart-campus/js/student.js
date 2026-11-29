@@ -3,7 +3,6 @@ window.MS = window.MS || {};
 (function (MS) {
   const { ui, sim, store, geo } = MS;
   const I = ui.icon;
-  // Estado inicial: el mapa ocupa ~70 % de la pantalla (852 − 72 de navegación − hoja intermedia)
   const SHEET = { contraido: 112, intermedio: 260, expandido: 640 };
 
   class StudentApp {
@@ -34,10 +33,10 @@ window.MS = window.MS || {};
           <div class="st-view st-welcome">
             <div class="blob" style="width:520px;height:520px;left:-80px;top:150px"></div>
             <div class="blob" style="width:240px;height:240px;right:-70px;top:60px;background:rgba(0,59,113,.05)"></div>
-            <div style="position:relative;z-index:1">${ui.logo()}</div>
+            ${ui.logo(52)}
             <div class="hero">${ui.busIso(2)}</div>
             <h1>El campus en movimiento</h1>
-            <p>Encuentra tu próximo bus</p>
+            <p>Buses internos y BiciPOL en ESPOL</p>
             <button class="btn btn-primary btn-block" data-a="comenzar">Comenzar</button>
           </div>`;
       } else if (v === 'ubicacion') {
@@ -56,7 +55,7 @@ window.MS = window.MS || {};
         this.screen.innerHTML = `<div class="st-status"><span data-r="hora">9:41</span>${I('signal', 's16')}</div>
           <div class="st-map" data-r="map"></div>
           <div class="st-top">
-            <span class="mini-logo"><svg width="20" height="20" viewBox="0 0 28 28" fill="none"><path d="M5 21V8l9 8 9-8v13" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <span class="mini-logo">${ui.iso(20)}</span>
             <button class="search" data-a="buscar">${I('search', 's16')}<span>Buscar parada</span></button>
             <button class="icon-btn" data-a="tab" data-v="alertas" aria-label="Notificaciones">${I('bell')}<span class="badge-dot hidden" data-r="dot"></span></button>
           </div>
@@ -65,7 +64,7 @@ window.MS = window.MS || {};
             <button class="icon-btn" data-a="centrar" title="Centrar ubicación">${I('locate')}</button>
             <button class="icon-btn on" data-a="capa" data-v="rutas" title="Visualizar rutas">${I('route')}</button>
             <button class="icon-btn" data-a="capa" data-v="concentracion" title="Mapa de concentración">${I('heat')}</button>
-            <button class="icon-btn" data-a="bici" title="BiciPol">${I('bike')}</button>
+            <button class="icon-btn" data-a="tab" data-v="bicipol" title="BiciPOL">${I('bike')}</button>
           </div>
           <div class="sheet" data-r="sheet"><div class="grab" data-a="grab"><span></span></div><div class="body" data-r="body"></div></div>
           <div data-r="page"></div>
@@ -115,7 +114,10 @@ window.MS = window.MS || {};
         case 'why': this.why = this.why === v ? null : v; this.render(true); break;
         case 'esperar': this.esperar(); break;
         case 'cancelar': sim.finEspera('cancelado'); this.toast({ titulo: 'Espera cancelada', detalle: 'Tu registro se eliminó de la demanda.', icono: 'x' }); break;
-        case 'fav': { const i = E.favoritos.indexOf(v); if (i >= 0) E.favoritos.splice(i, 1); else E.favoritos.push(v); this.render(true); break; }
+        case 'reservar': { const r = sim.reservarBici(v); if (!r.ok) this.toast({ titulo: r.motivo === 'activa' ? 'Ya tienes una reserva o préstamo' : 'Sin bicicletas disponibles', detalle: 'Revisa otra estación.', icono: 'bike', warn: true }); this.render(true); break; }
+        case 'cancelarBici': sim.cancelarBici(); this.render(true); break;
+        case 'retirar': sim.retirarBici(); this.toast({ titulo: 'Préstamo iniciado', detalle: `Tienes ${S.params.prestamoBiciMin} min para devolverla en una estación.`, icono: 'bike' }); this.render(true); break;
+        case 'devolver': sim.devolverBici(v); this.render(true); break;
         case 'lejos': E.lejos = !E.lejos; E.ubicacion = E.lejos ? [-2.14555, -79.96305] : [-2.14760, -79.96745]; this.render(true); break;
         case 'permisoToggle': E.permiso = !E.permiso; if (!E.permiso && E.espera) sim.finEspera('cancelado'); this.render(true); break;
         case 'alertasToggle': E.alertasActivas = !E.alertasActivas; this.render(true); break;
@@ -125,7 +127,7 @@ window.MS = window.MS || {};
 
     cercana() {
       const S = this.S(), E = S.estudiante;
-      return Object.values(S.paradas).map(p => ({ ...p, d: geo.dist(E.ubicacion, p.ll) })).sort((a, b) => a.d - b.d)[0];
+      return Object.values(S.paradas).filter(p => p.subida).map(p => ({ ...p, d: geo.dist(E.ubicacion, p.ll) })).sort((a, b) => a.d - b.d)[0];
     }
 
     setSheet(s) {
@@ -160,7 +162,8 @@ window.MS = window.MS || {};
       const S = this.S(), E = S.estudiante;
       const r = sim.iniciarEspera();
       if (r.ok) { this.toast({ titulo: 'Estás esperando en ' + S.paradas[E.parada].nombre, detalle: 'Tu registro ayuda a estimar la demanda. No reserva asiento.', icono: 'check' }); return; }
-      if (r.motivo === 'lejos') this.toast({ titulo: 'Acércate a la parada para confirmar', detalle: `Estás a ${ui.fmtDist(r.d)} de ${S.paradas[E.parada].nombre}.`, icono: 'pin', warn: true });
+      if (r.motivo === 'solo-descenso') this.toast({ titulo: `${S.paradas[E.parada].nombre} es solo de descenso`, detalle: 'Elige una parada donde los buses recogen pasajeros.', icono: 'info', warn: true });
+      else if (r.motivo === 'lejos') this.toast({ titulo: 'Acércate a la parada para confirmar', detalle: `Estás a ${ui.fmtDist(r.d)} de ${S.paradas[E.parada].nombre}.`, icono: 'pin', warn: true });
       else if (r.motivo === 'sin-ubicacion') this.toast({ titulo: 'Activa tu ubicación', detalle: 'Se necesita validar el GPS antes de registrar tu espera.', icono: 'pin', warn: true });
     }
 
@@ -185,24 +188,19 @@ window.MS = window.MS || {};
       const S = this.S(), E = S.estudiante;
       const hora = this.screen.querySelector('[data-r=hora]'); if (hora) hora.textContent = ui.fmtClock(S.reloj);
       const dot = this.screen.querySelector('[data-r=dot]'); if (dot) dot.classList.toggle('hidden', !E.notifs.some(n => !n.leida));
-      // navegación
       const unread = E.notifs.filter(n => !n.leida).length;
-      const nav = [['mapa', 'map', 'Mapa'], ['favoritos', 'star', 'Favoritos'], ['alertas', 'bell', 'Alertas'], ['perfil', 'user', 'Perfil']];
+      const nav = [['mapa', 'map', 'Mapa'], ['bicipol', 'bike', 'BiciPOL'], ['alertas', 'bell', 'Alertas'], ['perfil', 'user', 'Perfil']];
       this.screen.querySelector('[data-r=nav]').innerHTML = nav.map(([k, ic, l]) => `<button class="${this.tab === k ? 'on' : ''}" data-a="tab" data-v="${k}">${I(ic, 's24')}${k === 'alertas' && unread ? `<span class="nb">${unread}</span>` : ''}${l}</button>`).join('');
-      // banner de concentración
       const ban = this.screen.querySelector('[data-r=banner]');
       if (this.map.capas.concentracion && this.tab === 'mapa') {
         ban.classList.remove('hidden');
         ban.innerHTML = `<b style="font-size:12px">Concentración de estudiantes</b><div class="legend-conc" style="margin-top:4px"><span><i style="background:#16A34A"></i>Baja</span><span><i style="background:#EAB308"></i>Moderada</span><span><i style="background:#F97316"></i>Alta</span><span><i style="background:#DC2626"></i>Aglomeración</span></div><div class="muted" style="font-size:11px;margin-top:2px">Solo datos agregados por parada.</div>`;
       } else ban.classList.add('hidden');
-      // página o mapa
       const page = this.screen.querySelector('[data-r=page]');
       page.innerHTML = this.tab === 'mapa' ? '' : `<div class="st-page">${this.renderPage()}</div>`;
-      // búsqueda
       const sp = this.screen.querySelector('[data-r=search]');
       if (this.buscando) { if (!sp.firstChild || force) { sp.innerHTML = this.renderSearch(); this.bindSearch(); } else this.updateSearchList(); }
       else sp.innerHTML = '';
-      // hoja inferior
       const body = this.screen.querySelector('[data-r=body]');
       const st = body.scrollTop;
       body.innerHTML = this.modo === 'bus' ? this.renderBus() : this.modo === 'bici' ? this.renderBici() : this.renderParada();
@@ -235,7 +233,7 @@ window.MS = window.MS || {};
     moveSmart(stopId, lista) {
       const S = this.S(), E = S.estudiante, P = S.paradas[stopId];
       const recs = [];
-      if (!lista.length) return recs;
+      if (!lista.length || !P.subida) return recs;
       const delante = sim.estimacionParada(stopId).valor;
       const primeroCon = lista.find(x => x.esp > 0);
       const primero = lista[0];
@@ -246,11 +244,10 @@ window.MS = window.MS || {};
         recs.push({ k: 'pocos', t: 'El siguiente bus tiene pocos espacios', d: `${primero.esp} espacios para ~${delante} personas esperando.${primeroCon && primeroCon !== primero ? ` El bus de ${Math.round(primeroCon.eta / 60)} min tiene más espacio.` : ''}`,
           j: `Ocupación estimada por sensores del bus y personas esperando estimadas en ${P.nombre} (${sim.estimacionParada(stopId).fuente.toLowerCase()}).` });
       }
-      // caminar a otra parada cercana (solo por vías peatonales del campus; factor 1.3 sobre la distancia directa)
       const aqui = primeroCon ? primeroCon.eta : Infinity;
       let mejor = null;
       for (const Q of Object.values(S.paradas)) {
-        if (Q.id === stopId) continue;
+        if (Q.id === stopId || !Q.subida) continue;
         const d = geo.dist(P.ll, Q.ll) * 1.3; if (d > 450) continue;
         const caminar = d / 1.3;
         const pq = sim.proximos(Q.id, 4).map(x => ({ ...x, esp: sim.espaciosAlLlegar(x.b, Q.id) })).find(x => x.esp > sim.estimacionParada(Q.id).valor * 0.5 && x.eta > caminar);
@@ -260,10 +257,9 @@ window.MS = window.MS || {};
       }
       if (mejor) recs.push({ k: 'caminar', t: `Caminar a ${mejor.Q.nombre} podría ser más rápido`, d: `${Math.round(mejor.caminar / 60)} min a pie · bus en ${Math.round(mejor.tot / 60)} min`,
         j: `Aquí el primer bus con espacio llega en ${isFinite(aqui) ? Math.round(aqui / 60) + ' min' : 'un tiempo no estimado'}. Caminar ${ui.fmtDist(mejor.d)} por vías peatonales del campus hasta ${mejor.Q.nombre} y tomar ${S.rutas[mejor.b.ruta].nombre} reduce el tiempo total.` });
-      // BiciPol
       const bici = MS.config.bicipol.map(b => ({ ...b, d: geo.dist(P.ll, b.ll), ...S.bici[b.id] })).sort((a, b) => a.d - b.d)[0];
-      if (bici && bici.d < 700 && bici.disp > 0 && aqui > 480) recs.push({ k: 'bici', t: 'BiciPol es una alternativa disponible', d: `${bici.nombre} a ${ui.fmtDist(bici.d)} · ${bici.disp} bicicletas (simulado)`,
-        j: 'El primer bus con espacio tarda más de 8 min. La disponibilidad de BiciPol es simulada en este prototipo.' });
+      if (bici && bici.d < 700 && bici.disp - bici.reservadas > 0 && aqui > 480) recs.push({ k: 'bici', t: 'Puedes ir en BiciPOL', d: `${bici.nombre} a ${ui.fmtDist(bici.d)} · ${bici.disp - bici.reservadas} bicicletas`,
+        j: 'El primer bus con espacio tarda más de 8 min. Las bicicletas disponibles son las registradas por Bienestar Politécnico.' });
       return recs.slice(0, 2);
     }
 
@@ -276,30 +272,31 @@ window.MS = window.MS || {};
       const lista = this.proximosConInfo(P.id);
       const est = sim.estimacionParada(P.id);
       const lv = ui.demandLevel(est.valor);
-      const fav = E.favoritos.includes(P.id);
       const d = E.permiso ? geo.dist(E.ubicacion, P.ll) : null;
       const cerca = E.permiso && this.cercana().id === P.id;
       const recs = this.moveSmart(P.id, lista);
       const esperando = E.espera && E.espera.parada === P.id;
       const otraEspera = E.espera && E.espera.parada !== P.id;
       const cards = lista.map(x => this.busCard(x, P.id));
-      const vacio = `<div class="list-item"><span class="li-ic">${I('info')}</span><span class="grow"><b>Sin buses próximos</b><small>No hay unidades que se dirijan a esta parada en este momento.</small></span></div>`;
-      const star = fav ? I('star', '').replace('class="ic ', 'style="fill:#003B71;color:#003B71" class="ic ') : I('star');
-      const accion = esperando ? `<button class="btn btn-danger btn-sm" data-a="cancelar">${I('x', 's16')}Cancelar espera</button>`
+      const vacio = `<div class="list-item"><span class="li-ic">${I('info')}</span><span class="grow"><b>No hay buses próximos</b><small>Ninguna unidad se dirige ahora a esta parada.</small></span></div>`;
+      const accion = !P.subida ? '' : esperando ? `<button class="btn btn-danger btn-sm" data-a="cancelar">${I('x', 's16')}Cancelar espera</button>`
         : otraEspera ? '' : `<button class="btn btn-primary btn-sm" data-a="esperar">${I('clock', 's16')}Estoy esperando</button>`;
+      const finExpres = S.reloj > S.params.expresFin && S.rutas.expres.paradas.includes(P.id) && !S.buses.some(b => b.ruta === 'expres' && b.estado === 'recorrido');
       return `
         <div class="sheet-head">
-          <div class="grow"><div style="display:flex;align-items:center;gap:6px"><h2>${P.nombre}</h2><button data-a="fav" data-v="${P.id}" aria-label="${fav ? 'Quitar de favoritos' : 'Guardar en favoritos'}" style="color:var(--txt-2);display:grid">${star}</button></div>
-            <small class="muted">${cerca ? 'Parada más cercana · ' : ''}${d != null ? `${ui.fmtDist(d)} · ${Math.max(1, Math.round(d / 1.3 / 60))} min a pie` : 'Ubicación desactivada'}</small></div>
+          <div class="grow"><h2>${P.nombre}</h2>
+            <small class="muted">${!P.subida ? 'Solo descenso · ' : cerca ? 'Parada más cercana · ' : ''}${d != null ? `${ui.fmtDist(d)} · ${Math.max(1, Math.round(d / 1.3 / 60))} min a pie` : 'Ubicación desactivada'}</small></div>
           ${accion}
         </div>
-        ${esperando ? `<div class="demand-pill" style="background:rgba(0,59,113,.07);color:var(--azul)">${I('check', 's16')}Esperando desde ${ui.fmtClock(E.espera.inicio)} · sincronizado con Servicios Generales</div>` : ''}
-        <div class="sec-label" style="margin-top:4px"><span>Próximos buses</span><span class="muted" style="font-weight:600;display:inline-flex;align-items:center;gap:4px">${I('users', 's14').replace('class="ic', `style="color:${lv.color}" class="ic`)}<span class="num">${est.valor}</span> esperando · ${lv.label.replace('Demanda ', '').toLowerCase()}</span></span></div>
+        ${!P.subida ? `<div class="demand-pill" style="background:#F1F5F9;color:var(--txt-2)">${I('info', 's16')}Aquí los buses solo dejan pasajeros. Para subir, elige otra parada.</div>` : ''}
+        ${esperando ? `<div class="demand-pill" style="background:rgba(0,59,113,.07);color:var(--azul)">${I('check', 's16')}Esperando desde ${ui.fmtClock(E.espera.inicio)}</div>` : ''}
+        ${finExpres ? `<div class="demand-pill" style="background:rgba(214,40,40,.08);color:#9B1C1C">${I('info', 's16')}Ruta Exprés finalizada (${ui.fmtClock(S.params.expresFin)}). Sigue la Ruta Completa.</div>` : ''}
+        <div class="sec-label" style="margin-top:4px"><span>Próximos buses</span>${P.subida ? `<span class="muted" style="font-weight:600;display:inline-flex;align-items:center;gap:4px">${I('users', 's14').replace('class="ic', `style="color:${lv.color}" class="ic`)}${P.cam ? lv.gente : `<span class="num">${est.valor}</span> esperando`}</span>` : ''}</div>
         ${cards[0] || vacio}
         ${recs.slice(0, 1).map(r => this.smartHtml(r)).join('')}
         ${cards.slice(1).join('')}
         ${recs.slice(1).map(r => this.smartHtml(r)).join('')}
-        <div class="muted" style="font-size:12px;text-align:center;margin-top:8px">${otraEspera ? `Ya tienes una espera activa en ${S.paradas[E.espera.parada].nombre}.` : '“Estoy esperando” no reserva asiento: solo ayuda a estimar la demanda.'}</div>`;
+        ${P.subida ? `<div class="muted" style="font-size:12px;text-align:center;margin-top:8px">${otraEspera ? `Ya tienes una espera activa en ${S.paradas[E.espera.parada].nombre}.` : '“Estoy esperando” no reserva asiento.'}</div>` : ''}`;
     }
 
     renderBus() {
@@ -343,9 +340,8 @@ window.MS = window.MS || {};
       const S = this.S(), E = S.estudiante;
       const ref = E.permiso ? E.ubicacion : S.paradas[E.parada].ll;
       const pts = MS.config.bicipol.map(b => ({ ...b, d: geo.dist(ref, b.ll), ...S.bici[b.id] })).sort((a, b) => a.d - b.d);
-      return `<div class="sheet-head"><button class="icon-btn" style="box-shadow:none" data-a="volver" aria-label="Volver">${I('left')}</button><div class="grow"><h2 style="font-size:20px">BiciPol</h2><small class="muted">Puntos de bicicletas del campus</small></div></div>
-        ${pts.map((p, i) => `<div class="list-item"><span class="li-ic" style="color:var(--ok)">${I('bike')}</span><span class="grow"><b>${p.nombre}${i === 0 ? ' · más cercano' : ''}</b><small>${ui.fmtDist(p.d)} · ${Math.round(p.d * 1.3 / 1.3 / 60)} min a pie</small></span><span style="text-align:right"><b class="num" style="font-size:20px">${p.disp}</b><div class="muted" style="font-size:11px">de ${p.total}</div></span></div>`).join('')}
-        <div class="note"><span class="tag-sim">SIMULADO</span> La disponibilidad de bicicletas es simulada. No se usan sensores adicionales.</div>`;
+      return `<div class="sheet-head"><button class="icon-btn" style="box-shadow:none" data-a="volver" aria-label="Volver">${I('left')}</button><div class="grow"><h2 style="font-size:20px">BiciPOL</h2><small class="muted">Estaciones del campus</small></div><button class="btn btn-primary btn-sm" data-a="tab" data-v="bicipol">Reservar</button></div>
+        ${pts.map((p, i) => `<div class="list-item"><span class="li-ic" style="color:var(--ok)">${I('bike')}</span><span class="grow"><b>${p.nombre}${i === 0 ? ' · más cercana' : ''}</b><small>${ui.fmtDist(p.d)} · ${Math.max(1, Math.round(p.d / 1.3 / 60))} min a pie</small></span><span style="text-align:right"><b class="num" style="font-size:20px">${Math.max(0, p.disp - p.reservadas)}</b><div class="muted" style="font-size:11px">de ${p.total}</div></span></div>`).join('')}`;
     }
 
     renderSearch() {
@@ -365,9 +361,9 @@ window.MS = window.MS || {};
       const item = (p, extra = '') => {
         const pr = sim.proximos(p.id, 1)[0];
         const d = ref ? geo.dist(ref, p.ll) : null;
-        return `<button class="list-item" data-a="parada" data-v="${p.id}"><span class="li-ic">${I(E.favoritos.includes(p.id) ? 'star' : 'pin')}</span><span class="grow"><b>${p.nombre}${extra}</b><small>${d != null ? ui.fmtDist(d) + ' · ' : ''}${pr ? `Próximo bus: ${ui.fmtEta(pr.eta).v} ${ui.fmtEta(pr.eta).u}` : 'Sin buses próximos'}</small></span>${I('right', 's16')}</button>`;
+        return `<button class="list-item" data-a="parada" data-v="${p.id}"><span class="li-ic">${I('pin')}</span><span class="grow"><b>${p.nombre}${extra}</b><small>${!p.subida ? 'Solo descenso · ' : ''}${d != null ? ui.fmtDist(d) + ' · ' : ''}${pr ? `Próximo bus: ${ui.fmtEta(pr.eta).v} ${ui.fmtEta(pr.eta).u}` : 'Sin buses próximos'}</small></span>${I('right', 's16')}</button>`;
       };
-      const all = Object.values(S.paradas);
+      const all = Object.values(S.paradas).filter(p => !p.base);
       if (this.q) {
         const q = this.q.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
         const r = all.filter(p => p.nombre.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').includes(q));
@@ -375,33 +371,69 @@ window.MS = window.MS || {};
         return;
       }
       const cer = ref ? this.cercana() : null;
-      const favs = E.favoritos.map(id => S.paradas[id]);
-      const frec = ['terminal', 'garita'].map(id => S.paradas[id]);
+      const frec = ['terminal', 'fcsh', 'garita'].map(id => S.paradas[id]);
       const orden = ref ? all.slice().sort((a, b) => geo.dist(ref, a.ll) - geo.dist(ref, b.ll)) : all;
       box.innerHTML = `${cer ? `<div class="sec-label">Parada más cercana</div>${item(cer)}` : ''}
-        ${favs.length ? `<div class="sec-label">Favoritas</div>${favs.map(p => item(p)).join('')}` : ''}
         <div class="sec-label">Frecuentes</div>${frec.map(p => item(p)).join('')}
         <div class="sec-label">Todas las paradas</div>${orden.map(p => item(p)).join('')}`;
     }
 
     renderPage() {
       const S = this.S(), E = S.estudiante;
-      if (this.tab === 'favoritos') {
-        return `<h1>Favoritos</h1><p class="muted" style="margin:0 0 16px">Tus paradas guardadas y su próximo bus.</p>
-          ${E.favoritos.length ? E.favoritos.map(id => {
-            const P = S.paradas[id]; const pr = this.proximosConInfo(id)[0];
-            return `<button class="list-item" data-a="parada" data-v="${id}"><span class="li-ic">${I('star')}</span><span class="grow"><b>${P.nombre}</b><small>${pr ? `${S.rutas[pr.b.ruta].nombre} · ${ui.occLevel(pr.b.capacidad - pr.esp, pr.b.capacidad).label}` : 'Sin buses próximos'}</small></span>${pr ? `<span style="text-align:right"><b class="num" style="font-size:24px">${ui.fmtEta(pr.eta).v}</b><div class="muted" style="font-size:11px">${ui.fmtEta(pr.eta).u}</div></span>` : ''}</button>`;
-          }).join('') : '<div class="muted">Aún no tienes paradas favoritas. Toca la estrella en una parada.</div>'}
-          <div class="list-item" style="margin-top:16px"><span class="li-ic">${I('bell')}</span><span class="grow"><b>Alertas de llegada</b><small>Avisos cuando tu bus esté a 3 min</small></span><button class="btn btn-sm ${E.alertasActivas ? 'btn-primary' : 'btn-secondary'}" data-a="alertasToggle">${E.alertasActivas ? 'Activadas' : 'Desactivadas'}</button></div>`;
-      }
+      if (this.tab === 'bicipol') return this.renderBiciPol();
       if (this.tab === 'alertas') {
         return `<h1>Alertas</h1><p class="muted" style="margin:0 0 16px">Avisos generados por la operación en tiempo real.</p>
           ${E.notifs.length ? E.notifs.map(n => `<div class="list-item"><span class="li-ic">${I(n.icono || 'bell')}</span><span class="grow"><b>${ui.esc(n.titulo)}</b><small>${ui.esc(n.detalle)} · ${ui.fmtClock(n.t)}</small></span></div>`).join('') : '<div class="muted">Sin alertas por ahora.</div>'}`;
       }
       return `<h1>Perfil</h1><p class="muted" style="margin:0 0 16px">Preferencias y privacidad.</p>
         <div class="list-item"><span class="li-ic">${I('pin')}</span><span class="grow"><b>Ubicación</b><small>${E.permiso ? 'Activada · solo para validar tu espera' : 'Desactivada'}</small></span><button class="btn btn-sm ${E.permiso ? 'btn-primary' : 'btn-secondary'}" data-a="permisoToggle">${E.permiso ? 'Activa' : 'Activar'}</button></div>
-        <div class="list-item"><span class="li-ic">${I('walk')}</span><span class="grow"><b>Ubicación de prueba</b><small>${E.lejos ? 'Lejos de FCSH (prueba de validación GPS)' : 'Junto a FCSH'}</small></span><button class="btn btn-sm btn-secondary" data-a="lejos">Cambiar</button></div>
-        <div class="note">Tu ubicación no se muestra a otras personas. La concentración en el mapa es información agregada por parada. No se realiza reconocimiento facial. Confirmar tu espera no reserva asiento.</div>`;
+        <div class="list-item"><span class="li-ic">${I('bell')}</span><span class="grow"><b>Avisos de llegada</b><small>Cuando tu bus esté a 3 min</small></span><button class="btn btn-sm ${E.alertasActivas ? 'btn-primary' : 'btn-secondary'}" data-a="alertasToggle">${E.alertasActivas ? 'Activados' : 'Desactivados'}</button></div>
+        <div class="list-item"><span class="li-ic">${I('walk')}</span><span class="grow"><b>Ubicación de prueba</b><small>${E.lejos ? 'Lejos de FCSH' : 'Junto a FCSH'}</small></span><button class="btn btn-sm btn-secondary" data-a="lejos">Cambiar</button></div>
+        <div class="note">Tu ubicación no se muestra a otras personas. En el mapa solo ves cuánta gente hay por parada.</div>`;
+    }
+
+    qr(code) {
+      let h = 0; for (const ch of code) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+      const n = 21; let r = '';
+      const finder = (x, y) => (x < 7 && y < 7) || (x >= n - 7 && y < 7) || (x < 7 && y >= n - 7);
+      for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+        let on;
+        if (finder(x, y)) { const fx = x >= n - 7 ? x - (n - 7) : x, fy = y >= n - 7 ? y - (n - 7) : y; on = fx === 0 || fx === 6 || fy === 0 || fy === 6 || (fx >= 2 && fx <= 4 && fy >= 2 && fy <= 4); }
+        else { h = (h * 1103515245 + 12345) >>> 0; on = (h >>> 16) % 2 === 0; }
+        if (on) r += `<rect x="${x}" y="${y}" width="1" height="1"/>`;
+      }
+      return `<svg viewBox="-1 -1 23 23" width="132" height="132" fill="#0F172A" style="background:#fff;border-radius:8px">${r}</svg>`;
+    }
+
+    renderBiciPol() {
+      const S = this.S(), E = S.estudiante, B = E.bici;
+      const ref = E.permiso ? E.ubicacion : S.paradas[E.parada].ll;
+      const mmss = s => { s = Math.max(0, Math.round(s)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+      const est = MS.config.bicipol.map(b => ({ ...b, d: geo.dist(ref, b.ll), ...S.bici[b.id] })).sort((a, b) => a.d - b.d);
+      let activa = '';
+      if (B && B.estado === 'reservada') {
+        const st = MS.config.bicipol.find(b => b.id === B.est);
+        activa = `<div class="bici-card"><div class="bh"><span class="chip ok">${I('check', 's14')}Reserva activa</span><span class="num muted">${B.codigo}</span></div>
+          <div style="display:flex;gap:14px;align-items:center">${this.qr(B.codigo)}<div><b style="font-size:16px">${st.nombre}</b><div class="muted" style="font-size:12px;margin:4px 0 8px">Muestra este código al encargado de la estación para retirar la bicicleta.</div>
+          <div class="muted" style="font-size:12px">La reserva vence en</div><div class="num" style="font-size:30px;font-weight:700;line-height:1">${mmss(B.vence - S.reloj)}</div></div></div>
+          <div style="display:flex;gap:8px;margin-top:12px"><button class="btn btn-primary btn-sm" style="flex:1" data-a="retirar">${I('bike', 's16')}Retirar bicicleta</button><button class="btn btn-secondary btn-sm" data-a="cancelarBici">Cancelar</button></div>
+          <div class="muted" style="font-size:11px;margin-top:8px"><span class="tag-sim">DEMO</span> El retiro lo valida el personal de la estación con el QR.</div></div>`;
+      } else if (B && B.estado === 'prestamo') {
+        const rest = B.vence - S.reloj, tot = S.params.prestamoBiciMin * 60, tarde = rest < 0;
+        activa = `<div class="bici-card ${tarde ? 'late' : ''}"><div class="bh"><span class="chip ${tarde ? 'lleno' : 'ok'}">${I(tarde ? 'alert' : 'bike', 's14')}${tarde ? 'Tiempo cumplido' : 'Préstamo en curso'}</span><span class="num muted">Bici ${B.bici}</span></div>
+          <div class="muted" style="font-size:12px">${tarde ? 'Devuelve la bicicleta en la estación más cercana' : 'Tiempo restante'}</div><div class="num" style="font-size:40px;font-weight:700;line-height:1.1;color:${tarde ? 'var(--lleno)' : 'var(--txt)'}">${tarde ? '+' + mmss(-rest) : mmss(rest)}</div>
+          <div class="bar" style="margin:8px 0 12px"><i style="width:${Math.min(100, (1 - Math.max(0, rest) / tot) * 100)}%;background:${tarde ? 'var(--lleno)' : 'var(--ok)'}"></i></div>
+          <div class="muted" style="font-size:12px;margin-bottom:6px">Devolver en:</div>
+          <div style="display:flex;gap:8px">${est.map(s => `<button class="btn btn-secondary btn-sm" style="flex:1" data-a="devolver" data-v="${s.id}">${s.nombre.replace('Estación ', '')}</button>`).join('')}</div></div>`;
+      }
+      return `<h1>BiciPOL</h1><p class="muted" style="margin:0 0 14px">Préstamo gratuito de BiciESPOL · Bienestar Politécnico</p>
+        ${activa}
+        <div class="sec-label">Estaciones</div>
+        ${est.map((s, i) => { const libres = Math.max(0, s.disp - s.reservadas);
+          return `<div class="list-item"><span class="li-ic" style="color:var(--ok)">${I('bike')}</span><span class="grow"><b>${s.nombre}${i === 0 ? ' · más cercana' : ''}</b><small>${ui.fmtDist(s.d)} · actualizado ${ui.ago(S.reloj, s.act || S.reloj - 30)}</small></span>
+            <span style="text-align:right;margin-right:6px"><b class="num" style="font-size:22px">${libres}</b><div class="muted" style="font-size:11px">de ${s.total}</div></span>
+            <button class="btn btn-sm ${B || !libres ? 'btn-secondary' : 'btn-primary'}" data-a="reservar" data-v="${s.id}" ${B || !libres ? 'disabled' : ''}>Reservar</button></div>`; }).join('')}
+        <div class="note">Reserva de ${S.params.reservaBiciMin} min (prueba) y préstamo de ${S.params.prestamoBiciMin} min según Bienestar Politécnico. Se retira con carné o Académico.</div>`;
     }
   }
 

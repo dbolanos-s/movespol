@@ -71,6 +71,71 @@ window.MS = window.MS || {};
     return `<svg viewBox="0 0 260 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Bus de ${doors} puerta${doors > 1 ? 's' : ''} (representación conceptual)">${s}</svg>`;
   }
 
+  /* Buses de la flota ESPOL en vista 3/4 (referencia: fotografías del 18/11).
+   * clase: urbano (tipo FTR, letrero ESPOL), coach (parabrisas curvo, espejos tipo antena), buseta (tipo Rosa). */
+  function busFleet(clase = 'urbano', o = {}) {
+    const D = { urbano: { L: 200, H: 78, W: 58 }, coach: { L: 212, H: 86, W: 58 }, buseta: { L: 150, H: 72, W: 52 } }[clase] || { L: 200, H: 78, W: 58 };
+    const { L, H, W } = D;
+    const c = 0.866, s = 0.5, Ox = 22 + (212 - L) * c / 2, Oy = 150 + (212 - L) * s / 2;
+    const NAVY = '#1F3A6E', GLASS = '#22324A', GLASS2 = '#3B4C66';
+    const slant = clase === 'coach' ? 14 : clase === 'buseta' ? 8 : 0;
+    const P = (t, z) => [Ox + t * L * c, Oy + t * L * s - z];
+    const F = (u, z) => { const b = z / H * slant; const p = P(1, z); return [p[0] + u * W * c - b * c, p[1] - u * W * s - b * s]; };
+    const pt = a => a.map(v => v.toFixed(1)).join(',');
+    const poly = (pts, fill, ex = '') => `<polygon points="${pts.map(pt).join(' ')}" fill="${fill}" ${ex}/>`;
+    const sideRect = (t0, t1, z0, z1, fill, ex) => poly([P(t0, z0), P(t1, z0), P(t1, z1), P(t0, z1)], fill, ex);
+    const frontRect = (u0, u1, z0, z1, fill, ex) => poly([F(u0, z0), F(u1, z0), F(u1, z1), F(u0, z1)], fill, ex);
+    const sideText = (t, z, txt, size, fill, w = 800) => { const [x, y] = P(t, z); return `<text transform="matrix(${c},${s},0,1,${x.toFixed(1)},${y.toFixed(1)})" font-family="Manrope" font-weight="${w}" font-size="${size}" fill="${fill}">${txt}</text>`; };
+    const frontText = (u, z, txt, size, fill, anchor = 'middle', w = 800) => { const [x, y] = F(u, z); return `<text transform="matrix(${c},${-s},0,1,${x.toFixed(1)},${y.toFixed(1)})" text-anchor="${anchor}" font-family="Manrope" font-weight="${w}" font-size="${size}" fill="${fill}">${txt}</text>`; };
+    const doors = o.puertas === 2 ? [[.86, .955], [.44, .53]] : [[.86, .955]];
+    if (clase === 'buseta') doors[0] = [.52, .64];
+    let g = '';
+    const sh = q => [q[0] + 5, q[1] + 7];
+    g += poly([sh(P(-.02, 0)), sh(P(1.02, 0)), sh([P(1.02, 0)[0] + W * c, P(1.02, 0)[1] - W * s]), sh([P(-.02, 0)[0] + W * c, P(-.02, 0)[1] - W * s])], '#0F172A', 'opacity=".09"');
+    const roofEnd = 1 - slant / L;
+    g += poly([P(0, H), P(roofEnd, H), [P(roofEnd, H)[0] + W * c, P(roofEnd, H)[1] - W * s], [P(0, H)[0] + W * c, P(0, H)[1] - W * s]], '#EEF2F6', 'stroke="#CBD5E1" stroke-width=".8"');
+    if (clase !== 'buseta') g += poly([P(.36, H + 7), P(.56, H + 7), [P(.56, H + 7)[0] + W * c * .7, P(.56, H + 7)[1] - W * s * .7], [P(.36, H + 7)[0] + W * c * .7, P(.36, H + 7)[1] - W * s * .7]], '#E2E8F0', 'stroke="#CBD5E1" stroke-width=".8"');
+    g += poly([P(0, 0), P(1, 0), P(1, H), P(0, H)], '#FFFFFF', 'stroke="#CBD5E1" stroke-width="1"');
+    if (o.accent) g += sideRect(0, roofEnd, H - 4, H, o.accent);
+    if (clase === 'urbano') g += poly([P(.42, H * .1), P(.84, H * .1), P(.84, H * .5), P(.26, H * .5)], NAVY);
+    else if (clase === 'coach') g += poly([P(.2, H * .12), P(.84, H * .12), P(.84, H * .52), P(.34, H * .52)], NAVY);
+    else g += poly([P(.12, H * .2), P(.5, H * .2), P(.5, H * .52), P(.3, H * .52)], NAVY);
+    const zW0 = clase === 'coach' ? H * .55 : H * .52, zW1 = clase === 'coach' ? H * .9 : H * .87;
+    if (clase === 'coach') {
+      g += sideRect(.03, .84, zW0, zW1, GLASS, 'opacity=".92"');
+    } else {
+      const n = clase === 'buseta' ? 4 : 6; const a = .04, b = clase === 'buseta' ? .5 : .84; const step = (b - a) / n;
+      for (let i = 0; i < n; i++) { const t0 = a + i * step + .006, t1 = a + (i + 1) * step - .006; if (doors.some(([d0, d1]) => t1 > d0 && t0 < d1)) continue; g += sideRect(t0, t1, zW0, zW1, GLASS, 'opacity=".9"'); g += sideRect(t0, t1, zW0 + (zW1 - zW0) * .48, zW0 + (zW1 - zW0) * .52, '#94A3B8', 'opacity=".5"'); }
+      if (clase === 'buseta') g += sideRect(.66, .9, zW0, zW1, GLASS, 'opacity=".9"');
+    }
+    for (const [d0, d1] of doors) { g += sideRect(d0, d1, H * .04, H * .9, '#475569', 'stroke="#fff" stroke-width="1.2"'); g += sideRect(d0 + .006, d1 - .006, H * .5, H * .86, GLASS2); g += sideRect((d0 + d1) / 2 - .002, (d0 + d1) / 2 + .002, H * .04, H * .9, '#CBD5E1'); }
+    if (clase !== 'buseta') g += sideText(.56, H * .23, 'espol', 15, '#fff');
+    else g += sideText(.17, H * .28, 'espol', 12, '#fff');
+    if (o.numero) { const [x, y] = P(clase === 'coach' ? .8 : .82, H * .38); g += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6.5" fill="#fff" stroke="${NAVY}" stroke-width="1.2"/><text x="${x.toFixed(1)}" y="${(y + 3).toFixed(1)}" text-anchor="middle" font-family="Space Grotesk" font-weight="700" font-size="7" fill="${NAVY}">${o.numero}</text>`; }
+    g += poly([F(0, 0), F(1, 0), F(1, H), F(0, H)], '#F4F6F9', 'stroke="#CBD5E1" stroke-width="1"');
+    if (clase === 'urbano') {
+      g += frontRect(.06, .94, H * .86, H * .99, '#1E293B');
+      g += frontText(.5, H * .885, 'ESPOL', 8.5, '#F8FAFC');
+      g += frontRect(.05, .95, H * .44, H * .84, GLASS); g += frontRect(.49, .51, H * .44, H * .84, '#F4F6F9');
+      g += frontRect(.12, .88, H * .3, H * .38, '#CBD5E1'); g += frontRect(.12, .88, H * .25, H * .27, '#CBD5E1');
+    } else if (clase === 'coach') {
+      g += frontRect(.04, .96, H * .4, H * .93, GLASS); g += frontRect(.04, .96, H * .82, H * .93, '#0F172A', 'opacity=".55"');
+      g += frontText(.5, H * .855, 'espol', 7.5, '#E2E8F0', 'middle', 700);
+      g += frontRect(.18, .82, H * .22, H * .3, '#94A3B8');
+      for (const u of [0, 1]) { const [x, y] = F(u, H * .9); const dx = u ? 1 : -1; g += `<path d="M${x.toFixed(1)},${y.toFixed(1)} c${(dx * 6).toFixed(1)},-12 ${(dx * 18).toFixed(1)},-10 ${(dx * 18).toFixed(1)},4 l0,14" fill="none" stroke="#E2E8F0" stroke-width="5" stroke-linecap="round"/><path d="M${x.toFixed(1)},${y.toFixed(1)} c${(dx * 6).toFixed(1)},-12 ${(dx * 18).toFixed(1)},-10 ${(dx * 18).toFixed(1)},4 l0,14" fill="none" stroke="#94A3B8" stroke-width="1"/>`; }
+    } else {
+      g += frontRect(.06, .94, H * .5, H * .9, GLASS);
+      g += frontText(.5, H * .3, 'espol', 8, NAVY, 'middle', 800);
+      g += frontRect(.2, .8, H * .16, H * .22, '#CBD5E1');
+    }
+    g += frontRect(0, 1, 0, H * .13, '#E2E8F0');
+    for (const u of [.12, .88]) { const [x, y] = F(u, H * .2); g += `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="4.2" ry="3.4" fill="#FEF3C7" stroke="#CBD5E1"/>`; }
+    if (o.placa) { g += frontRect(.3, .7, H * .03, H * .14, '#F2CF4A', 'stroke="#1E293B" stroke-width=".6"'); g += frontText(.5, H * .048, o.placa, 6.2, '#111827', 'middle', 800); }
+    for (const t of clase === 'buseta' ? [.18, .78] : [.16, .76]) { const [x, y] = P(t, 0); g += `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="15" ry="11" transform="rotate(30 ${x.toFixed(1)} ${y.toFixed(1)})" fill="#111827"/><ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="6.5" ry="4.8" transform="rotate(30 ${x.toFixed(1)} ${y.toFixed(1)})" fill="#9CA3AF"/>`; }
+    const lbl = `${clase === 'coach' ? 'Bus tipo coach' : clase === 'buseta' ? 'Buseta' : 'Bus urbano'}${o.placa ? ' ' + o.placa : ''}`;
+    return `<svg viewBox="0 18 285 262" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${lbl}">${g}</svg>`;
+  }
+
   /** Vista superior con aforo agregado (Smart Occupancy). No representa posiciones de pasajeros. */
   function busTop(occ, cap, w = 96) {
     const pct = cap ? Math.min(1, occ / cap) : 0;
@@ -98,10 +163,10 @@ window.MS = window.MS || {};
 
   function demandLevel(n, th) {
     th = th || MS.state().params.umbrales;
-    if (n >= th.aglomeracion) return { key: 'lleno', label: 'Aglomeración', color: '#DC2626' };
-    if (n >= th.alta) return { key: 'alta', label: 'Demanda alta', color: '#F97316', text: '#C2410C' };
-    if (n >= th.moderada) return { key: 'med', label: 'Demanda moderada', color: '#EAB308', text: '#A16207' };
-    return { key: 'ok', label: 'Demanda baja', color: '#16A34A' };
+    if (n >= th.aglomeracion) return { key: 'lleno', label: 'Aglomeración', gente: 'Aglomeración', color: '#DC2626' };
+    if (n >= th.alta) return { key: 'alta', label: 'Demanda alta', gente: 'Mucha gente', color: '#F97316', text: '#C2410C' };
+    if (n >= th.moderada) return { key: 'med', label: 'Demanda moderada', gente: 'Varias personas', color: '#EAB308', text: '#A16207' };
+    return { key: 'ok', label: 'Demanda baja', gente: 'Poca gente', color: '#16A34A' };
   }
 
   function fmtEta(sec) {
@@ -122,12 +187,13 @@ window.MS = window.MS || {};
   function h(html) { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; }
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-  const logo = (size = 18) => `<span class="logo" style="font-size:${size}px"><span class="iso"><svg width="16" height="16" viewBox="0 0 28 28" fill="none"><path d="M5 21V8l9 8 9-8v13" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>MoveSpol</span>`;
+  const logo = (h = 30) => `<img class="logo-img" src="assets/logo-movespol.png" alt="MoveSpol" style="height:${h}px"/>`;
+  const iso = (h = 24, blanco) => `<img class="iso-img" src="assets/isotipo-movespol${blanco ? '-blanco' : ''}.png" alt="MoveSpol" style="height:${h}px"/>`;
+  const fleetSvg = b => busFleet(b.clase, { puertas: b.puertas, placa: b.placa !== 'Por asociar' ? b.placa : '', numero: { 5096: '29', 5091: '36' }[b.id] });
 
-  MS.ui = { icon, busIso, busTop, occLevel, occChip, demandLevel, fmtEta, fmtClock, fmtClockS, fmtDist, ago, h, esc, logo };
+  MS.ui = { icon, busIso, busFleet, fleetSvg, busTop, occLevel, occChip, demandLevel, fmtEta, fmtClock, fmtClockS, fmtDist, ago, h, esc, logo, iso };
 })(window.MS);
 
-/* Evita re-dibujar paneles mientras se presiona el puntero (si no, el clic puede perderse). */
 (function (MS) {
   document.addEventListener('pointerdown', () => { MS.hold = true; }, true);
   document.addEventListener('pointerup', () => { setTimeout(() => { MS.hold = false; }, 80); }, true);
