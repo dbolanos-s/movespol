@@ -18,7 +18,6 @@ window.MS = window.MS || {};
       root.addEventListener('change', e => {
         const t = e.target;
         if (t.dataset.r === 'vehiculo') { this.busId = t.value; this.ruta = null; this.render(true); }
-        if (t.dataset.r === 'ruta') { this.ruta = t.value; this.render(true); }
       });
       store.subscribe(() => { const n = performance.now(); if (n - this.last > 500 && !MS.hold) this.render(); });
       this.render(true);
@@ -70,21 +69,16 @@ window.MS = window.MS || {};
     vSeleccion(b) {
       const S = MS.state();
       const asignada = b.ruta || (b.instruccion && b.instruccion.ruta) || '';
-      const ruta = this.ruta != null ? this.ruta : asignada;
-      const expresOk = S.reloj >= S.params.expresInicio && S.reloj <= S.params.expresFin;
-      const distinta = ruta !== asignada;
-      const puede = b.estado !== 'fuera' && !distinta;
+      const R = asignada ? S.rutas[asignada] : null;
       const opts = S.buses.filter(x => x.placa !== 'Por asociar');
+      const plan = !b.fija && MS.sim.enPlanEntrada(S.reloj);
       return `<div class="sel-wrap">
-        <h1>Seleccionar ruta</h1>
-        <p class="who">Conductor: turno mañana · unidad ${b.id}</p>
-        <label class="ofield"><span>Ruta</span><select data-r="ruta">
-          <option value="" ${ruta === '' ? 'selected' : ''}>Sin asignación</option>
-          <option value="completa" ${ruta === 'completa' ? 'selected' : ''}>Ruta Completa</option>
-          <option value="expres" ${ruta === 'expres' ? 'selected' : ''} ${expresOk || asignada === 'expres' ? '' : 'disabled'}>Ruta Exprés (06:45–09:15)</option></select></label>
+        <h1>Iniciar turno</h1>
+        <p class="who">Conductor: turno mañana</p>
         <label class="ofield"><span>Vehículo</span><select data-r="vehiculo">${opts.map(x => `<option value="${x.id}" ${x.id === b.id ? 'selected' : ''}>${x.placa}</option>`).join('')}</select></label>
-        <button class="pill-btn" data-a="comenzar" ${puede ? '' : 'disabled'}>Comenzar</button>
-        <p class="hint">${b.estado === 'fuera' ? 'Esta unidad está fuera de servicio.' : distinta ? `Servicios Generales asignó ${asignada ? S.rutas[asignada].nombre : 'ninguna ruta'} a esta unidad.` : asignada ? 'Ruta asignada por Servicios Generales.' : 'Sin ruta asignada: puedes comenzar y esperar instrucciones.'}</p>
+        <div class="ofield ro"><span>Ruta asignada por Servicios Generales</span><b>${R ? `<i style="background:${R.color}"></i>${R.nombre}` : 'Esperando asignación'}</b></div>
+        <button class="pill-btn" data-a="comenzar" ${b.estado === 'fuera' ? 'disabled' : ''}>Comenzar</button>
+        <p class="hint">${b.estado === 'fuera' ? 'Esta unidad está fuera de servicio.' : plan ? 'De 06:45 a 09:15 cada salida de Garita alterna Completa y Exprés.' : ''}</p>
       </div>`;
     }
 

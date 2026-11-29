@@ -37,15 +37,23 @@ Atajo: en el Panel de demostración usa **+40 en Garita** y velocidad **10x**.
 | Garita | Subida principal · fila única | Sí |
 | FCV | Subida y bajada | — |
 | Rectorado | Bajada · abordaje pendiente de confirmación | — |
-| FCSH | Subida y bajada, incluido regreso a Garita | Sí |
+| FCSH | Subida y bajada, junto al Decanato FCSH | Sí |
 | FCNM | Subida y bajada | No |
-| Frente a FIEC (Gimnasio) | Subida y bajada, en la acera del gimnasio | — |
+| Gimnasio Bienestar | Subida y bajada, frente a FIEC · giro de la Ruta Exprés | — |
 | Terminal | Subida y bajada (reemplaza a FIMCP) | Sí |
 | FADCOM | Solo Ruta Completa | — |
 | UPC | Base operativa (buses estacionados) | — |
 
-- **Ruta Completa** (azul): Garita → FCV → Rectorado → FCSH → FCNM → Frente a FIEC → Terminal → FADCOM → Garita.
-- **Ruta Exprés** (roja, 06:45–09:15): Garita → FCSH → FCNM → Frente a FIEC → Garita. Después de 09:15 las unidades terminan su vuelta y pasan a UPC.
+- **Ruta Completa** (azul): Garita → FCV → Rectorado → FCSH → FCNM → Gimnasio Bienestar → Terminal → FADCOM → Garita.
+- **Ruta Exprés** (roja, 06:45–09:15): Garita → FCSH → FCNM → Gimnasio Bienestar (giro) → Garita. Después de 09:15 las unidades terminan su vuelta y pasan a UPC.
+
+## Reglas de operación
+
+- **06:45–09:15:** cada salida de Garita alterna Ruta Completa y Ruta Exprés.
+- **09:15–17:15:** sale Ruta Completa y el analista de SG decide refuerzos y reasignaciones.
+- **Sin analista:** en el encabezado de SG se cambia a **Automático**. Las recomendaciones se aplican solas con reglas preaprobadas y quedan en el registro de decisiones.
+- **Conductor:** no elige la ruta. Ve la que asignó SG y acepta las instrucciones con el vehículo detenido.
+- **Estudiante:** elige la parada y la ruta que sigue (Completa o Exprés). El mapa muestra solo esa ruta y sus buses.
 
 ## Flota
 

@@ -42,7 +42,6 @@ window.MS = window.MS || {};
       }
       this.lines.expres.line.setStyle({ dashArray: null });
       for (const P of Object.values(S.paradas)) {
-        if (P.base && !this.o.admin) continue;
         const m = L.marker(P.ll, { icon: this.stopIcon(P, false), riseOnHover: true, zIndexOffset: 500 });
         m.on('click', e => { L.DomEvent.stopPropagation(e); this.o.onStop && this.o.onStop(P.id); });
         this.stopM[P.id] = m; this.g.paradas.addLayer(m);
@@ -65,8 +64,8 @@ window.MS = window.MS || {};
     stopIcon(P, sel, dim) {
       const lv = this.nivelParada(P);
       const cls = lv && lv.key === 'lleno' ? ' aglo' : P.base ? ' base' : '';
-      const name = this.o.admin ? (P.corto || P.nombre) : P.nombre;
-      return L.divIcon({ className: '', iconSize: null, html: `<div class="stop-lbl${cls}${sel ? ' sel' : ''}${dim ? ' dim' : ''}"><i></i><span>${name}</span></div>` });
+      const name = P.corto || P.nombre;
+      return L.divIcon({ className: '', iconSize: null, html: `<div class="stop-lbl${cls}${sel ? ' sel' : ''}${dim ? ' dim' : ''}"><i class="sign">${P.base ? '<b>P</b>' : ui.icon('bus')}</i><span>${name}</span></div>` });
     }
     busHtml(b, sel, dim) {
       const S = MS.state();
@@ -76,7 +75,7 @@ window.MS = window.MS || {};
       const pip = this.o.admin && b.estado === 'recorrido' ? `<span class="occ-pip" style="background:${lv.color}"></span>` : '';
       const placa = this.o.admin ? `<span class="plate">${b.id === 'ROSA' ? 'Rosa' : b.id}</span>` : '';
       const mov = off ? '' : b.estado === 'recorrido' && !b.fase ? ' mov' : b.fase || b.estado === 'abordaje' ? ' parada' : '';
-      return `<div class="bus-marker${mov}${sel ? ' sel' : ''}${dim ? ' dim' : ''}${off ? ' off' : ''}" style="--c:${c}"><div class="rot"><span class="arrow"></span><span class="body"></span></div><span class="upright">${ui.icon(off ? 'signalOff' : 'bus')}</span>${pip}${placa}</div>`;
+      return `<div class="bus-marker${mov}${sel ? ' sel' : ''}${dim ? ' dim' : ''}${off ? ' off' : ''}" style="--c:${c}"><div class="rot"><span class="bus-top"><i class="ws"></i><i class="ac"></i><i class="rw"></i></span></div>${off ? `<span class="nogps">${ui.icon('signalOff')}</span>` : ''}${pip}${placa}</div>`;
     }
     setCapa(k, v) { this.capas[k] = v; this.update(); }
     select(stop, bus) { this.sel = { stop, bus }; this.update(true); }
@@ -88,7 +87,7 @@ window.MS = window.MS || {};
       const S = MS.state(); if (!S) return;
       const selBus = this.sel.bus && S.buses.find(b => b.id === this.sel.bus);
       for (const [id, l] of Object.entries(this.lines)) {
-        const vis = this.capas.rutas || (selBus && selBus.ruta === id);
+        const vis = (this.capas.rutas && (!this.rutaSel || this.rutaSel === id)) || (selBus && selBus.ruta === id);
         const dim = selBus && selBus.ruta && selBus.ruta !== id;
         const op = !vis ? 0 : dim ? .18 : .9;
         const w = id === 'completa' ? 7 : 3.5;
@@ -105,6 +104,7 @@ window.MS = window.MS || {};
       if (this.capas.buses) for (const b of S.buses) {
         if (!b.ruta && !this.o.admin) continue;
         if (b.estado === 'fuera') continue;
+        if (this.rutaSel && b.ruta !== this.rutaSel) continue;
         if (!this.o.admin && (b.estado === 'disponible')) continue;
         vis.add(b.id);
         const sel = this.sel.bus === b.id;
