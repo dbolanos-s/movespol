@@ -17,13 +17,6 @@ html = html.replace('href="assets/isotipo-movespol.png"', f'href="{assets["isoti
 def inline_js(m):
     name = m.group(1)
     code = (src / 'js' / name).read_text(encoding='utf-8')
-    if name == 'map.js':
-        # Abierto con doble clic (file://) no hay página de origen y tile.openstreetmap.org puede bloquear los mosaicos.
-        osm = "'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png'"
-        assert osm in code
-        esri = "'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}'"
-        code = code.replace(osm, f"(location.protocol === 'file:' ? {esri} : {osm})")
-        code = code.replace("attribution: '© OpenStreetMap'", "attribution: location.protocol === 'file:' ? '© Esri · OpenStreetMap' : '© OpenStreetMap'")
     if name == 'ui-common.js':
         code = re.sub(r'src="assets/logo-movespol\.png[^"]*"', 'src="${MS_IMG.logo}"', code)
         code = re.sub(r'src="assets/isotipo-movespol\$\{blanco \? \'-blanco\' : \'\'\}\.png[^"]*"',

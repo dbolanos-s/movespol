@@ -64,6 +64,7 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="js/config.js"></script>
   <script src="js/geo.js"></script>
+  <script src="js/map.js?v=3"></script>
   <script src="js/ui-common.js"></script>
   <script src="js/telemetria.js"></script>
   <script>
@@ -73,7 +74,7 @@
     $url.value = tele.url;
 
     const mapa = L.map('mapa', { zoomControl: true }).setView(config.centro, 15);
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(mapa);
+    MS.capaBase(mapa);
     for (const R of Object.values(config.rutas)) L.polyline(R.coords, { color: R.color, weight: R.id === 'completa' ? 5 : 3, opacity: .55 }).addTo(mapa);
     for (const P of config.paradas) L.marker(P.ll, { interactive: false, icon: L.divIcon({ className: '', iconSize: null, html: `<div class="stop"><i></i>${P.corto || P.nombre}</div>` }) }).addTo(mapa);
 

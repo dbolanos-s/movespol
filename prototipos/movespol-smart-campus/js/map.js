@@ -1,5 +1,19 @@
 /* Campus Pulse — mapa del campus (Leaflet + OpenStreetMap) */
 window.MS = window.MS || {};
+MS.capaBase = function (map, extra) {
+  const BASES = {
+    osm: { url: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', attribution: '© OpenStreetMap' },
+    osmfr: { url: 'https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png', attribution: '© OpenStreetMap · OSM France' },
+    esri: { url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', attribution: '© Esri · © OpenStreetMap' },
+  };
+  const local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  const elegir = location.protocol === 'file:' ? 'esri' : local ? 'osm' : 'osmfr';
+  const b = BASES[elegir];
+  const capa = L.tileLayer(b.url, Object.assign({ maxZoom: 19, attribution: b.attribution }, extra || {})).addTo(map);
+  let fallos = 0;
+  capa.on('tileerror', () => { if (elegir !== 'esri' && ++fallos === 3) { capa.setUrl(BASES.esri.url); map.attributionControl.removeAttribution(b.attribution); map.attributionControl.addAttribution(BASES.esri.attribution); } });
+  return capa;
+};
 (function (MS) {
   const { ui } = MS;
 
@@ -12,7 +26,7 @@ window.MS = window.MS || {};
       this.filtroParada = null;
       this.bounds = L.latLngBounds(MS.config.limites);
       this.map = L.map(el, { zoomControl: false, attributionControl: true, center: o.center || MS.config.centro, zoom: o.zoom || MS.config.zoom, minZoom: 15, maxZoom: 19, zoomSnap: 0.25, maxBounds: this.bounds, maxBoundsViscosity: 1 });
-      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, bounds: this.bounds.pad(0.08), attribution: '© OpenStreetMap' }).addTo(this.map);
+      MS.capaBase(this.map, { bounds: this.bounds.pad(0.08) });
       this.map.whenReady(() => this.ajustarMin());
       this.g = { rutas: L.layerGroup().addTo(this.map), halos: L.layerGroup().addTo(this.map), paradas: L.layerGroup().addTo(this.map), cams: L.layerGroup().addTo(this.map), bici: L.layerGroup().addTo(this.map), buses: L.layerGroup().addTo(this.map), me: L.layerGroup().addTo(this.map) };
       this.lines = {}; this.stopM = {}; this.busM = {}; this.halos = {}; this.camM = {}; this.biciM = {};
