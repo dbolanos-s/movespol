@@ -1,0 +1,17 @@
+{
+  "name": "MoveSpol · prototipo",
+  "image": "mcr.microsoft.com/devcontainers/python:3.12",
+  "forwardPorts": [8000],
+  "portsAttributes": {
+    "8000": {
+      "label": "Prototipo MoveSpol",
+      "onAutoForward": "openBrowser"
+    }
+  },
+  "postAttachCommand": "python -m http.server 8000 --directory prototipos/movespol-smart-campus",
+  "customizations": {
+    "codespaces": {
+      "openFiles": ["prototipos/movespol-smart-campus/README.md"]
+    }
+  }
+}
