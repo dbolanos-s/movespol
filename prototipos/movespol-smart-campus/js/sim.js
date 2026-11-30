@@ -92,11 +92,11 @@ window.MS = window.MS || {};
     };
   }
 
-  function init(escenario = 'A') {
+  function init(escenario = 'A', inicio) {
     rnd = rng(11 + escenario.charCodeAt(0));
     const prev = S;
     S = {
-      escenario, reloj: ESCENARIOS[escenario].inicio, velocidad: prev ? prev.velocidad : 1, corriendo: true,
+      escenario, reloj: inicio != null ? inicio : ESCENARIOS[escenario].inicio, velocidad: prev ? prev.velocidad : 1, corriendo: true,
       params: prev ? prev.params : clone(config.parametros),
       rutas: buildRoutes(),
       paradas: {}, buses: [], colaGarita: [],
@@ -437,8 +437,10 @@ window.MS = window.MS || {};
       const f = pronostico(stopId, 15);
       if (c) {
         const exp = ruta === 'expres' && (S.reloj < S.params.expresInicio || S.reloj > S.params.expresFin);
+        const est = estimacionParada(stopId).valor, cap = capacidadEn(stopId, 900);
         S.recs.unshift({ id: 'R' + S.nextId++, key: a.key, t: S.reloj, estado: 'nueva', tipo: 'asignar', ruta, stopId, busId: c.id, fueraHorario: exp,
-          titulo: `Alta demanda en ${P.nombre}`, texto: `Los próximos buses podrían no tener capacidad suficiente. Sugerencia: asignar ${c.nombre} a ${S.rutas[ruta].nombre}${exp ? ' (activación fuera del horario Exprés)' : ''}.`,
+          porque: `Hay ${est} personas esperando en ${P.nombre} y se estiman ~${Math.round(tasa(stopId, S.reloj) * 15)} llegadas más en 15 min; los buses de ese lapso ofrecen ${cap} espacios. ${c.nombre} está disponible${c.donde === 'upc' ? ' en UPC' : ''} y puede sumarse ${stopId === 'garita' ? 'a la fila de salida de Garita' : 'al recorrido'}.`,
+          titulo: `Alta demanda en ${P.nombre}`, texto: `Los próximos buses podrían no tener capacidad suficiente. Sugerencia: asignar ${c.nombre} a ${S.rutas[ruta].nombre}${stopId === 'garita' ? ', en el orden de salida de Garita' : ''}${exp ? ' (activación fuera del horario Exprés)' : ''}.`,
           just: [`${estimacionParada(stopId).valor} personas esperando (${estimacionParada(stopId).fuente.toLowerCase()}).`,
             `Espacios estimados en buses que llegan en 15 min: ${capacidadEn(stopId, 900)}.`,
             `Proyección a 15 min: ~${f.valor} personas sin espacio (confianza ${f.confianza.toLowerCase()}, reglas de simulación).`,
@@ -449,6 +451,7 @@ window.MS = window.MS || {};
         if (!donante || ruta === 'completa' || cob - 1 < S.params.coberturaMinCompleta) continue;
         S.recs.unshift({ id: 'R' + S.nextId++, key: a.key, t: S.reloj, estado: 'nueva', tipo: 'reasignar', ruta, stopId, busId: donante.id,
           titulo: `Alta demanda en ${P.nombre}`, texto: `No hay unidades disponibles. Reasignar ${donante.nombre} a ${S.rutas[ruta].nombre} al llegar a Garita.`,
+          porque: `No hay unidades libres. ${donante.nombre} es la unidad de Ruta Completa con menos pasajeros y cambiaría de ruta solo al llegar a Garita.`,
           just: [`Sin unidades disponibles.`, `${donante.nombre} es la unidad de Ruta Completa con menor ocupación.`, `La cobertura mínima de Ruta Completa se mantiene.`] });
       }
     }
@@ -473,18 +476,32 @@ window.MS = window.MS || {};
     const listaB = llega ? lista.concat([{ eta: etaNuevo, cap: capNueva }]) : lista;
     const capB = capA + (llega ? capNueva : 0);
     const tA = tiempoLimpiar([...lista]), tB = tiempoLimpiar([...listaB]);
-    let otras = 'Sin afectación: la unidad estaba disponible.';
-    if (rec.tipo === 'reasignar') {
-      const n = S.buses.filter(x => x.ruta === 'completa' && x.estado !== 'fuera').length;
+    const minCob = S.params.coberturaMinCompleta;
+    const cobAntes = S.buses.filter(x => x.ruta === 'completa' && x.estado !== 'fuera' && !x.rutaPendiente).length;
+    const quita = rec.tipo === 'reasignar' && b.ruta === 'completa' && rec.ruta !== 'completa';
+    const cobDespues = cobAntes - (quita ? 1 : 0) + (rec.tipo === 'asignar' && rec.ruta === 'completa' ? 1 : 0);
+    let otras = `Ninguna ruta pierde unidades: ${b.nombre} estaba disponible${b.donde === 'upc' ? ' en UPC' : ''}.`;
+    if (quita) {
       const ciclo = cicloS('completa');
-      otras = `Ruta Completa pasa de ${n} a ${n - 1} unidades: frecuencia efectiva de ~${Math.round(ciclo / n / 60)} a ~${Math.round(ciclo / (n - 1) / 60)} min.`;
+      otras = `Ruta Completa pasa de ${cobAntes} a ${cobDespues} unidades: frecuencia efectiva de ~${Math.round(ciclo / cobAntes / 60)} a ~${cobDespues ? Math.round(ciclo / cobDespues / 60) : '—'} min.`;
     }
-    return {
-      parada: P.nombre, esperando: W,
-      actual: { espacios: capA, pendientes: Math.max(0, W - capA), espera: tA },
-      propuesta: { espacios: capB, pendientes: Math.max(0, W - capB), espera: tB, etaNuevo, llega },
-      otras,
-    };
+    const actual = { espacios: capA, pendientes: Math.max(0, W - capA), espera: tA };
+    const propuesta = { espacios: capB, pendientes: Math.max(0, W - capB), espera: tB, etaNuevo, llega };
+    const cumpleCob = cobDespues >= minCob;
+    const mejora = llega && capB > capA;
+    let veredicto, conclusion;
+    if (!cumpleCob) {
+      veredicto = 'cobertura';
+      conclusion = `Esta propuesta dejaría la Ruta Completa con ${cobDespues} unidad${cobDespues === 1 ? '' : 'es'}, por debajo del mínimo configurado (${minCob}). Revisa la decisión o descártala.`;
+    } else if (!mejora) {
+      veredicto = 'sin-mejora';
+      conclusion = `Con los cálculos actuales, esta propuesta no aumenta los espacios disponibles en los próximos 15 min${llega ? '' : ' porque la unidad no llegaría a tiempo'}. Revisa otra unidad o descarta la recomendación.`;
+    } else {
+      veredicto = 'ok';
+      conclusion = `Esta decisión podría aumentar la capacidad de atención en ${capB - capA} espacios en los próximos 15 min sin retirar la cobertura mínima de la Ruta Completa (${cobDespues} unidades; mínimo ${minCob}).` +
+        (propuesta.pendientes ? ` Aun así, podrían quedar ~${propuesta.pendientes} personas esperando.` : '');
+    }
+    return { parada: P.nombre, esperando: W, actual, propuesta, otras, cobertura: { antes: cobAntes, despues: cobDespues, min: minCob, cumple: cumpleCob }, veredicto, conclusion };
   }
   function cicloS(ruta) {
     const R = S.rutas[ruta];
@@ -494,7 +511,7 @@ window.MS = window.MS || {};
   function aplicarRec(id, por = 'Analista de SG') {
     const r = S.recs.find(x => x.id === id); if (!r) return;
     const b = S.buses.find(x => x.id === r.busId);
-    r.estado = 'aplicada';
+    r.estado = 'aplicada'; r.tApl = S.reloj; r.por = por;
     const al = S.alertas.find(a => a.key === r.key); if (al) al.atendida = true;
     S.recs = S.recs.filter(x => !(x !== r && x.estado === 'nueva' && x.busId === r.busId));
     if (r.tipo === 'asignar') {
@@ -699,6 +716,14 @@ window.MS = window.MS || {};
     setVelocidad(v) { S.velocidad = v; store.emit(); },
     toggle() { S.corriendo = !S.corriendo; store.emit(); },
     reiniciar() { init(S.escenario); },
+    /** Caso guiado «Pedro»: simulación del pico de 08:30 con más personas en Garita. No usa ni modifica registros históricos. */
+    casoPedro() {
+      init('A', 8 * 3600 + 30 * 60);
+      S.modo = 'analista'; S.velocidad = 1; S.corriendo = true;
+      S.caso = { id: 'pedro', t0: S.reloj, vioConductor: false };
+      MS.sim.agregarPersonas('garita', 40);
+    },
+    salirCaso() { if (S) { S.caso = null; store.emit(); } },
     escenario(id) { init(id); },
     congestion(on) { S.congestion = on; store.emit(); },
     demanda(stopId, factor) { if (stopId) S.extraDemanda[stopId] = factor; else S.params.factorDemanda = factor; store.emit(); },

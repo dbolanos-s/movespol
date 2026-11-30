@@ -605,6 +605,95 @@ details.acc[open] summary .chev { transform: rotate(90deg); }
 .adm-head .right { flex: none; min-width: 0; }
 @media (max-width: 1500px) { .adm-head .right .chip.neutral { display: none; } }
 
+/* Caso guiado de Servicios Generales */
+.caso-bar { position: absolute; z-index: 650; top: 12px; left: 64px; right: 64px; max-width: 760px; margin: 0 auto; background: #fff; border-radius: 16px; box-shadow: 0 10px 30px rgba(15, 23, 42, .18); border: 1px solid var(--borde); padding: 10px 14px; }
+.caso-bar .ct { display: flex; align-items: center; gap: 10px; }
+.caso-bar .steps { display: flex; gap: 4px; flex: 1; flex-wrap: wrap; }
+.caso-bar .steps span { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: var(--txt-2); padding: 3px 8px 3px 4px; border-radius: 999px; }
+.caso-bar .steps i { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 11px; background: #F1F5F9; color: var(--txt-2); }
+.caso-bar .steps .cur { background: rgba(0, 59, 113, .08); color: var(--azul); }
+.caso-bar .steps .cur i { background: var(--azul); color: #fff; }
+.caso-bar .steps .done { color: var(--ok); }
+.caso-bar .steps .done i { background: rgba(22, 163, 74, .14); color: var(--ok); }
+.caso-bar .cb { display: inline-flex; align-items: center; gap: 4px; border: 0; background: none; font: inherit; font-size: 12px; font-weight: 700; color: var(--txt-2); cursor: pointer; padding: 4px 6px; border-radius: 8px; }
+.caso-bar .cb:hover { background: #F1F5F9; }
+.caso-bar .cm { display: flex; align-items: center; gap: 12px; margin-top: 8px; border-top: 1px dashed var(--borde); padding-top: 8px; }
+.caso-bar .tx { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.caso-bar .tx b { font-size: 15px; color: var(--txt); }
+.caso-bar .tx span { font-size: 12.5px; color: var(--txt-2); }
+.caso-bar .acts { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.cap-alert { display: flex; gap: 8px; align-items: flex-start; background: rgba(220, 38, 38, .07); border: 1px solid rgba(220, 38, 38, .25); color: #991B1B; border-radius: 12px; padding: 8px 12px; margin-bottom: 10px; }
+.cap-alert b { display: block; font-size: 13px; }
+.cap-alert small { font-size: 12px; color: #7F1D1D; }
+.rec .just .porque { font-size: 13px; color: var(--txt); margin-bottom: 8px; line-height: 1.45; }
+.rec .just .porque b { display: block; font-size: 12px; margin-bottom: 2px; }
+.res-list { display: flex; flex-direction: column; gap: 6px; }
+.res-row { display: flex; gap: 10px; align-items: flex-start; }
+.res-row i { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; flex: none; margin-top: 1px; }
+.res-row.ok i { background: rgba(22, 163, 74, .14); color: var(--ok); }
+.res-row.pend i { background: rgba(249, 115, 22, .14); color: var(--alta); }
+.res-row b { display: block; font-size: 13px; }
+.res-row small { font-size: 12px; color: var(--txt-2); }
+.compare .row span { padding-right: 10px; }
+.compare .row.hl { background: rgba(22, 163, 74, .07); margin: 0 -8px; padding: 6px 8px; border-radius: 8px; }
+.compare .row.bad b { color: var(--lleno); }
+.compare .row em { font-style: normal; font-size: 12px; font-weight: 800; margin-left: 6px; padding: 1px 6px; border-radius: 6px; }
+.compare .row em.up { background: rgba(22, 163, 74, .14); color: #15803D; }
+.compare .row em.down { background: rgba(220, 38, 38, .12); color: #B91C1C; }
+.compare .row small { font-size: 11px; color: var(--txt-2); font-weight: 600; }
+.compare .nc { font-family: Manrope, sans-serif; font-weight: 600; font-size: 12px; color: var(--txt-2); }
+.compare .foot { font-size: 12px; color: var(--txt-2); margin-top: 8px; line-height: 1.4; }
+.concl { display: flex; gap: 8px; align-items: flex-start; margin-top: 12px; border-radius: 12px; padding: 10px 12px; font-size: 13.5px; font-weight: 600; line-height: 1.45; }
+.concl.ok { background: rgba(22, 163, 74, .09); color: #166534; }
+.concl.warn { background: rgba(249, 115, 22, .1); color: #9A3412; }
+.w-driver.pulse { animation: drvPulse 1.6s ease-out 2; border-radius: 20px; }
+@keyframes drvPulse { 0% { box-shadow: 0 0 0 0 rgba(0, 92, 169, .55); } 100% { box-shadow: 0 0 0 22px rgba(0, 92, 169, 0); } }
+
+/* Demostración guiada (lienzo 16:9 de 2400 × 1350 que se escala a la pantalla) */
+.demo-bar .guia-btn { display: inline-flex; align-items: center; gap: 6px; background: var(--azul-2, #005CA9); color: #fff; font-weight: 700; font-size: 13px; padding: 6px 12px; border-radius: 10px; }
+body.guia-on { background: #0B1220; overflow: hidden; }
+body.guia-on .demo-bar { display: none; }
+body.guia-on .stage { position: fixed; inset: auto; top: 0; left: 0; width: 2400px; height: 1350px; overflow: hidden; transform-origin: 0 0; display: block !important; padding: 0; background: linear-gradient(180deg, #EEF3F9, #E3EAF3); }
+body.guia-on .stage > .w-student, body.guia-on .stage > .w-admin, body.guia-on .stage > .w-driver { position: absolute; transition: transform .7s ease, opacity .7s ease, filter .7s ease; }
+body.guia-on .w-student { left: 40px; top: 52px; transform: scale(1.3); transform-origin: top left; }
+body.guia-on .w-admin { left: 620px; top: 52px; width: 1740px; }
+body.guia-on .w-admin .slot-admin { height: 800px; }
+body.guia-on .w-driver { left: 620px; top: 704px; transform: scale(.68); }
+body.guia-on .slot-label { font-size: 15px; color: #334155; }
+body.guia-on .gdim { opacity: .45; filter: saturate(.55); }
+body.guia-on .w-student.gfoco { transform: scale(1.33); }
+body.guia-on .w-driver { transform-origin: bottom left; }
+body.guia-on .w-driver.gfoco { transform: scale(.72); z-index: 10; }
+body.guia-on .gfoco .phone, body.guia-on .gfoco .slot-admin, body.guia-on .gfoco .slot-driver { box-shadow: 0 0 0 4px #005CA9, 0 0 60px rgba(0, 92, 169, .35); }
+.guia { position: absolute; inset: 0; z-index: 5000; pointer-events: none; font-family: Manrope, sans-serif; }
+.guia .g-link { position: absolute; inset: 0; width: 100%; height: 100%; }
+.guia .g-link path { fill: none; stroke: #005CA9; stroke-width: 6; stroke-linecap: round; opacity: 0; transition: opacity .3s; }
+.guia .g-link circle { fill: #fff; stroke: #005CA9; stroke-width: 6; opacity: 0; }
+.guia .g-ring { position: absolute; display: none; border: 4px solid #F59E0B; border-radius: 16px; box-shadow: 0 0 0 6px rgba(245, 158, 11, .25); animation: gRing 1.2s ease-in-out infinite; }
+@keyframes gRing { 50% { box-shadow: 0 0 0 14px rgba(245, 158, 11, .08); } }
+.guia .g-flash { position: absolute; display: none; left: 1490px; top: 120px; transform: translateX(-50%); background: #9A3412; color: #fff; font-weight: 800; font-size: 26px; padding: 12px 24px; border-radius: 14px; box-shadow: 0 12px 30px rgba(0, 0, 0, .25); }
+.guia .g-ben .b { position: absolute; transform: translateX(-50%); background: var(--azul); color: #fff; font-weight: 800; font-size: 26px; padding: 8px 22px; border-radius: 999px; white-space: nowrap; box-shadow: 0 10px 26px rgba(0, 59, 113, .35); animation: fadeIn .6s ease both; }
+.guia .g-ben .b small { display: block; font-size: 14px; font-weight: 600; opacity: .8; text-align: center; }
+.guia .g-panel { position: absolute; left: 1356px; top: 902px; width: 1004px; height: 420px; pointer-events: auto; background: #0F172A; color: #fff; border-radius: 22px; padding: 26px 32px; box-shadow: 0 20px 50px rgba(15, 23, 42, .35); display: flex; flex-direction: column; }
+.guia .g-panel .ph { display: flex; align-items: baseline; gap: 14px; }
+.guia .g-panel .esc { font-size: 15px; font-weight: 700; color: #93C5FD; text-transform: uppercase; letter-spacing: .06em; }
+.guia .g-panel .ph b { font-size: 22px; }
+.guia .g-panel .sub { flex: 1; font-size: 34px; line-height: 1.32; font-weight: 600; margin-top: 16px; }
+.guia .g-panel .nota { display: flex; align-items: center; gap: 8px; min-height: 24px; font-size: 15px; color: #FDBA74; }
+.guia .g-panel .prog { position: relative; height: 8px; background: #334155; border-radius: 99px; margin: 14px 0 16px; overflow: hidden; }
+.guia .g-panel .prog i { position: absolute; left: 0; top: 0; bottom: 0; background: #60A5FA; border-radius: 99px; }
+.guia .g-panel .prog span { position: absolute; top: 0; bottom: 0; width: 3px; background: #0F172A; z-index: 1; }
+.guia .g-panel .ctl { display: flex; align-items: center; gap: 10px; }
+.guia .g-panel .ctl button { display: inline-flex; align-items: center; gap: 6px; background: #1E293B; color: #E2E8F0; font: inherit; font-size: 16px; font-weight: 700; padding: 9px 14px; border-radius: 12px; border: 0; cursor: pointer; }
+.guia .g-panel .ctl button.on { background: #1D4ED8; color: #fff; }
+.guia .g-panel .ctl .tm { margin-left: auto; font-variant-numeric: tabular-nums; color: #94A3B8; font-size: 16px; }
+.guia .g-cierre { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(255, 255, 255, .96); opacity: 0; transition: opacity 1s ease; text-align: center; pointer-events: none; }
+.guia .g-cierre.on { opacity: 1; }
+.guia .g-cierre h2 { font-size: 64px; color: var(--azul); margin: 36px 0 12px; font-weight: 800; }
+.guia .g-cierre p { font-size: 20px; color: #64748B; margin: 0; }
+.guia .g-panel { z-index: 3; }
+.guia .g-cierre { z-index: 2; }
+
 </style>
 </head>
 <body>
@@ -1106,11 +1195,11 @@ window.MS = window.MS || {};
     };
   }
 
-  function init(escenario = 'A') {
+  function init(escenario = 'A', inicio) {
     rnd = rng(11 + escenario.charCodeAt(0));
     const prev = S;
     S = {
-      escenario, reloj: ESCENARIOS[escenario].inicio, velocidad: prev ? prev.velocidad : 1, corriendo: true,
+      escenario, reloj: inicio != null ? inicio : ESCENARIOS[escenario].inicio, velocidad: prev ? prev.velocidad : 1, corriendo: true,
       params: prev ? prev.params : clone(config.parametros),
       rutas: buildRoutes(),
       paradas: {}, buses: [], colaGarita: [],
@@ -1451,8 +1540,10 @@ window.MS = window.MS || {};
       const f = pronostico(stopId, 15);
       if (c) {
         const exp = ruta === 'expres' && (S.reloj < S.params.expresInicio || S.reloj > S.params.expresFin);
+        const est = estimacionParada(stopId).valor, cap = capacidadEn(stopId, 900);
         S.recs.unshift({ id: 'R' + S.nextId++, key: a.key, t: S.reloj, estado: 'nueva', tipo: 'asignar', ruta, stopId, busId: c.id, fueraHorario: exp,
-          titulo: `Alta demanda en ${P.nombre}`, texto: `Los próximos buses podrían no tener capacidad suficiente. Sugerencia: asignar ${c.nombre} a ${S.rutas[ruta].nombre}${exp ? ' (activación fuera del horario Exprés)' : ''}.`,
+          porque: `Hay ${est} personas esperando en ${P.nombre} y se estiman ~${Math.round(tasa(stopId, S.reloj) * 15)} llegadas más en 15 min; los buses de ese lapso ofrecen ${cap} espacios. ${c.nombre} está disponible${c.donde === 'upc' ? ' en UPC' : ''} y puede sumarse ${stopId === 'garita' ? 'a la fila de salida de Garita' : 'al recorrido'}.`,
+          titulo: `Alta demanda en ${P.nombre}`, texto: `Los próximos buses podrían no tener capacidad suficiente. Sugerencia: asignar ${c.nombre} a ${S.rutas[ruta].nombre}${stopId === 'garita' ? ', en el orden de salida de Garita' : ''}${exp ? ' (activación fuera del horario Exprés)' : ''}.`,
           just: [`${estimacionParada(stopId).valor} personas esperando (${estimacionParada(stopId).fuente.toLowerCase()}).`,
             `Espacios estimados en buses que llegan en 15 min: ${capacidadEn(stopId, 900)}.`,
             `Proyección a 15 min: ~${f.valor} personas sin espacio (confianza ${f.confianza.toLowerCase()}, reglas de simulación).`,
@@ -1463,6 +1554,7 @@ window.MS = window.MS || {};
         if (!donante || ruta === 'completa' || cob - 1 < S.params.coberturaMinCompleta) continue;
         S.recs.unshift({ id: 'R' + S.nextId++, key: a.key, t: S.reloj, estado: 'nueva', tipo: 'reasignar', ruta, stopId, busId: donante.id,
           titulo: `Alta demanda en ${P.nombre}`, texto: `No hay unidades disponibles. Reasignar ${donante.nombre} a ${S.rutas[ruta].nombre} al llegar a Garita.`,
+          porque: `No hay unidades libres. ${donante.nombre} es la unidad de Ruta Completa con menos pasajeros y cambiaría de ruta solo al llegar a Garita.`,
           just: [`Sin unidades disponibles.`, `${donante.nombre} es la unidad de Ruta Completa con menor ocupación.`, `La cobertura mínima de Ruta Completa se mantiene.`] });
       }
     }
@@ -1487,18 +1579,32 @@ window.MS = window.MS || {};
     const listaB = llega ? lista.concat([{ eta: etaNuevo, cap: capNueva }]) : lista;
     const capB = capA + (llega ? capNueva : 0);
     const tA = tiempoLimpiar([...lista]), tB = tiempoLimpiar([...listaB]);
-    let otras = 'Sin afectación: la unidad estaba disponible.';
-    if (rec.tipo === 'reasignar') {
-      const n = S.buses.filter(x => x.ruta === 'completa' && x.estado !== 'fuera').length;
+    const minCob = S.params.coberturaMinCompleta;
+    const cobAntes = S.buses.filter(x => x.ruta === 'completa' && x.estado !== 'fuera' && !x.rutaPendiente).length;
+    const quita = rec.tipo === 'reasignar' && b.ruta === 'completa' && rec.ruta !== 'completa';
+    const cobDespues = cobAntes - (quita ? 1 : 0) + (rec.tipo === 'asignar' && rec.ruta === 'completa' ? 1 : 0);
+    let otras = `Ninguna ruta pierde unidades: ${b.nombre} estaba disponible${b.donde === 'upc' ? ' en UPC' : ''}.`;
+    if (quita) {
       const ciclo = cicloS('completa');
-      otras = `Ruta Completa pasa de ${n} a ${n - 1} unidades: frecuencia efectiva de ~${Math.round(ciclo / n / 60)} a ~${Math.round(ciclo / (n - 1) / 60)} min.`;
+      otras = `Ruta Completa pasa de ${cobAntes} a ${cobDespues} unidades: frecuencia efectiva de ~${Math.round(ciclo / cobAntes / 60)} a ~${cobDespues ? Math.round(ciclo / cobDespues / 60) : '—'} min.`;
     }
-    return {
-      parada: P.nombre, esperando: W,
-      actual: { espacios: capA, pendientes: Math.max(0, W - capA), espera: tA },
-      propuesta: { espacios: capB, pendientes: Math.max(0, W - capB), espera: tB, etaNuevo, llega },
-      otras,
-    };
+    const actual = { espacios: capA, pendientes: Math.max(0, W - capA), espera: tA };
+    const propuesta = { espacios: capB, pendientes: Math.max(0, W - capB), espera: tB, etaNuevo, llega };
+    const cumpleCob = cobDespues >= minCob;
+    const mejora = llega && capB > capA;
+    let veredicto, conclusion;
+    if (!cumpleCob) {
+      veredicto = 'cobertura';
+      conclusion = `Esta propuesta dejaría la Ruta Completa con ${cobDespues} unidad${cobDespues === 1 ? '' : 'es'}, por debajo del mínimo configurado (${minCob}). Revisa la decisión o descártala.`;
+    } else if (!mejora) {
+      veredicto = 'sin-mejora';
+      conclusion = `Con los cálculos actuales, esta propuesta no aumenta los espacios disponibles en los próximos 15 min${llega ? '' : ' porque la unidad no llegaría a tiempo'}. Revisa otra unidad o descarta la recomendación.`;
+    } else {
+      veredicto = 'ok';
+      conclusion = `Esta decisión podría aumentar la capacidad de atención en ${capB - capA} espacios en los próximos 15 min sin retirar la cobertura mínima de la Ruta Completa (${cobDespues} unidades; mínimo ${minCob}).` +
+        (propuesta.pendientes ? ` Aun así, podrían quedar ~${propuesta.pendientes} personas esperando.` : '');
+    }
+    return { parada: P.nombre, esperando: W, actual, propuesta, otras, cobertura: { antes: cobAntes, despues: cobDespues, min: minCob, cumple: cumpleCob }, veredicto, conclusion };
   }
   function cicloS(ruta) {
     const R = S.rutas[ruta];
@@ -1508,7 +1614,7 @@ window.MS = window.MS || {};
   function aplicarRec(id, por = 'Analista de SG') {
     const r = S.recs.find(x => x.id === id); if (!r) return;
     const b = S.buses.find(x => x.id === r.busId);
-    r.estado = 'aplicada';
+    r.estado = 'aplicada'; r.tApl = S.reloj; r.por = por;
     const al = S.alertas.find(a => a.key === r.key); if (al) al.atendida = true;
     S.recs = S.recs.filter(x => !(x !== r && x.estado === 'nueva' && x.busId === r.busId));
     if (r.tipo === 'asignar') {
@@ -1713,6 +1819,14 @@ window.MS = window.MS || {};
     setVelocidad(v) { S.velocidad = v; store.emit(); },
     toggle() { S.corriendo = !S.corriendo; store.emit(); },
     reiniciar() { init(S.escenario); },
+    /** Caso guiado «Pedro»: simulación del pico de 08:30 con más personas en Garita. No usa ni modifica registros históricos. */
+    casoPedro() {
+      init('A', 8 * 3600 + 30 * 60);
+      S.modo = 'analista'; S.velocidad = 1; S.corriendo = true;
+      S.caso = { id: 'pedro', t0: S.reloj, vioConductor: false };
+      MS.sim.agregarPersonas('garita', 40);
+    },
+    salirCaso() { if (S) { S.caso = null; store.emit(); } },
     escenario(id) { init(id); },
     congestion(on) { S.congestion = on; store.emit(); },
     demanda(stopId, factor) { if (stopId) S.extraDemanda[stopId] = factor; else S.params.factorDemanda = factor; store.emit(); },
@@ -2413,6 +2527,7 @@ window.MS = window.MS || {};
         <div class="ops" data-r="opsgrid">
           <div class="map-card">
             <div class="lmap" data-r="lmap"></div>
+            <div data-r="caso"></div>
             <div class="map-tools">
               <div><button class="icon-btn" data-a="capas" title="Capas">${I('layers')}</button><div data-r="layers"></div></div>
             </div>
@@ -2487,9 +2602,64 @@ window.MS = window.MS || {};
       const S = this.S();
       const open = this.openRec === r.id;
       return `<div class="rec"><div class="rh"><span class="smart" style="padding:0;border:0;background:none;margin:0"><span class="si">${I('sparkles', 's16')}</span></span><div style="flex:1"><b>${r.titulo}</b><p>${r.texto}</p></div></div>
-        ${open ? `<div class="just"><b style="font-size:12px">Justificación</b><ul style="margin:4px 0 0;padding-left:16px">${r.just.map(j => `<li>${j}</li>`).join('')}</ul></div>` : ''}
-        ${r.estado === 'aplicada' ? `<span class="chip ok">${I('check', 's14')}Aplicada · esperando confirmación del conductor</span>` :
+        ${open ? `<div class="just">${r.porque ? `<div class="porque"><b>Por qué se propone</b>${r.porque}</div>` : ''}<b style="font-size:12px">Datos considerados</b><ul style="margin:4px 0 0;padding-left:16px">${r.just.map(j => `<li>${j}</li>`).join('')}</ul></div>` : ''}
+        ${r.estado === 'aplicada' ? this.resultado(r) :
         `<div class="acts"><button class="btn btn-sm btn-secondary" data-a="just" data-v="${r.id}">${open ? 'Ocultar justificación' : 'Ver justificación'}</button><button class="btn btn-sm btn-secondary" data-a="whatif" data-v="${r.id}">Simular impacto</button><button class="btn btn-sm btn-primary" data-a="aplicar" data-v="${r.id}">Aplicar</button><button class="btn btn-sm btn-ghost" data-a="descartar" data-v="${r.id}">Descartar</button></div>`}</div>`;
+    }
+
+    /* Resultado de una decisión autorizada: qué cambió y qué falta. */
+    confirmada(r) {
+      const S = this.S(); const b = S.buses.find(x => x.id === r.busId);
+      return !!b && S.decisiones.some(d => d.por === 'Conductor' && d.t >= (r.tApl || 0) && d.texto.startsWith(b.nombre + ' confirmó'));
+    }
+    resultado(r) {
+      const S = this.S(); const b = S.buses.find(x => x.id === r.busId); if (!b) return '';
+      const R = S.rutas[r.ruta]; const conf = this.confirmada(r);
+      const fila = (ok, t, d) => `<div class="res-row ${ok ? 'ok' : 'pend'}"><i>${I(ok ? 'check' : 'clock', 's14')}</i><div><b>${t}</b><small>${d}</small></div></div>`;
+      return `<div class="res-list">
+        ${fila(true, 'Decisión autorizada', `${b.nombre} → ${R.nombre}${r.tipo === 'asignar' && r.stopId === 'garita' ? ' · fila de salida de Garita' : r.tipo === 'reasignar' ? ' · se aplica al llegar a Garita' : ''}`)}
+        ${fila(conf, 'Conductor notificado', conf ? 'Instrucción confirmada por el conductor' : 'Instrucción pendiente de confirmación')}
+        ${fila(true, 'Operación actualizada', `Registrada en el Centro de Control · ${ui.fmtClock(r.tApl || r.t)}${r.por ? ` · ${r.por}` : ''}`)}
+        <div class="acts" style="margin-top:8px">${conf ? '' : `<button class="btn btn-sm btn-primary" data-a="verConductor">${I('bus', 's16')}Ver pantalla del conductor</button>`}<button class="btn btn-sm btn-ghost" data-a="alertas">Ver registro</button></div></div>`;
+    }
+
+    /* Caso guiado «Pedro»: los pasos se derivan del estado real de la simulación. */
+    casoRec() {
+      const S = this.S(); if (!S.caso) return null;
+      return S.recs.find(r => r.stopId === 'garita' && r.t >= S.caso.t0 && (r.estado === 'nueva' || r.estado === 'aplicada')) || null;
+    }
+    iniciarCaso() {
+      sim.casoPedro();
+      this.mod = 'ops'; this.drawer = null; this.modal = null; this.openRec = null;
+      if (this.wide) this.toggleWide();
+      this.renderSide(); this.renderDrawer(); this.renderModal();
+      this.select('stop', 'garita');
+      this.map.userMoved = true; this.map.focus(this.S().paradas.garita.ll, 16);
+    }
+    renderCaso() {
+      const box = this.$('caso'); const S = this.S();
+      if (!box) return;
+      if (!S.caso || this.mod !== 'ops') { box.innerHTML = ''; return; }
+      const r = this.casoRec(); const b = r && S.buses.find(x => x.id === r.busId);
+      const conf = r && r.estado === 'aplicada' && this.confirmada(r);
+      const paso = !r ? 0 : r.estado === 'nueva' ? (this.modal && this.modal.t === 'whatif' ? 1 : 0) : (S.caso.vioConductor || conf ? 3 : 2);
+      const est = sim.estimacionParada('garita').valor, w = r ? sim.whatIf(r) : null;
+      let msg, act = '';
+      if (paso === 0) {
+        msg = `<b>La demanda aumenta. ¿Tenemos suficiente capacidad para atenderla?</b><span>${est} personas en la fila de Garita${w ? ` y ~${w.esperando - est} más en 15 min · ${w.actual.espacios} espacios en los buses de ese lapso` : ''}</span>`;
+        act = r ? `<button class="btn btn-sm btn-secondary" data-a="just" data-v="${r.id}">${this.openRec === r.id ? 'Ocultar justificación' : 'Ver justificación'}</button><button class="btn btn-sm btn-primary" data-a="whatif" data-v="${r.id}">Simular impacto</button>` : '<span class="muted" style="font-size:12px">Sin recomendación: la capacidad prevista alcanza.</span>';
+      } else if (paso === 1) msg = '<b>Compara la situación actual con la propuesta antes de decidir.</b><span>La operación no cambia hasta que autorices.</span>';
+      else if (paso === 2) {
+        msg = `<b>Decisión autorizada: ${b.nombre} → ${S.rutas[r.ruta].nombre}.</b><span>La instrucción quedó pendiente de confirmación del conductor.</span>`;
+        act = `<button class="btn btn-sm btn-primary" data-a="verConductor">${I('bus', 's16')}Ver pantalla del conductor</button>`;
+      } else msg = conf ? `<b>${b.nombre} confirmó la instrucción.</b><span>La operación quedó actualizada en el Centro de Control.</span>` : `<b>Instrucción enviada a ${b.nombre}.</b><span>El conductor la confirma con la unidad detenida.</span>`;
+      const pasos = ['Identificar demanda', 'Simular impacto', 'Autorizar decisión', 'Instrucción al conductor'];
+      const hecho = i => i < paso || (i === 3 && conf);
+      box.innerHTML = `<div class="caso-bar">
+        <div class="ct"><span class="tag-sim">Caso Pedro · simulación 08:30</span>
+          <div class="steps">${pasos.map((l, i) => `<span class="${hecho(i) ? 'done' : ''} ${i === paso && !hecho(i) ? 'cur' : ''}"><i>${hecho(i) ? I('check', 's14') : i + 1}</i>${l}</span>`).join('')}</div>
+          <button class="cb" data-a="casoPedro" title="Reiniciar el caso">${I('reset', 's14')}Reiniciar</button><button class="cb" data-a="casoSalir" title="Salir del caso">${I('x', 's14')}</button></div>
+        <div class="cm"><div class="tx">${msg}</div><div class="acts">${act}</div></div></div>`;
     }
 
     ctxDefault() {
@@ -2527,6 +2697,7 @@ window.MS = window.MS || {};
       return `${head}
         <div class="ctx-body">
           ${lv.key === 'lleno' ? `<div class="aglo-banner">${I('alert', 's16')}Aglomeración en ${P.corto || P.nombre}</div>` : ''}
+          ${(a => a ? `<div class="cap-alert">${I('alert', 's16')}<div><b>${a.titulo}</b><small>${a.detalle} · estimado por el simulador</small></div></div>` : '')(S.alertas.find(x => x.key === 'cap:' + id && !x.cerrada && !x.atendida))}
           <div class="mini-stat">
             <div><small>Personas esperando</small><b>${est.valor}</b><small>${est.fuente}</small></div>
             <div><small>Concentración</small><b class="t" style="color:${lv.text || lv.color}">${lv.gente}</b></div>
@@ -2739,7 +2910,7 @@ window.MS = window.MS || {};
     }
 
     /* ---------------- Modales ---------------- */
-    openModal(m) { this.modal = m; this.renderModal(); }
+    openModal(m) { this.modal = m; this.renderModal(); this.renderCaso(); }
     renderModal() {
       const box = this.$('modal');
       if (!this.modal) { box.innerHTML = ''; return; }
@@ -2808,14 +2979,28 @@ window.MS = window.MS || {};
     modalWhatIf(id) {
       const S = this.S(); const r = S.recs.find(x => x.id === id); if (!r) return '';
       const w = sim.whatIf(r); const b = S.buses.find(x => x.id === r.busId);
-      const t = v => v == null ? '<span class="muted" style="font-family:Manrope;font-weight:600;font-size:12px">Sin información suficiente</span>' : `${Math.round(v / 60)} min`;
-      return `<div class="mh">${I('sparkles', 's24')}<div style="flex:1"><h3>Simular impacto</h3><small>${r.titulo} · la operación no cambia hasta que apruebes</small></div><button class="icon-btn" style="box-shadow:none" data-a="cerrarModal">${I('x', 's16')}</button></div>
+      const t = v => v == null ? '<span class="nc">No calculable con la capacidad prevista</span>' : `${Math.max(1, Math.round(v / 60))} min`;
+      const dif = (a, c, menosEsMejor) => { if (a === c) return ''; const d = c - a; const bien = menosEsMejor ? d < 0 : d > 0; return `<em class="${bien ? 'up' : 'down'}">${d > 0 ? '+' : '−'}${Math.abs(d)}</em>`; };
+      const row = (l, v, cls = '', extra = '') => `<div class="row ${cls}"><span>${l}</span><b>${v}${extra}</b></div>`;
+      const ok = w.veredicto === 'ok'; const cob = w.cobertura;
+      return `<div class="mh">${I('sparkles', 's24')}<div style="flex:1"><h3>Simular impacto</h3><small>${r.titulo} · la operación no cambia hasta que autorices</small></div><button class="icon-btn" style="box-shadow:none" data-a="cerrarModal">${I('x', 's16')}</button></div>
         <div class="mb"><div class="compare">
-          <div><h4>Situación actual</h4><div class="row"><span>Personas en ${w.parada} en 15 min</span><b>${w.esperando}</b></div><div class="row"><span>Espacios disponibles (15 min)</span><b>${w.actual.espacios}</b></div><div class="row"><span>Podrían quedar esperando</span><b style="color:${w.actual.pendientes ? 'var(--lleno)' : 'var(--ok)'}">${w.actual.pendientes}</b></div><div class="row"><span>Tiempo estimado de espera</span><b>${t(w.actual.espera)}</b></div></div>
-          <div class="prop"><h4>Situación propuesta</h4><div class="row"><span>${r.tipo === 'asignar' ? 'Unidad adicional' : 'Unidad reasignada'}</span><b style="font-family:Manrope">${b.nombre}</b></div><div class="row"><span>Espacios disponibles (15 min)</span><b>${w.propuesta.espacios}</b></div><div class="row"><span>Podrían quedar esperando</span><b style="color:${w.propuesta.pendientes ? 'var(--lleno)' : 'var(--ok)'}">${w.propuesta.pendientes}${w.propuesta.llega ? '' : '*'}</b></div><div class="row"><span>Tiempo estimado de espera</span><b>${t(w.propuesta.espera)}</b></div></div>
+          <div><h4>Situación actual</h4>
+            ${row('Personas que podrían permanecer esperando', w.actual.pendientes, w.actual.pendientes ? 'bad' : '')}
+            ${row('Espacios disponibles en los próximos 15 min', w.actual.espacios)}
+            ${row('Tiempo estimado de espera', t(w.actual.espera))}
+            <div class="foot">${w.esperando} personas previstas en ${w.parada} en 15 min</div></div>
+          <div class="prop"><h4>Situación propuesta</h4>
+            ${row(r.tipo === 'asignar' ? 'Unidad adicional' : 'Unidad reasignada', `<span style="font-family:Manrope">${b.nombre}</span>`)}
+            ${row('Espacios disponibles después de la decisión', w.propuesta.espacios, w.propuesta.espacios !== w.actual.espacios ? 'hl' : '', dif(w.actual.espacios, w.propuesta.espacios, false))}
+            ${row('Personas que podrían permanecer esperando', w.propuesta.pendientes + (w.propuesta.llega ? '' : '*'), w.propuesta.pendientes !== w.actual.pendientes ? 'hl' : w.propuesta.pendientes ? 'bad' : '', dif(w.actual.pendientes, w.propuesta.pendientes, true))}
+            ${row('Cobertura de Ruta Completa', `${cob.antes} → ${cob.despues} <small>(mín. ${cob.min})</small>`, cob.cumple ? '' : 'bad')}
+            <div class="foot">${w.otras}</div></div>
         </div>
-        <div class="note"><b>Llegada estimada de la unidad:</b> ${w.propuesta.etaNuevo != null ? `${Math.round(w.propuesta.etaNuevo / 60)} min desde ${r.tipo === 'asignar' ? 'Garita' : 'su posición actual vía Garita'}` : 'no calculable'}.${w.propuesta.llega ? '' : ' *No llegaría dentro de 15 min.'}<br><b>Afectación a otras rutas:</b> ${w.otras}</div></div>
-        <div class="mf"><button class="btn btn-secondary" data-a="cerrarModal">Cancelar</button><button class="btn btn-primary" data-a="aplicar" data-v="${r.id}">Aplicar decisión</button></div>`;
+        <div class="concl ${ok ? 'ok' : 'warn'}">${I(ok ? 'check' : 'alert', 's16')}<span>${w.conclusion}</span></div>
+        <div class="note" style="margin-top:10px">Valores estimados por el motor de simulación · llegada de la unidad: ${w.propuesta.etaNuevo != null ? `~${Math.max(1, Math.round(w.propuesta.etaNuevo / 60))} min ${r.tipo === 'asignar' ? 'hasta Garita' : 'vía Garita'}` : 'no calculable'}${w.propuesta.llega ? '' : ' · *no llegaría dentro de 15 min'}.</div></div>
+        <div class="mf">${ok ? `<button class="btn btn-secondary" data-a="cerrarModal">Cancelar</button>` : `<button class="btn btn-ghost" data-a="descartar" data-v="${r.id}">Descartar</button><button class="btn btn-secondary" data-a="revisar" data-v="${r.id}">Revisar unidad</button>`}
+          <button class="btn btn-primary" data-a="aplicar" data-v="${r.id}" ${cob.cumple ? '' : 'disabled'}>Aplicar decisión</button></div>`;
     }
     modalUnidad(id) {
       const S = this.S(); const b = S.buses.find(x => x.id === id); if (!b) return '';
@@ -2885,8 +3070,12 @@ window.MS = window.MS || {};
         case 'atender': sim.atenderAlerta(v); this.render(true); break;
         case 'just': this.openRec = this.openRec === v ? null : v; this.render(true); break;
         case 'whatif': this.openModal({ t: 'whatif', id: v }); break;
-        case 'aplicar': sim.aplicarRec(v); this.modal = null; this.renderModal(); this.render(true); break;
-        case 'descartar': sim.descartarRec(v); this.render(true); break;
+        case 'aplicar': sim.aplicarRec(v); this.modal = null; this.openRec = null; this.renderModal(); this.render(true); break;
+        case 'descartar': sim.descartarRec(v); this.modal = null; this.renderModal(); this.render(true); break;
+        case 'revisar': { const r = S.recs.find(x => x.id === v); if (r) this.openModal({ t: 'reasignar', busId: r.busId, ruta: r.ruta }); break; }
+        case 'casoPedro': this.iniciarCaso(); break;
+        case 'casoSalir': sim.salirCaso(); this.render(true); break;
+        case 'verConductor': if (S.caso) S.caso.vioConductor = true; if (MS.irConductor) MS.irConductor(); this.render(true); break;
         case 'asistente': this.drawer = this.drawer === 'asistente' ? null : 'asistente'; this.renderDrawer(); break;
         case 'alertas': this.drawer = this.drawer === 'alertas' ? null : 'alertas'; this.renderDrawer(); break;
         case 'cerrarDrawer': this.drawer = null; this.renderDrawer(); break;
@@ -2899,7 +3088,7 @@ window.MS = window.MS || {};
         case 'reasignar': this.openModal({ t: 'reasignar', busId: v, ruta: t.dataset.ruta || (v && S.buses.find(b => b.id === v).ruta === 'expres' ? 'completa' : 'expres') }); break;
         case 'asignarAqui': { const c = sim.candidatos()[0]; this.openModal({ t: 'reasignar', busId: c ? c.id : undefined, ruta: S.rutas.expres.paradas.includes(v) && v !== 'garita' ? 'expres' : 'completa' }); break; }
         case 'confirmarRea': sim.reasignar(this.modal.busId || this.$('modal').querySelector('[data-ra=bus]').value, this.modal.ruta || 'expres'); this.modal = null; this.renderModal(); this.render(true); break;
-        case 'cerrarModal': case 'bg': this.modal = null; this.renderModal(); break;
+        case 'cerrarModal': case 'bg': this.modal = null; this.renderModal(); this.renderCaso(); break;
         case 'fuera': sim.setFuera(v, S.buses.find(b => b.id === v).estado !== 'fuera'); this.renderModal(); break;
         case 'sensor': sim.ocupacionManual(v, +t.dataset.d); this.renderModal(); break;
         case 'fv': this.fleetView = v; this.render(true); break;
@@ -2935,7 +3124,7 @@ window.MS = window.MS || {};
       const ops = this.$('ops'), other = this.$('other');
       if (this.mod === 'ops') {
         ops.classList.remove('hidden'); other.classList.add('hidden');
-        this.renderKpis(); this.renderCtx();
+        this.renderKpis(); this.renderCtx(); this.renderCaso();
         if (force) this.renderLayers();
       } else {
         ops.classList.add('hidden'); other.classList.remove('hidden');
@@ -2963,6 +3152,7 @@ window.MS = window.MS || {};
       <div class="row"><button class="btn btn-sm btn-secondary" data-a="demoRun">${I(S.corriendo ? 'pause' : 'play', 's16')}${S.corriendo ? 'Pausar' : 'Reanudar'}</button><button class="btn btn-sm btn-secondary" data-a="demoReset">${I('reset', 's16')}Reiniciar</button>
         <span class="muted" style="font-size:12px;margin-left:8px">Velocidad</span><div class="seg2" style="box-shadow:none">${[1, 2, 5, 10].map(v => `<button class="${S.velocidad === v ? 'on' : ''}" data-a="demoSpeed" data-v="${v}">${v}x</button>`).join('')}</div></div>
       <div class="row"><span class="muted" style="font-size:12px">Escenario</span><select data-demo="esc" style="height:34px;border:1px solid var(--borde);border-radius:10px;padding:0 8px">${Object.entries(MS.ESCENARIOS).map(([k, e]) => `<option value="${k}" ${S.escenario === k ? 'selected' : ''}>${e.nombre} (${e.rango})</option>`).join('')}</select></div>
+      <div class="row"><button class="btn btn-sm ${S.caso ? 'btn-primary' : 'btn-secondary'}" data-a="casoPedro">${I(S.caso ? 'reset' : 'play', 's16')}${S.caso ? 'Reiniciar caso Pedro' : 'Caso Pedro: alta demanda en Garita'}</button>${S.caso ? '<button class="btn btn-sm btn-ghost" data-a="casoSalir">Salir del caso</button>' : ''}<span class="muted" style="font-size:11px">Simulación guiada · 08:30</span></div>
       <div class="row"><button class="btn btn-sm btn-secondary" data-a="demoGente" data-v="garita">+40 en Garita</button><button class="btn btn-sm btn-secondary" data-a="demoGente" data-v="fcsh">+40 en FCSH</button><button class="btn btn-sm btn-secondary" data-a="demoGente" data-v="terminal">+40 en Terminal</button><button class="btn btn-sm btn-secondary" data-a="demoDem">Demanda ×${S.params.factorDemanda >= 1.5 ? '1' : '1.5'}</button></div>
       <div class="row"><button class="btn btn-sm ${S.congestion ? 'btn-primary' : 'btn-secondary'}" data-a="demoCong">${S.congestion ? 'Quitar congestión' : 'Simular congestión'}</button><button class="btn btn-sm btn-secondary" data-a="demoGps">GPS GEA-5568 ${S.buses.find(b => b.id === '5568').gps ? 'desconectar' : 'reconectar'}</button><button class="btn btn-sm btn-secondary" data-a="demoCam">Cámara Terminal ${S.paradas.terminal.cam.online ? 'desconectar' : 'reconectar'}</button></div>
       <div class="muted" style="font-size:11px">${S.velocidad !== 1 ? `<b style="color:var(--alta)">Acelerado ${S.velocidad}x</b>` : 'Tiempo real (1x)'}</div></div>`;
@@ -2979,6 +3169,8 @@ window.MS = window.MS || {};
       case 'demoGps': sim.gps('5568', !S.buses.find(b => b.id === '5568').gps); return true;
       case 'demoCam': sim.camara('terminal', !S.paradas.terminal.cam.online); return true;
       case 'demoChange': if (t.dataset.demo === 'esc') sim.escenario(v); return true;
+      case 'casoPedro': if (MS.cerrarDemo) MS.cerrarDemo(); MS.apps.admin.iniciarCaso(); return true;
+      case 'casoSalir': sim.salirCaso(); return true;
     }
     return false;
   };
@@ -3148,6 +3340,283 @@ window.MS = window.MS || {};
 
 </script>
   <script>
+/* Demostración guiada — «Así funciona MoveSpol». Historia de 3:40 sobre la Vista integrada.
+   Usa el mismo estado del simulador que las tres interfaces; cada paso ejecuta acciones reales del prototipo. Sin voz: subtítulos. */
+window.MS = window.MS || {};
+(function (MS) {
+  const { ui, sim } = MS;
+  const I = ui.icon;
+  const CW = 2400, CH = 1350;            // lienzo 16:9 que se escala a la pantalla
+  const DUR = 220;
+  const BUS_REF = '5097';
+
+  const ESCENAS = [
+    { t: 0, titulo: 'Pedro enfrenta el problema', foco: 'student' },
+    { t: 15, titulo: 'Servicios Generales identifica el problema', foco: 'admin' },
+    { t: 45, titulo: 'Evaluar antes de decidir', foco: 'admin' },
+    { t: 75, titulo: 'El conductor recibe la decisión', foco: 'driver' },
+    { t: 115, titulo: 'Ocupación y ubicación del bus', foco: 'admin' },
+    { t: 140, titulo: 'Pedro consulta la aplicación', foco: 'student' },
+    { t: 185, titulo: 'Monitoreo de las paradas', foco: 'admin' },
+    { t: 205, titulo: 'Resultado para los tres actores', foco: null },
+  ];
+
+  const A = () => MS.apps.admin, E = () => MS.apps.student, D = () => MS.apps.driver, S = () => MS.state();
+  const recCaso = () => S().recs.find(r => r.stopId === 'garita' && (r.estado === 'nueva' || r.estado === 'aplicada'));
+  const recNueva = () => S().recs.find(r => r.stopId === 'garita' && r.estado === 'nueva');
+  const busPend = () => S().buses.find(b => b.instruccion && !b.instruccion.confirmada);
+
+  /* Subtítulos: texto fijo o función que lee el estado real. */
+  const SUBS = [
+    [0, 7, 'Este es Pedro. Acaba de perder el bus en Garita y no sabe cuándo llegará el siguiente.'],
+    [7, 15, 'Mientras él espera, Servicios Generales enfrenta el desafío de atender a los estudiantes que continúan llegando.'],
+    [15, 25, 'Desde el Centro de Control, Servicios Generales puede observar lo que sucede en las paradas y conocer qué unidades se encuentran disponibles.'],
+    [25, 35, 'Cuando aumenta la concentración de estudiantes, MoveSpol permite identificar dónde podría necesitarse una respuesta.'],
+    [35, 45, () => { const a = S().alertas.find(x => x.key === 'cap:garita' && !x.cerrada); return a ? `Alerta del simulador: ${a.titulo.toLowerCase()}. ${a.detalle}.` : 'Con la demanda actual, las reglas del simulador no generan una alerta de capacidad en Garita.'; }],
+    [45, 53, 'MoveSpol no se limita a generar alertas. También permite evaluar posibles decisiones antes de ejecutarlas.'],
+    [53, 64, 'Servicios Generales puede comparar la situación actual con una propuesta…'],
+    [64, 75, () => { const g = MS.guia.whatif; if (!g) return '…y comprobar si asignar otra unidad mejoraría la atención sin comprometer la cobertura de otras rutas.'; return g.alternativa ? `La primera propuesta no era viable. Se evalúa ${g.alternativa} como alternativa.` : '…y comprobar si asignar otra unidad mejoraría la atención sin comprometer la cobertura de otras rutas.'; }],
+    [75, 86, 'Una vez autorizada la decisión, la instrucción llega a la pantalla del conductor.'],
+    [86, 97, () => busPend() ? 'Instrucción pendiente: el conductor puede consultar su recorrido y confirmarla cuando la unidad está detenida.' : 'Desde allí puede consultar su recorrido y confirmar las indicaciones cuando la unidad está detenida.'],
+    [97, 115, 'Así, Servicios Generales y el conductor comparten información operativa sin depender de comunicaciones rutinarias por radio.'],
+    [115, 127, 'Para complementar esta información, MoveSpol propone incorporar un contador de pasajeros y seguimiento GPS.'],
+    [127, 140, 'Así, Servicios Generales podría conocer la ubicación y ocupación estimada de cada unidad y usar esos datos para decidir mejor.'],
+    [140, 150, 'Ahora volvamos a Pedro. Mientras Servicios Generales coordina la operación…'],
+    [150, 163, '…él puede consultar qué buses atienden Garita, cuál es su recorrido y cuánto falta para que llegue el siguiente.'],
+    [163, 175, 'Ya no necesita depender únicamente de ver si aparece un bus:'],
+    [175, 185, 'cuenta con información para decidir cómo movilizarse.'],
+    [185, 195, 'Con las cámaras propuestas para Garita, FCSH y Terminal, el sistema también podría estimar la concentración de estudiantes en las zonas de espera.'],
+    [195, 205, 'Esto permitiría complementar la información de los buses con lo que sucede en las paradas.'],
+    [205, 213, 'Pedro necesita llegar. El conductor necesita instrucciones claras. Y Servicios Generales necesita coordinar mejor sus recursos.'],
+    [213, 220, 'MoveSpol conecta estas necesidades en una sola plataforma.'],
+  ];
+
+  /* Notas que distinguen simulación de registros investigados. */
+  const NOTAS = [
+    [0, 45, 'Escenario simulado de las 08:30 · tasa de abordaje en Garita según el registro del 17/11'],
+    [45, 115, 'Valores calculados por el motor de simulación · no son mediciones en vivo'],
+    [115, 140, 'Conteo simulado · prototipo físico propuesto: ESP32, 2 × HC-SR04 y GPS NEO-6M'],
+    [140, 185, 'Tiempos de llegada estimados por el simulador'],
+    [185, 205, 'Detección de personas con YOLO: simulación experimental'],
+  ];
+
+  /* Acciones en el tiempo. Cada una se ejecuta una sola vez al cruzar su instante. */
+  const pasos = [];
+  const at = (t, fn) => pasos.push({ t, fn });
+  const hl = (t, sel, dur = 2.2) => at(t, () => { MS.guia.marca = { sel, hasta: t + dur }; });
+  const click = (t, sel) => at(t, () => { const el = document.querySelector(sel); if (el && !el.disabled) el.click(); });
+  const enlace = (t, de, a) => at(t, () => MS.guia.enlace(de, a));
+
+  // Escena 1
+  at(0.4, () => { E().setSheet('intermedio'); });
+  enlace(12, 'student', 'admin');
+  // Escena 2
+  at(15, () => { const a = A(); a.select('stop', 'garita'); a.map.userMoved = true; a.map.focus(S().paradas.garita.ll, 16); });
+  at(18, () => { A().map.setCapa('concentracion', true); A().renderLayers(); });
+  at(21, () => { sim.agregarPersonas('garita', 40); MS.guia.flash = { txt: '+40 personas en Garita (simulación)', hasta: 27 }; });
+  hl(30, '.ctx .cap-alert', 4);
+  at(36, () => { const el = document.querySelector('.ctx .rec'); if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); });
+  hl(37, '.ctx .rec', 6);
+  // Escena 3
+  hl(46, '.ctx .rec [data-a=just]', 1.8);
+  click(47.6, '.ctx .rec [data-a=just]');
+  at(48.4, () => { const el = document.querySelector('.ctx .rec .just'); if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); });
+  hl(54, '.ctx .rec [data-a=whatif]', 1.8);
+  at(55.6, () => { const r = recNueva(); if (r) A().openModal({ t: 'whatif', id: r.id }); });
+  at(58, () => { const r = recNueva(); if (!r) return; const w = sim.whatIf(r); MS.guia.whatif = { veredicto: w.veredicto };
+    if (w.veredicto !== 'ok') { const alt = sim.candidatos().find(b => b.id !== r.busId && sim.whatIf({ ...r, busId: b.id }).veredicto === 'ok');
+      if (alt) { r.busId = alt.id; MS.guia.whatif.alternativa = alt.nombre; A().renderModal(); } } });
+  hl(60, '.modal .compare .prop', 6);
+  hl(67, '.modal .concl', 5);
+  // Escena 4
+  hl(74.6, '.modal [data-a=aplicar]', 1.6);
+  at(76.2, () => { const b = document.querySelector('.modal [data-a=aplicar]'); const r = recNueva(); if (b && !b.disabled && r && sim.whatIf(r).veredicto === 'ok') b.click(); });
+  at(77, () => { const el = document.querySelector('.ctx .res-list'); if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); });
+  enlace(77.4, 'admin', 'driver');
+  hl(80, '.w-driver .ins-card', 5);
+  hl(95, '.w-driver .ins-card [data-a=aceptar]', 2);
+  at(97, () => { const b = busPend(); const btn = document.querySelector('.w-driver .ins-card [data-a=aceptar]'); if (b && btn && !btn.disabled) btn.click(); });
+  hl(99, '.w-driver .stepper', 4);
+  hl(104, '.ctx .res-list', 5);
+  // Escena 5
+  at(115.5, () => { const r = recCaso(); const id = r ? r.busId : BUS_REF; A().openModal({ t: 'unidad', id }); });
+  at(117, () => { const d = document.querySelector('.modal details.tech'); if (d) d.open = true; const m = document.querySelector('.modal'); if (m) m.scrollTop = 0; });
+  hl(118, '.modal .occ-box', 3);
+  at(121, () => { const d = document.querySelector('.modal details.tech'); if (d) d.scrollIntoView({ block: 'start', behavior: 'smooth' }); });
+  hl(122, '.modal [data-a=sensor][data-d="1"]', 1.6);
+  click(123.6, '.modal [data-a=sensor][data-d="1"]');
+  hl(124, '.modal .tech .mini-stat', 3);
+  hl(129, '.modal [data-a=sensor][data-d="-1"]', 1.6);
+  click(130.6, '.modal [data-a=sensor][data-d="-1"]');
+  hl(131, '.modal .tech .log', 4);
+  hl(135, '.w-driver .card.occ', 3);
+  at(139, () => { A().modal = null; A().renderModal(); });
+  // Escena 6
+  at(141, () => { E().selStop('garita'); E().setSheet('expandido'); });
+  hl(151, '.w-student .sheet', 5);
+  at(160, () => { const lista = sim.proximos('garita', 4); const x = lista.find(y => y.b.id === (recCaso() || {}).busId) || lista[0]; if (x) E().selBus(x.b.id); });
+  hl(161, '.w-student .sheet', 6);
+  at(176, () => { const st = E(); st.modo = 'parada'; st.busSel = null; st.map.select(S().estudiante.parada, null); st.setSheet('intermedio'); st.render(true); });
+  // Escena 7
+  at(185, () => { const a = A(); a.sel = null; a.map.select(null, null); a.map.setCapa('concentracion', true); a.map.setCapa('camaras', true); a.map.userMoved = false; a.map.fit(); a.render(true); });
+  at(188, () => A().openModal({ t: 'cam', id: 'garita' }));
+  hl(189, '.modal .cam-view', 4);
+  at(196, () => A().openModal({ t: 'cam', id: 'fcsh' }));
+  hl(197, '.modal .mini-stat', 4);
+  at(203.5, () => { A().modal = null; A().renderModal(); });
+  // Escena 8
+  at(205, () => { MS.guia.beneficios = true; });
+  at(214, () => { MS.guia.cierre = true; });
+
+  const G = MS.guia = {
+    activo: false, jugando: false, t: 0, sub: true, marca: null, flash: null, beneficios: false, cierre: false, whatif: null,
+
+    abrir() {
+      if (this.activo) return;
+      this.activo = true;
+      if (MS.cerrarDemo) MS.cerrarDemo();
+      document.body.classList.add('guia-on');
+      this.stage = document.querySelector('[data-r=stage]');
+      if (MS.irVista) MS.irVista('integrada');
+      this.root = document.createElement('div'); this.root.className = 'guia'; this.stage.appendChild(this.root);
+      this.root.innerHTML = `<svg class="g-link" viewBox="0 0 ${CW} ${CH}"><path data-r="lp" d=""/><circle data-r="lc" r="14"/></svg>
+        <div class="g-ring" data-r="ring"></div>
+        <div class="g-flash" data-r="flash"></div>
+        <div class="g-ben" data-r="ben"></div>
+        <div class="g-panel" data-r="panel"></div>
+        <div class="g-cierre" data-r="cierre"><div>${ui.logo(120)}<h2>De esperar a ciegas a decidir con certeza</h2><p>Escenario simulado · capacidades, concentración y tiempos estimados no son mediciones reales</p></div></div>`;
+      this.$ = s => this.root.querySelector(`[data-r=${s}]`);
+      this.root.addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (b) this.cmd(b.dataset.g); });
+      this._onResize = () => this.escalar(); window.addEventListener('resize', this._onResize);
+      this._onKey = e => { if (e.key === ' ') { e.preventDefault(); this.cmd('play'); } if (e.key === 'Escape' && !document.fullscreenElement) this.cmd('salir'); };
+      window.addEventListener('keydown', this._onKey);
+      this.reiniciar();
+      this.loop();
+    },
+    cerrar() {
+      this.activo = false; this.jugando = false;
+      cancelAnimationFrame(this.raf);
+      window.removeEventListener('resize', this._onResize); window.removeEventListener('keydown', this._onKey);
+      if (this.root) this.root.remove();
+      document.body.classList.remove('guia-on');
+      this.stage.style.transform = ''; this.stage.style.left = '';
+      ['student', 'admin', 'driver'].forEach(k => this.stage.querySelector('.w-' + k).classList.remove('gfoco', 'gdim'));
+      if (document.fullscreenElement) document.exitFullscreen();
+      if (!S().corriendo) sim.toggle();
+      if (MS.irVista) MS.irVista('integrada');
+    },
+    reiniciar() {
+      // Estado inicial reproducible: escenario A a las 08:30, analista en turno, tiempo real.
+      sim.init('A', 8 * 3600 + 30 * 60);
+      const st = S(); st.modo = 'analista'; st.velocidad = 1; st.corriendo = true;
+      Object.assign(st.estudiante, { parada: 'garita', permiso: true, ruta: null, ubicacion: [-2.15262, -79.95398], lejos: false });
+      const a = A(); const l = a.root.querySelector('[data-r=login]'); if (l) l.remove();
+      a.modal = null; a.drawer = null; a.openRec = null; a.sel = null; a.mod = 'ops'; a.renderSide(); a.renderDrawer(); a.renderModal();
+      a.map.setCapa('concentracion', false); a.map.setCapa('camaras', false); a.map.userMoved = false; a.map.fit(); a.render(true);
+      const e = E(); e.vista = 'mapa'; e.tab = 'mapa'; e.buscando = false; e.renderShell(); e.selStop('garita');
+      const d = D(); d.busId = '5093'; d.iniciado = true; d.pantalla = 'ruta'; d.render(true);
+      this._ben = null; this.t = 0; this.idx = 0; this.marca = null; this.flash = null; this.beneficios = false; this.cierre = false; this.whatif = null;
+      pasos.sort((x, y) => x.t - y.t);
+      this.jugando = true; this.last = performance.now();
+      this.escalar();
+    },
+    cmd(c) {
+      if (c === 'play') { if (this.t >= DUR) { this.reiniciar(); return; } this.jugando = !this.jugando; this.last = performance.now(); if (S().corriendo !== this.jugando) sim.toggle(); }
+      if (c === 'reiniciar') this.reiniciar();
+      if (c === 'cc') this.sub = !this.sub;
+      if (c === 'full') { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {}); }
+      if (c === 'salir') this.cerrar();
+      this.pintar(true);
+    },
+    escalar() {
+      const k = Math.min(innerWidth / CW, innerHeight / CH);
+      this.k = k;
+      this.stage.style.transform = `scale(${k})`;
+      this.stage.style.left = Math.max(0, (innerWidth - CW * k) / 2) + 'px';
+      setTimeout(() => { A().map.invalidate(); if (E().map) E().map.invalidate(); }, 80);
+    },
+    loop() {
+      if (!this.activo) return;
+      const now = performance.now();
+      if (this.jugando) {
+        this.t = Math.min(DUR, this.t + (now - this.last) / 1000);
+        while (this.idx < pasos.length && pasos[this.idx].t <= this.t) { try { pasos[this.idx].fn(); } catch (err) { console.warn('guía', err); } this.idx++; }
+        if (this.t >= DUR) { this.jugando = false; if (S().corriendo) sim.toggle(); }
+      }
+      this.last = now;
+      this.pintar();
+      this.raf = requestAnimationFrame(() => this.loop());
+    },
+    escena() { let e = ESCENAS[0]; for (const x of ESCENAS) if (this.t >= x.t) e = x; return e; },
+    rectDe(sel) {
+      const el = document.querySelector(sel); if (!el) return null;
+      const r = el.getBoundingClientRect(), s = this.stage.getBoundingClientRect();
+      if (!r.width) return null;
+      return { x: (r.left - s.left) / this.k, y: (r.top - s.top) / this.k, w: r.width / this.k, h: r.height / this.k };
+    },
+    enlace(de, a) {
+      const c = k => { const r = this.rectDe('.w-' + k + (k === 'student' ? ' .phone' : k === 'admin' ? ' .slot-admin' : ' .slot-driver')); return r ? [r.x + r.w / 2, r.y + r.h / 2] : [0, 0]; };
+      const [x1, y1] = c(de), [x2, y2] = c(a);
+      const mx = (x1 + x2) / 2, my = Math.min(y1, y2) - 120;
+      this.link = { d: `M${x1},${y1} Q${mx},${my} ${x2},${y2}`, t0: this.t, dur: 1.6 };
+    },
+    pintar(force) {
+      const e = this.escena(); const t = this.t;
+      // foco
+      for (const k of ['student', 'admin', 'driver']) {
+        const w = this.stage.querySelector('.w-' + k);
+        const on = e.foco === k; const dim = e.foco && !on && !this.cierre;
+        w.classList.toggle('gfoco', on); w.classList.toggle('gdim', !!dim);
+      }
+      // marca sobre el elemento destacado
+      const ring = this.$('ring');
+      const m = this.marca && t <= this.marca.hasta ? this.rectDe(this.marca.sel) : null;
+      if (m) { ring.style.cssText = `display:block;left:${m.x - 8}px;top:${m.y - 8}px;width:${m.w + 16}px;height:${m.h + 16}px`; } else ring.style.display = 'none';
+      // enlace animado entre paneles
+      const lp = this.$('lp'), lc = this.$('lc');
+      if (this.link && t - this.link.t0 <= this.link.dur + 0.6) {
+        lp.setAttribute('d', this.link.d); const p = Math.min(1, (t - this.link.t0) / this.link.dur);
+        const L = lp.getTotalLength(); const pt = lp.getPointAtLength(L * p);
+        lp.style.strokeDashoffset = L * (1 - p); lp.style.strokeDasharray = L; lp.style.opacity = 1;
+        lc.setAttribute('cx', pt.x); lc.setAttribute('cy', pt.y); lc.style.opacity = 1;
+      } else { lp.style.opacity = 0; lc.style.opacity = 0; }
+      // aviso breve
+      const fl = this.$('flash');
+      fl.style.display = this.flash && t <= this.flash.hasta ? 'block' : 'none'; if (this.flash) fl.textContent = this.flash.txt;
+      // beneficios y cierre
+      const benHtml = this.beneficios ? [['student', 'Pedro', 'Información para decidir'], ['admin', 'Servicios Generales', 'Datos para coordinar'], ['driver', 'Conductor', 'Instrucciones claras']].map(([k, q, f]) => {
+        const r = this.rectDe('.w-' + k + (k === 'student' ? ' .phone' : k === 'admin' ? ' .slot-admin' : ' .slot-driver')); if (!r) return '';
+        return `<div class="b" style="left:${Math.round(r.x + r.w / 2)}px;top:${Math.round(r.y + r.h - (k === 'student' ? 150 : 110))}px"><small>${q}</small>${f}</div>`; }).join('') : '';
+      if (benHtml !== this._ben) { this._ben = benHtml; this.$('ben').innerHTML = benHtml; }
+      this.$('cierre').classList.toggle('on', this.cierre);
+      // panel de subtítulos y controles (se repinta solo si cambia)
+      const sub = SUBS.find(s => t >= s[0] && t < s[1]) || (t >= DUR ? SUBS[SUBS.length - 1] : null);
+      const txt = sub ? (typeof sub[2] === 'function' ? sub[2]() : sub[2]) : '';
+      const nota = (NOTAS.find(n => t >= n[0] && t < n[1]) || [0, 0, ''])[2];
+      const n = ESCENAS.indexOf(e) + 1;
+      const key = [n, txt, nota, this.jugando, this.sub, Math.floor(t)].join('|');
+      if (!force && key === this._key) { const bar = this.$('panel').querySelector('.prog i'); if (bar) bar.style.width = (t / DUR * 100) + '%'; return; }
+      this._key = key;
+      const mm = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+      this.$('panel').innerHTML = `
+        <div class="ph"><span class="esc">Escena ${n} de ${ESCENAS.length}</span><b>${e.titulo}</b></div>
+        <div class="sub ${this.sub ? '' : 'off'}">${this.sub ? txt : ''}</div>
+        ${nota ? `<div class="nota">${I('info', 's14')}${nota}</div>` : '<div class="nota"></div>'}
+        <div class="prog">${ESCENAS.map(x => `<span style="left:${x.t / DUR * 100}%"></span>`).join('')}<i style="width:${t / DUR * 100}%"></i></div>
+        <div class="ctl">
+          <button data-g="play" title="${this.jugando ? 'Pausar' : 'Reproducir'} (espacio)">${I(this.jugando ? 'pause' : 'play', 's16')}${this.jugando ? 'Pausar' : t >= DUR ? 'Repetir' : 'Reproducir'}</button>
+          <button data-g="reiniciar">${I('reset', 's16')}Reiniciar</button>
+          <button data-g="cc" class="${this.sub ? 'on' : ''}">CC Subtítulos</button>
+          <button data-g="full">${I('swap', 's16')}Pantalla completa</button>
+          <span class="tm">${mm(t)} / ${mm(DUR)}</span>
+          <button data-g="salir" class="x">${I('x', 's16')}Salir</button>
+        </div>`;
+    },
+  };
+})(window.MS);
+
+</script>
+  <script>
 /* Arranque del prototipo MoveSpol — vistas y barra de demostración */
 window.MS = window.MS || {};
 (function (MS) {
@@ -3176,6 +3645,7 @@ window.MS = window.MS || {};
       const S = MS.state();
       bar.innerHTML = `<span class="brand">${ui.iso(18, true)}MoveSpol · prototipo</span>
         <div class="seg">${VISTAS.map(([k, l]) => `<button class="${vista === k ? 'on' : ''}" data-v="${k}">${l}</button>`).join('')}</div>
+        <button class="guia-btn" data-a="guia">${ui.icon('play', 's16')}Ver demostración guiada</button>
         <span class="dnote">${MS.ESCENARIOS[S.escenario].nombre}</span>
         <div class="clock"><span class="num" style="color:#fff;font-size:15px">${ui.fmtClockS(S.reloj)}</span>${S.velocidad !== 1 ? `<span class="speed-tag">ACELERADO ${S.velocidad}x</span>` : '<span class="dnote">tiempo real 1x</span>'}${!S.corriendo ? '<span class="speed-tag" style="background:#64748B">PAUSA</span>' : ''}
         <button class="seg" style="padding:6px 10px;color:#fff;font-weight:700" data-a="demo">${ui.icon('sliders', 's16')} Panel de demostración</button></div>`;
@@ -3184,11 +3654,23 @@ window.MS = window.MS || {};
       const v = e.target.closest('[data-v]');
       if (v) { vista = v.dataset.v; location.hash = 'vista=' + vista; apply(); }
       if (e.target.closest('[data-a=demo]')) { demoOpen = !demoOpen; renderDemo(); }
+      if (e.target.closest('[data-a=guia]') && MS.guia) MS.guia.abrir();
     });
     const demo = document.querySelector('[data-r=demo]');
     function renderDemo() {
       demo.innerHTML = demoOpen ? `<div style="position:fixed;top:56px;right:12px;z-index:6000;width:520px;box-shadow:0 20px 50px rgba(15,23,42,.3);border-radius:16px;background:#fff">${MS.demoPanelHtml()}</div>` : '';
     }
+    MS.cerrarDemo = () => { demoOpen = false; renderDemo(); };
+    MS.irVista = v => { vista = v; if (location.hash !== '#vista=' + v) location.hash = 'vista=' + v; apply(); };
+    /* Paso discreto hacia la tablet del conductor dentro de la vista integrada. */
+    MS.irConductor = () => {
+      if (vista !== 'integrada' && vista !== 'conductor') { vista = 'integrada'; location.hash = 'vista=integrada'; apply(); }
+      setTimeout(() => {
+        const w = stage.querySelector('.w-driver'); if (!w) return;
+        w.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        w.classList.remove('pulse'); void w.offsetWidth; w.classList.add('pulse');
+      }, vista === 'integrada' ? 450 : 50);
+    };
     demo.addEventListener('click', e => { const t = e.target.closest('[data-a]'); if (t && MS.demoAction(t.dataset.a, t.dataset.v, t)) renderDemo(); });
     demo.addEventListener('change', e => { const t = e.target; if (t.dataset.demo && MS.demoAction('demoChange', t.value, t)) renderDemo(); });
 
@@ -3202,6 +3684,7 @@ window.MS = window.MS || {};
       setTimeout(() => { const am = MS.apps.admin.map; am.map.invalidateSize(); am.fit(); }, 400);
     }
     let lastBar = 0;
+    if (/[?&]guia=1/.test(location.search)) setTimeout(() => MS.guia && MS.guia.abrir(), 600);
     store.subscribe(() => { const n = performance.now(); if (n - lastBar > 500 && !MS.hold) { lastBar = n; renderBar(); if (demoOpen && !demo.contains(document.activeElement)) renderDemo(); } });
     apply();
   }
