@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MoveSpol — Bus en vivo</title>
+  <link rel="icon" type="image/png" href="assets/isotipo-movespol.png" />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <style>
+    :root { --azul: #003B71; --azul-2: #005CA9; --expres: #D62828; --txt: #1E293B; --txt-2: #64748B; --borde: #E2E8F0; --ok: #16A34A; --med: #EAB308; --alta: #F97316; --lleno: #DC2626; --num: 'Space Grotesk', monospace; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; font-family: Manrope, system-ui, sans-serif; color: var(--txt); background: #F5F7FA; }
+    header { height: 60px; display: flex; align-items: center; gap: 14px; padding: 0 18px; background: #0F172A; color: #fff; }
+    header .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 16px; white-space: nowrap; }
+    header .cfg { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+    header input { width: 420px; height: 36px; border-radius: 10px; border: 1px solid #334155; background: #1E293B; color: #fff; padding: 0 12px; font: inherit; font-size: 13px; }
+    button, .btn { height: 36px; padding: 0 14px; border-radius: 10px; border: 0; font: inherit; font-weight: 700; font-size: 13px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
+    .b1 { background: #fff; color: var(--azul); } .b2 { background: #1E293B; color: #CBD5E1; border: 1px solid #334155; }
+    main { position: absolute; top: 60px; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: 1fr 380px; }
+    #mapa { height: 100%; }
+    aside { background: #fff; border-left: 1px solid var(--borde); overflow-y: auto; padding: 18px; }
+    .estado { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 12px; font-weight: 700; font-size: 13px; margin-bottom: 14px; }
+    .estado i { width: 10px; height: 10px; border-radius: 50%; background: currentColor; }
+    .estado.ok { background: rgba(22,163,74,.1); color: #166534; } .estado.warn { background: rgba(249,115,22,.12); color: #9A3412; } .estado.off { background: #F1F5F9; color: var(--txt-2); }
+    h2 { margin: 0 0 2px; font-size: 22px; } .sub { color: var(--txt-2); font-size: 13px; margin-bottom: 14px; }
+    .plate { font: 700 15px var(--num); background: #F2CF4A; border: 1px solid #1E293B; border-radius: 6px; padding: 2px 8px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .grid > div { background: #F8FAFC; border-radius: 12px; padding: 10px 12px; }
+    .grid small { display: block; font-size: 11px; color: var(--txt-2); } .grid b { font: 600 20px var(--num); } .grid b.t { font: 700 14px Manrope; }
+    .occ { border: 1px solid var(--borde); border-radius: 16px; padding: 14px; margin-bottom: 12px; }
+    .occ .big { font: 700 40px var(--num); line-height: 1; } .occ .cap { font: 600 16px var(--num); color: var(--txt-2); }
+    .bar { height: 10px; border-radius: 5px; background: #EEF1F6; overflow: hidden; margin: 10px 0 8px; } .bar i { display: block; height: 100%; transition: width .4s; }
+    .io { display: flex; gap: 16px; font-size: 13px; color: var(--txt-2); } .io b { font: 700 16px var(--num); color: var(--txt); }
+    .note { font-size: 12px; color: var(--txt-2); background: #F8FAFC; border-radius: 12px; padding: 10px 12px; line-height: 1.5; }
+    .seg { display: flex; gap: 6px; margin-bottom: 12px; } .seg button { height: 32px; background: #F1F5F9; color: var(--txt); } .seg button.on { background: var(--azul); color: #fff; }
+    .bus { width: 30px; height: 46px; position: relative; }
+    .bus .rot { position: absolute; inset: 0; transition: transform .6s; }
+    .bus .top { position: absolute; left: 6px; top: 4px; width: 18px; height: 36px; border-radius: 7px 7px 4px 4px; background: var(--c); border: 2px solid #fff; box-shadow: 0 2px 6px rgba(15,23,42,.35); }
+    .bus .top::before { content: ''; position: absolute; left: 2px; right: 2px; top: 2px; height: 6px; border-radius: 4px 4px 1px 1px; background: rgba(15,23,42,.75); }
+    .bus .top::after { content: ''; position: absolute; inset: -6px; border-radius: 10px; border: 2px solid var(--c); animation: ring 1.8s ease-out infinite; }
+    .bus.off .top::after { display: none; }
+    .bus .pl { position: absolute; left: 50%; top: 44px; transform: translateX(-50%); background: #0F172A; color: #fff; font: 700 10px var(--num); padding: 1px 5px; border-radius: 4px; white-space: nowrap; }
+    @keyframes ring { from { transform: scale(.85); opacity: .75; } to { transform: scale(1.6); opacity: 0; } }
+    .stop { display: inline-flex; align-items: center; gap: 5px; transform: translate(-9px, -9px); font: 800 12px Manrope; color: #0F2A4A; white-space: nowrap; text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 6px #fff; }
+    .stop i { width: 16px; height: 16px; border-radius: 5px; background: var(--azul); border: 2px solid #fff; }
+  </style>
+</head>
+<body>
+  <header>
+    <span class="brand" id="brand"></span>
+    <div class="cfg">
+      <input id="url" placeholder="https://tu-proyecto-default-rtdb.firebaseio.com" />
+      <button class="b1" id="conectar">Conectar</button>
+      <button class="b2" id="demo">Datos de prueba</button>
+      <a class="btn b2" href="index.html">Prototipo</a>
+    </div>
+  </header>
+  <main>
+    <div id="mapa"></div>
+    <aside id="panel"></aside>
+  </main>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/geo.js"></script>
+  <script src="js/ui-common.js"></script>
+  <script src="js/telemetria.js"></script>
+  <script>
+    const { ui, geo, config, tele } = MS;
+    document.getElementById('brand').innerHTML = ui.iso(22, true) + 'MoveSpol · Bus en vivo';
+    const $url = document.getElementById('url');
+    $url.value = tele.url;
+
+    const mapa = L.map('mapa', { zoomControl: true }).setView(config.centro, 15);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(mapa);
+    for (const R of Object.values(config.rutas)) L.polyline(R.coords, { color: R.color, weight: R.id === 'completa' ? 5 : 3, opacity: .55 }).addTo(mapa);
+    for (const P of config.paradas) L.marker(P.ll, { interactive: false, icon: L.divIcon({ className: '', iconSize: null, html: `<div class="stop"><i></i>${P.corto || P.nombre}</div>` }) }).addTo(mapa);
+
+    const campus = L.latLngBounds(config.limites);
+    const linea = geo.prepLine(config.rutas.completa.coords);
+    let marcador = null, rastro = L.polyline([], { color: '#0F172A', weight: 3, opacity: .7, dashArray: '4 6' }).addTo(mapa);
+    let seguir = true, ultimoPunto = null;
+    mapa.on('dragstart', () => { seguir = false; pintar(); });
+
+    function htmlBus(d, off) {
+      return `<div class="bus ${off ? 'off' : ''}" style="--c:${off ? '#94A3B8' : '#005CA9'}"><div class="rot" style="transform:rotate(${Math.round(d.rumbo || 0)}deg)"><span class="top"></span></div><span class="pl">${d.placa || 'Bus'}</span></div>`;
+    }
+
+    function pintar() {
+      const d = tele.dato;
+      const edad = tele.edadS();
+      const enLinea = d && edad < 15;
+      const conGps = enLinea && d.gps && d.lat && d.lng;
+      const ll = d && d.lat && d.lng ? [d.lat, d.lng] : null;
+      if (ll) {
+        const html = htmlBus(d, !conGps);
+        if (!marcador) marcador = L.marker(ll, { icon: L.divIcon({ className: '', html, iconSize: [30, 46], iconAnchor: [15, 23] }), zIndexOffset: 1000 }).addTo(mapa);
+        else { marcador.setLatLng(ll); marcador.setIcon(L.divIcon({ className: '', html, iconSize: [30, 46], iconAnchor: [15, 23] })); }
+        if (conGps && (!ultimoPunto || geo.dist(ultimoPunto, ll) > 3)) { rastro.addLatLng(ll); ultimoPunto = ll; if (rastro.getLatLngs().length > 600) rastro.setLatLngs(rastro.getLatLngs().slice(-600)); }
+        if (seguir) mapa.panTo(ll, { animate: true });
+      }
+      const unidad = d && config.unidades.find(u => u.placa === d.placa);
+      const cap = unidad ? unidad.capacidad : 80;
+      const actual = d ? d.actual || 0 : 0;
+      const p = Math.min(1, actual / cap);
+      const lv = ui.occLevel(actual, cap);
+      const dentro = ll && campus.contains(ll);
+      let cerca = '';
+      if (dentro) {
+        const pr = config.paradas.map(P => ({ P, m: geo.dist(ll, P.ll) })).sort((a, b) => a.m - b.m)[0];
+        const enRuta = geo.project(linea, ll).d < 60;
+        cerca = `${enRuta ? 'Sobre la Ruta Completa' : 'Dentro del campus, fuera de la ruta'} · parada más cercana: <b>${pr.P.corto || pr.P.nombre}</b> a ${ui.fmtDist(pr.m)}`;
+      }
+      const estado = tele.estado === 'demo' ? ['ok', 'Datos de prueba (sin ESP32)']
+        : !d ? [tele.estado === 'error' || tele.estado === 'sin-permiso' || tele.estado === 'url-invalida' ? 'warn' : 'off', tele.textoEstado()]
+        : !enLinea ? ['warn', `Sin datos hace ${Math.round(edad)} s · última posición guardada`]
+        : !conGps ? ['warn', `En línea · buscando satélites (${d.sats || 0})`]
+        : ['ok', `En vivo · ${d.sats || 0} satélites`];
+      document.getElementById('panel').innerHTML = `
+        <div class="estado ${estado[0]}"><i></i>${estado[1]}</div>
+        <h2>Bus real <span class="plate">${d && d.placa || '—'}</span></h2>
+        <div class="sub">ESP32 + GPS NEO-6M + conteo en la puerta${unidad ? ' · ' + ({ urbano: 'bus urbano', coach: 'bus coach', buseta: 'buseta' }[unidad.clase]) : ''}</div>
+        <div class="seg"><button class="${seguir ? 'on' : ''}" onclick="seguir=true;pintar()">Seguir al bus</button><button onclick="mapa.fitBounds(campus)">Ver campus</button><button onclick="rastro.setLatLngs([]);ultimoPunto=null">Borrar rastro</button></div>
+        <div class="occ"><small style="color:var(--txt-2);font-weight:700;font-size:12px">PERSONAS A BORDO (sensores de puerta)</small>
+          <div style="margin-top:6px"><span class="big">${actual}</span> <span class="cap">/ ${cap}</span></div>
+          <div class="bar"><i style="width:${p * 100}%;background:${lv.color}"></i></div>
+          <div style="display:flex;justify-content:space-between;align-items:center"><b style="color:${lv.text || lv.color}">${lv.label}</b><div class="io"><span>Entradas <b style="color:var(--ok)">${d ? d.entradas || 0 : 0}</b></span><span>Salidas <b style="color:var(--lleno)">${d ? d.salidas || 0 : 0}</b></span></div></div></div>
+        <div class="grid">
+          <div><small>Velocidad</small><b>${d && conGps ? (+d.vel || 0).toFixed(1) : '—'}</b> <small style="display:inline">km/h</small></div>
+          <div><small>Satélites</small><b>${d ? d.sats || 0 : '—'}</b></div>
+          <div><small>Latitud</small><b class="t">${ll ? d.lat.toFixed(6) : '—'}</b></div>
+          <div><small>Longitud</small><b class="t">${ll ? d.lng.toFixed(6) : '—'}</b></div>
+          <div><small>Último dato</small><b class="t">${d ? (edad < 2 ? 'ahora' : `hace ${Math.round(edad)} s`) : '—'}</b></div>
+          <div><small>Ubicación</small><b class="t">${!ll ? '—' : dentro ? 'Campus ESPOL' : 'Fuera del campus'}</b></div>
+        </div>
+        ${cerca ? `<div class="note" style="margin-bottom:10px">${cerca}</div>` : ''}
+        ${ll ? `<a class="btn b2" style="background:#F1F5F9;color:var(--azul);border:0;margin-bottom:12px" target="_blank" href="https://www.google.com/maps?q=${d.lat},${d.lng}">Abrir en Google Maps</a>` : ''}
+        <div class="note">Fuente: <code>${tele.url ? tele.url + '/buses/real.json' : 'sin configurar'}</code><br>El ESP32 envía su posición y el conteo cada 3 s. Si deja de enviar, el bus queda en su última posición.</div>`;
+    }
+
+    document.getElementById('conectar').onclick = () => { tele.conectar($url.value); pintar(); };
+    document.getElementById('demo').onclick = () => { tele.iniciarDemo(); pintar(); };
+    tele.on(pintar);
+    setInterval(pintar, 1000);
+    if (new URLSearchParams(location.search).has('demo')) tele.iniciarDemo(); else if (tele.url) tele.conectar();
+    pintar();
+  </script>
+</body>
+</html>
