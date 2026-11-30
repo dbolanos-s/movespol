@@ -1743,7 +1743,7 @@ window.MS = window.MS || {};
       this.filtroParada = null;
       this.bounds = L.latLngBounds(MS.config.limites);
       this.map = L.map(el, { zoomControl: false, attributionControl: true, center: o.center || MS.config.centro, zoom: o.zoom || MS.config.zoom, minZoom: 15, maxZoom: 19, zoomSnap: 0.25, maxBounds: this.bounds, maxBoundsViscosity: 1 });
-      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, bounds: this.bounds.pad(0.08), attribution: '© OpenStreetMap' }).addTo(this.map);
+      L.tileLayer((location.protocol === 'file:' ? 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}' : 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png'), { maxZoom: 19, bounds: this.bounds.pad(0.08), attribution: location.protocol === 'file:' ? '© Esri · OpenStreetMap' : '© OpenStreetMap' }).addTo(this.map);
       this.map.whenReady(() => this.ajustarMin());
       this.g = { rutas: L.layerGroup().addTo(this.map), halos: L.layerGroup().addTo(this.map), paradas: L.layerGroup().addTo(this.map), cams: L.layerGroup().addTo(this.map), bici: L.layerGroup().addTo(this.map), buses: L.layerGroup().addTo(this.map), me: L.layerGroup().addTo(this.map) };
       this.lines = {}; this.stopM = {}; this.busM = {}; this.halos = {}; this.camM = {}; this.biciM = {};
