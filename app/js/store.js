@@ -1,5 +1,5 @@
 /* Estado central compartido — MoveSpol
- * Todas las interfaces (estudiante, Servicios Generales, conductor) leen y
+ * Todas las interfaces (estudiante y Servicios Generales) leen y
  * escriben aquí. Es una simulación local en este navegador: no hay backend
  * ni sincronización real entre dispositivos.
  */

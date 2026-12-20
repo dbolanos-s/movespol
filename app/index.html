@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MoveSpol — El campus en movimiento</title>
+  <link rel="icon" type="image/png" href="assets/isotipo-movespol.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="css/styles.css?v=26" />
+  <link rel="stylesheet" href="css/embebido.css?v=1" />
+</head>
+<body>
+  <script>if (/[?&]embed=1/.test(location.search)) document.body.classList.add('embed');</script>
+  <!-- Barra externa del prototipo (no forma parte del producto) -->
+  <div class="demo-bar" data-r="bar"></div>
+  <div data-r="demo"></div>
+
+  <main class="stage" data-r="stage" data-view="integrada">
+    <div class="w-student"><div class="slot-label">Aplicación del estudiante</div><div data-r="student"></div></div>
+    <div class="w-admin"><div class="slot-label">MoveSpol Control · Servicios Generales</div><div class="slot-admin" data-r="admin"></div></div>
+  </main>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="js/config.js?v=26"></script>
+  <script src="js/geo.js?v=26"></script>
+  <script src="js/store.js?v=26"></script>
+  <script src="js/ui-common.js?v=26"></script>
+  <script src="js/sim.js?v=26"></script>
+  <script src="js/map.js?v=26"></script>
+  <script src="js/student.js?v=26"></script>
+  <script src="js/admin.js?v=26"></script>
+  <script src="js/guia.js?v=26"></script>
+  <script src="js/main.js?v=26"></script>
+</body>
+</html>

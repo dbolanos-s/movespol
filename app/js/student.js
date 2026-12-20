@@ -248,8 +248,7 @@ window.MS = window.MS || {};
       const esperando = E.espera && E.espera.parada === P.id;
       const otraEspera = E.espera && E.espera.parada !== P.id;
       const vacio = `<div class="list-item"><span class="li-ic">${I('info')}</span><span class="grow"><b>No hay buses próximos</b><small>${S.rutas[ruta].nombre}</small></span></div>`;
-      const accion = !P.subida || otraEspera ? '' : esperando ? `<button class="btn btn-danger btn-sm" data-a="cancelar">${I('x', 's16')}Cancelar</button>`
-        : `<button class="btn btn-primary btn-sm" data-a="esperar">${I('clock', 's16')}Estoy esperando</button>`;
+      const accion = ''; // el registro "Estoy esperando" se retiró de la app
       const exOk = S.rutas.expres.paradas.includes(P.id);
       const chip = (id, l, ok) => `<button class="rt-chip ${id} ${ruta === id ? 'on' : ''}" data-a="seguir" data-v="${id}" ${ok ? '' : 'disabled'}><i></i>${l}</button>`;
       return `

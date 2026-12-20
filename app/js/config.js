@@ -15,7 +15,7 @@ window.MS = window.MS || {};
       { id: 'garita', nombre: 'Garita', ll: [-2.152736, -79.954242], camara: true, subida: true, bajada: true, nota: 'Fila única · revisión del Académico' },
       { id: 'fcv', nombre: 'FCV', ll: [-2.151880, -79.957490], subida: true, bajada: true, aprox: true, nota: 'FCV · COPOL' },
       { id: 'rectorado', nombre: 'Rectorado', ll: [-2.148622, -79.964834], subida: false, bajada: true, aprox: true, nota: 'Abordaje pendiente de confirmación de SG' },
-      { id: 'fcsh', nombre: 'FCSH', ll: [-2.147960, -79.968010], camara: true, subida: true, bajada: true, nota: 'Parada frente al Bloque 8C' },
+      { id: 'fcsh', nombre: 'FCSH', ll: [-2.147960, -79.968010], camara: false, subida: true, bajada: true, nota: 'Parada frente al Bloque 8C' },
       { id: 'fcnm', nombre: 'FCNM', ll: [-2.146681, -79.968552], subida: true, bajada: true, nota: 'Subida y bajada' },
       { id: 'fiec', nombre: 'Gimnasio Bienestar', ll: [-2.143809, -79.967855], subida: true, bajada: true, nota: 'Frente a FIEC · giro de la Ruta Exprés' },
       { id: 'terminal', nombre: 'Terminal', ll: [-2.144836, -79.965174], camara: true, subida: true, bajada: true, nota: 'Reemplaza a FIMCP como parada' },
@@ -48,6 +48,19 @@ window.MS = window.MS || {};
       { id: '5091', placa: 'GEA-5091', clase: 'coach', puertas: 1, capacidad: 50, ref: 'valor de demostración', verif: 'Foto 18/11 · número 36' },
       { id: '5071', placa: 'GEA-5071', clase: 'urbano', puertas: 1, capacidad: 60, ref: 'valor de demostración', verif: 'Modelo no determinado' },
       { id: 'ROSA', placa: 'Por asociar', clase: 'buseta', puertas: 1, capacidad: 25, ref: 'valor de demostración', verif: 'Buseta tipo Rosa · placa por asociar' },
+    ],
+
+    /* Conductores de demostración (nombres ficticios). estado base: disponible | descanso.
+       "En turno" se calcula cuando el conductor está a cargo de una unidad en servicio. */
+    conductores: [
+      { id: 'c1', nombre: 'Carlos Mendoza', estado: 'disponible' },
+      { id: 'c2', nombre: 'Luis Andrade', estado: 'disponible' },
+      { id: 'c3', nombre: 'Jorge Villacís', estado: 'disponible' },
+      { id: 'c4', nombre: 'Marco Salazar', estado: 'disponible' },
+      { id: 'c5', nombre: 'Pedro Cedeño', estado: 'disponible' },
+      { id: 'c6', nombre: 'Diego Zambrano', estado: 'disponible' },
+      { id: 'c7', nombre: 'Andrés Polo', estado: 'descanso' },
+      { id: 'c8', nombre: 'Ricardo Vera', estado: 'disponible' },
     ],
 
     bicipol: [

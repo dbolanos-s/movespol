@@ -1,0 +1,11 @@
+/* Se activa con ?embed=1: el prototipo dentro de la página de presentación */
+body.embed .demo-bar, body.embed [data-r=demo] { display: none !important; }
+body.embed { background: #E9EDF2; }
+body.embed .stage { inset: 0 !important; }
+body.embed .stage[data-view="estudiante"] { overflow: hidden; padding: 0 !important; }
+.st-welcome { overflow-y: auto; }
+@media (max-width: 500px) {
+  body.embed .stage[data-view="estudiante"] .phone, .stage[data-view="estudiante"] .phone { width: 100vw !important; height: 100% !important; border-radius: 0 !important; padding: 0 !important; }
+  .stage[data-view="estudiante"] .phone .screen { border-radius: 0 !important; }
+  .stage[data-view="estudiante"], .stage[data-view="estudiante"] .w-student, .stage[data-view="estudiante"] [data-r=student] { display: block !important; width: 100vw; height: 100%; padding: 0 !important; }
+}

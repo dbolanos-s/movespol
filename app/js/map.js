@@ -140,12 +140,15 @@ MS.capaBase = function (map, extra) {
       this.g.halos.clearLayers();
       if (this.capas.concentracion || this.capas.demanda) {
         for (const P of Object.values(S.paradas)) {
+          // La concentración proviene solo del conteo de cámaras que envía ESPOL911 (Garita y Terminal).
+          if (!P.cam) continue;
+          if (!P.cam.online) { this.g.halos.addLayer(L.circle(P.ll, { radius: 34, color: '#94A3B8', weight: 2, dashArray: '4 6', fillColor: '#94A3B8', fillOpacity: .12, interactive: false })); continue; }
           const est = this.capas.demanda && this.horizonte ? MS.sim.pronostico(P.id, this.horizonte) : { valor: MS.sim.estimacionParada(P.id).valor, estimado: false };
           const n = est.valor; if (n <= 0) continue;
           const lv = ui.demandLevel(n);
-          const r = 18 + Math.min(60, n * 1.3);
-          this.g.halos.addLayer(L.circle(P.ll, { radius: r, stroke: est.estimado, color: lv.color, weight: 2, dashArray: est.estimado ? '6 6' : null, fillColor: lv.color, fillOpacity: est.estimado ? .14 : .28, interactive: false }));
-          this.g.halos.addLayer(L.circle(P.ll, { radius: r * .55, stroke: false, fillColor: lv.color, fillOpacity: est.estimado ? .12 : .25, interactive: false }));
+          const r = 70 + Math.min(150, n * 2.6); // círculos visibles a la escala del campus
+          this.g.halos.addLayer(L.circle(P.ll, { radius: r, stroke: est.estimado, color: lv.color, weight: 2, dashArray: est.estimado ? '6 6' : null, fillColor: lv.color, fillOpacity: est.estimado ? .16 : .34, interactive: false }));
+          this.g.halos.addLayer(L.circle(P.ll, { radius: r * .55, stroke: false, fillColor: lv.color, fillOpacity: est.estimado ? .14 : .4, interactive: false }));
         }
       }
       for (const [id, m] of Object.entries(this.camM)) {

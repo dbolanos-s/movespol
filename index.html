@@ -1,37 +1,164 @@
 <!doctype html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MoveSpol — El campus en movimiento</title>
-  <link rel="icon" type="image/png" href="assets/isotipo-movespol.png" />
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MoveSpol · Transporte universitario con datos</title>
+  <meta name="description" content="Proyecto de movilidad para ESPOL: app del estudiante, consola de Servicios Generales y un equipo con ESP32 que cuenta personas en el bus. Con prototipo interactivo." />
+  <meta property="og:title" content="MoveSpol · Transporte universitario con datos" />
+  <meta property="og:description" content="App del estudiante, consola de Servicios Generales y equipo IoT del bus. Prueba el prototipo." />
+  <meta property="og:image" content="https://dbolanos-s.github.io/movespol/assets/proyecto.jpg" />
+  <script>/* Los enlaces antiguos (…/#vista=estudiante) siguen abriendo el prototipo */
+    if (/vista=/.test(location.hash)) location.replace('app/index.html' + location.search + location.hash);</script>
+  <link rel="icon" type="image/png" href="app/assets/isotipo-movespol.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <link rel="stylesheet" href="css/styles.css?v=23" />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/sitio.css?v=3" />
+  <script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
 </head>
 <body>
-  <!-- Barra externa del prototipo (no forma parte del producto) -->
-  <div class="demo-bar" data-r="bar"></div>
-  <div data-r="demo"></div>
+  <a class="salto" href="#prototipo">Ir al prototipo</a>
+  <header class="barra">
+    <a href="#inicio" aria-label="MoveSpol, inicio"><img src="app/assets/logo-movespol.png" alt="MoveSpol" width="1200" height="249" /></a>
+    <nav aria-label="Secciones"><a href="#app">App</a><a href="#consola">Consola</a><a href="#prototipo">Probar</a><a href="#arquitectura" class="pc">Arquitectura</a><a href="#equipo" class="pc">Equipo</a></nav>
+  </header>
 
-  <main class="stage" data-r="stage" data-view="integrada">
-    <div class="w-student"><div class="slot-label">Aplicación del estudiante</div><div data-r="student"></div></div>
-    <div class="w-admin"><div class="slot-label">MoveSpol Control · Servicios Generales</div><div class="slot-admin" data-r="admin"></div></div>
-    <div class="w-driver"><div class="slot-label">Interfaz del conductor (1024 × 600)</div><div class="slot-driver" data-r="driver"></div></div>
+  <main>
+    <section id="inicio" class="inicio">
+      <div class="intro">
+        <h1>De esperar a ciegas a decidir con certeza</h1>
+        <p>MoveSpol es un servicio para el bus interno de ESPOL. El estudiante sabe cuándo llega su bus y si tendrá espacio. Servicios Generales ve dónde se acumula la gente y decide a tiempo.</p>
+        <div class="acciones"><a class="btn" href="#prototipo">Probar el prototipo</a><a class="btn sec" href="https://github.com/dbolanos-s/movespol">Ver el código</a></div>
+      </div>
+      <video id="video" controls muted playsinline loop preload="metadata" poster="assets/proyecto.jpg" width="1920" height="1080" aria-label="Resumen del proyecto en 72 segundos: el problema, la app, la consola y el equipo del bus. Sin audio.">
+        <source src="assets/proyecto.mp4" type="video/mp4" />
+      </video>
+    </section>
+
+    <section id="problema" class="problema">
+      <h2>El problema, medido en la parada</h2>
+      <dl class="datos">
+        <div><dt>83</dt><dd>personas se quedaron esperando tras la salida de un solo bus en Garita.<small>Observación de campo, 17 de noviembre de 2026</small></dd></div>
+        <div><dt>34,7 min</dt><dd>tarda cada bus en volver a ofrecer espacio. Casi un tercio lo pasa detenido.<small>Promedio de 10 ciclos, 17 de noviembre de 2026</small></dd></div>
+        <div><dt>198 de 220</dt><dd>personas encuestadas dijeron que definitivamente usarían la app.<small>Encuesta de validación, diciembre de 2026</small></dd></div>
+      </dl>
+    </section>
+
+    <section id="app" class="rec r-app">
+      <div class="rec-t">
+        <h2>App del estudiante</h2>
+        <p class="lema">Responde lo que uno se pregunta en la parada: ¿cuánto falta y voy a caber?</p>
+        <ol class="ruta"><li><button data-t="1.6" data-f="7.2"><b>Encuentra tu parada</b><span>Con la ubicación del celular o eligiéndola en el mapa.</span></button></li><li><button data-t="7.2" data-f="10.9"><b>Compara los buses</b><span>Minutos de espera y espacios que tendrá al llegar, no los que tiene ahora.</span></button></li><li><button data-t="10.9" data-f="18"><b>Mira su recorrido</b><span>Cuántas personas lleva y cuánto tarda a cada parada.</span></button></li><li><button data-t="18" data-f="25.4"><b>Recibe avisos</b><span>Si Servicios Generales suma un bus, la app lo dice.</span></button></li><li><button data-t="25.4" data-f="29"><b>Combina con bicicleta</b><span>Reserva una BiciPOL en la estación más cercana.</span></button></li></ol>
+        
+      </div>
+      <div class="rec-v"><video muted playsinline preload="none" poster="assets/app.jpg" width="590" height="1278" aria-label="La app del estudiante funcionando: parada, buses próximos, recorrido, avisos y BiciPOL."><source src="assets/app.mp4" type="video/mp4" /></video><button class="pausa" aria-label="Pausar video">Pausar</button></div>
+    </section>
+
+    <section id="consola" class="rec r-sg">
+      <div class="rec-t">
+        <h2>Consola de Servicios Generales</h2>
+        <p class="lema">No solo muestra buses: detecta el problema, propone una salida y deja probarla antes de aplicarla.</p>
+        <ol class="ruta"><li><button data-t="1.2" data-f="7.5"><b>Ve todo el campus</b><span>Buses, ocupación y gente esperando en un solo mapa.</span></button></li><li><button data-t="7.5" data-f="12.2"><b>Detecta la fila</b><span>Avisa cuando los próximos buses no alcanzan para quienes esperan.</span></button></li><li><button data-t="12.2" data-f="18.4"><b>Entiende por qué</b><span>Cada sugerencia muestra los datos que usó.</span></button></li><li><button data-t="18.4" data-f="26.3"><b>Prueba antes de decidir</b><span>Compara la situación actual con la propuesta, sin cambiar la operación.</span></button></li><li><button data-t="26.3" data-f="29.6"><b>La persona autoriza</b><span>Queda registrado qué se decidió, quién y a qué hora.</span></button></li><li><button data-t="29.6" data-f="37.9"><b>La app se entera</b><span>El estudiante recibe el aviso del bus adicional.</span></button></li><li><button data-t="37.9" data-f="47"><b>Administra y revisa</b><span>Flota, rutas y reportes de la jornada.</span></button></li></ol>
+        
+      </div>
+      <div class="rec-v"><video muted playsinline preload="none" poster="assets/consola.jpg" width="1600" height="896" aria-label="La consola de Servicios Generales funcionando: mapa, alerta, justificación, simulación, decisión y registro."><source src="assets/consola.mp4" type="video/mp4" /></video><button class="pausa" aria-label="Pausar video">Pausar</button></div>
+    </section>
+
+    <section id="prototipo" class="proto">
+      <div class="cab">
+        <h2>Ahora pruébalo tú</h2>
+        <p>Es interactivo: toca, elige y decide. Los buses, las personas y los tiempos son simulados.</p>
+      </div>
+      <div class="fila">
+        <div class="seg" role="group" aria-label="Elige qué ver">
+          <button data-v="integrada" aria-pressed="true">Las dos a la vez</button>
+          <button data-v="estudiante" aria-pressed="false">App del estudiante</button>
+          <button data-v="admin" aria-pressed="false">Servicios Generales</button>
+        </div>
+        <a class="enlace" id="completa" href="app/index.html#vista=integrada" target="_blank" rel="noopener">Abrir en pantalla completa</a>
+      </div>
+      <div class="marco" id="marco"><div class="cargando">Cargando el prototipo…</div></div>
+      <p class="desliza" id="desliza" hidden>Desliza hacia los lados para ver toda la consola. En un computador se ve completa.</p>
+      <div class="pasos" id="pasos" aria-live="polite"></div>
+    </section>
+
+    <section id="arquitectura" class="arq">
+      <div class="cab"><h2>Cómo funciona por dentro</h2><p>Las dos interfaces leen el mismo estado. Por eso una decisión en la consola cambia lo que ve el estudiante.</p></div>
+      <div class="fila"><div class="seg" role="group" aria-label="Elige la arquitectura"><button data-q="hoy" aria-pressed="true">Prototipo actual</button><button data-q="plan" aria-pressed="false">Servicio propuesto</button></div></div>
+      <div class="flujo" id="q-hoy">
+        <div class="col"><h3>Datos de entrada</h3><div class="caja"><b>Simulador</b><span>Buses, filas y llegadas. Usa la tasa de abordaje medida en Garita.</span></div><div class="caja"><b>Equipo del bus</b><span>Un ESP32 envía conteo y GPS a Firebase cada 3 s. Se conecta en la versión «bus real».</span></div></div>
+        <i class="fl" aria-hidden="true"></i>
+        <div class="col"><h3>Estado compartido</h3><div class="caja fuerte"><b>Un solo estado y un solo reloj</b><span>Cada cambio se publica como evento.</span><ol><li>Calcula llegadas y espacios</li><li>Revisa umbrales y alerta</li><li>Propone una unidad</li><li>Simula el resultado</li></ol></div></div>
+        <i class="fl doble" aria-hidden="true"></i>
+        <div class="col"><h3>Interfaces</h3><div class="caja"><b>App del estudiante</b><span>Lee llegadas, espacios y avisos.</span></div><div class="caja"><b>Consola de Servicios Generales</b><span>Lee la operación y devuelve decisiones.</span></div></div>
+      </div>
+      <div class="flujo" id="q-plan" hidden>
+        <div class="col"><h3>Capturar</h3><div class="caja"><b>Paradas</b><span>Cámaras IP en Garita y Terminal.</span></div><div class="caja"><b>Buses</b><span>ESP32, GPS y sensores de puerta, por red 4G.</span></div></div>
+        <i class="fl" aria-hidden="true"></i>
+        <div class="col"><h3>Procesar</h3><div class="caja fuerte"><b>ESPOL911</b><span>Cuenta personas con YOLO, sin reconocimiento facial. El video no sale de ahí: solo publica el número.</span></div><div class="caja fuerte"><b>Plataforma MoveSpol, en GTSI</b><span>Une conteos y buses, guarda el historial y recomienda.</span></div></div>
+        <i class="fl doble" aria-hidden="true"></i>
+        <div class="col"><h3>Mostrar y actuar</h3><div class="caja"><b>App del estudiante</b><span>Llegadas y espacios.</span></div><div class="caja"><b>Consola de Servicios Generales</b><span>Alertas, simulación y autorización.</span></div><div class="caja"><b>Pantalla en el bus</b><span>Muestra la ruta autorizada.</span></div></div>
+      </div>
+      <p class="nota" id="q-nota"></p>
+      <div class="regla">
+        <div><h3>Cómo recomienda un bus</h3><p>Son reglas que se pueden explicar, no una caja negra.</p></div>
+        <ol><li>Suma quienes esperan y quienes llegarían en los próximos 15 minutos.</li><li>Resta los espacios de los buses que llegan en ese lapso, contando a quienes se bajan.</li><li>Si faltan espacios, busca una unidad libre. Prefiere las de dos puertas y mayor cupo.</li><li>Comprueba que la Ruta Completa no baje del mínimo de buses. Si baja, no deja aplicar el cambio.</li></ol>
+      </div>
+    </section>
+
+    <section id="equipo" class="equipo">
+      <div class="cab">
+        <h2>El equipo del bus, pieza por pieza</h2>
+        <p>Gira el modelo y toca una pieza para ver qué hace y dónde se conecta. <a href="assets/equipo-3d.mp4">Ver el armado en video</a></p>
+      </div>
+      <div class="fila">
+        <div class="seg" role="group" aria-label="Versión del equipo">
+          <button data-k="montaje" aria-pressed="true">Montaje que probamos</button>
+          <button data-k="instalacion" aria-pressed="false">Versión de instalación</button>
+        </div>
+        <p class="nota" id="notaKit"></p>
+      </div>
+      <div class="taller">
+        <div class="visor" id="visor">
+          <canvas id="lienzo" tabindex="0" aria-label="Modelo 3D interactivo del equipo del bus. Usa las flechas para girarlo."></canvas>
+          <div class="etiquetas" id="etiquetas" aria-hidden="true"></div>
+          <div class="contador" id="contador" hidden><span>Personas a bordo</span><b id="cnt">0</b><i id="evento" aria-live="polite"></i></div>
+          <div class="zoom"><button id="mas" aria-label="Acercar">+</button><button id="menos" aria-label="Alejar">−</button><button id="centrar" aria-label="Volver a la vista inicial">⟲</button></div>
+        </div>
+        <aside class="ficha">
+          <div class="lista" id="lista" role="group" aria-label="Componentes"></div>
+          <div class="detalle" id="detalle" aria-live="polite"></div>
+        </aside>
+        <div class="mandos">
+          <label class="rango"><span>Separar piezas</span><input id="separar" type="range" min="0" max="100" value="0" /></label>
+          <label class="casilla"><input id="cables" type="checkbox" checked /><span>Cables</span></label>
+          <label class="casilla"><input id="girar" type="checkbox" checked /><span>Girar solo</span></label>
+          <div class="prueba"><span>Probar el conteo</span><button class="btn chico" id="entra">Entra una persona</button><button class="btn chico sec" id="sale">Sale una persona</button></div>
+        </div>
+      </div>
+    </section>
+    <section id="estado" class="estado">
+      <h2>Qué está hecho y qué falta</h2>
+      <div class="tres">
+        <div><h3>Funciona</h3><ul><li>App y consola navegables, conectadas entre sí</li><li>Alertas, recomendaciones y simulación de impacto</li><li>Equipo que cuenta entradas y salidas y lee el GPS, probado en la puerta de un bus</li></ul></div>
+        <div><h3>Está simulado</h3><ul><li>Buses, filas y tiempos que ves en la demostración</li><li>Conteo de personas con cámaras</li><li>Reportes históricos</li></ul></div>
+        <div><h3>Falta validar</h3><ul><li>Precisión del conteo frente a un registro manual</li><li>Piloto con un bus y la red 4G</li><li>Integración con ESPOL911 y GTSI</li></ul></div>
+      </div>
+      <div class="credito">
+        <div><h3>Mi participación</h3><p><b>Doménica Bolaños</b>, Ingeniería en Computación, ESPOL. Diseño y desarrollo del prototipo web: app del estudiante, consola, simulador y esta página.</p></div>
+        <div><h3>Equipo</h3><p>Cuatro estudiantes de Computación, Telemática, Mecatrónica y Minas. Reto «Movilización inteligente» de InnovAcción, i3lab, 2026.</p></div>
+        <div><h3>Tecnología</h3><p>JavaScript, Leaflet y OpenStreetMap, Three.js, Firebase Realtime Database, ESP32 con Arduino C++, Python y Playwright.</p></div>
+      </div>
+      <div class="acciones"><a class="btn" href="https://github.com/dbolanos-s/movespol">Ver el código en GitHub</a><a class="btn sec" href="app/index.html?guia=1">Ver la demostración guiada</a></div>
+    </section>
   </main>
 
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="js/config.js?v=23"></script>
-  <script src="js/geo.js?v=23"></script>
-  <script src="js/store.js?v=23"></script>
-  <script src="js/ui-common.js?v=23"></script>
-  <script src="js/sim.js?v=23"></script>
-  <script src="js/map.js?v=23"></script>
-  <script src="js/student.js?v=23"></script>
-  <script src="js/admin.js?v=23"></script>
-  <script src="js/driver.js?v=23"></script>
-  <script src="js/main.js?v=23"></script>
+  <footer>
+    <img src="app/assets/logo-movespol.png" alt="" width="1200" height="249" />
+    <p>Prototipo académico con datos simulados. No muestra la operación real de los buses de ESPOL. Mapa © OpenStreetMap.</p>
+  </footer>
+  <script src="js/sitio.js?v=3"></script>
+  <script type="module" src="js/visor.js?v=3"></script>
 </body>
 </html>
