@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>Escena del video · equipo del bus</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+body{width:1920px;height:1080px;overflow:hidden;background:radial-gradient(1300px 900px at 56% 46%,#F6F9FC,#D5DEE8);font-family:Manrope,sans-serif;color:#0B2545;position:relative}
+canvas{position:absolute;inset:0;width:1920px;height:1080px}
+#logo{position:absolute;left:72px;top:54px;height:58px}
+.pie{position:absolute;left:72px;bottom:70px;width:640px;opacity:0}
+.pie small{display:block;font-size:30px;font-weight:700;color:#005CA9;margin-bottom:8px}
+.pie b{display:block;font-size:62px;line-height:1.08;font-weight:800;letter-spacing:-.025em;text-wrap:balance}
+.pie p{font-size:34px;line-height:1.35;font-weight:600;color:#3D5069;margin-top:14px}
+#cont{position:absolute;right:72px;top:54px;width:330px;background:#0B2545;color:#fff;border-radius:22px;padding:24px 30px;opacity:0}
+#cont span{font-size:26px;font-weight:700;color:#B9CCE2}#cont b{display:block;font-size:116px;line-height:1;font-weight:800;font-variant-numeric:tabular-nums}
+#cont i{font-style:normal;display:block;font-size:27px;font-weight:700;min-height:36px;margin-top:6px;color:#FFC861}
+svg{position:absolute;inset:0}
+.et{position:absolute;background:#fff;color:#0B2545;font-size:29px;font-weight:800;padding:9px 18px;border-radius:12px;box-shadow:0 8px 24px rgba(11,37,69,.16);white-space:nowrap;opacity:0;transform:translate(-50%,-50%)}
+#velo{position:absolute;inset:0;background:#F6F9FC;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;text-align:center}
+#velo img{width:900px}#velo p{font-size:50px;font-weight:600;margin-top:40px;color:#0B2545}
+</style>
+<script type="importmap">{"imports":{"three":"../vendor/three.module.min.js"}}</script></head><body>
+<canvas id="c"></canvas><svg width="1920" height="1080"><line id="ln" stroke="#0B2545" stroke-width="3" opacity="0"/><circle id="pt" r="8" fill="#0B2545" opacity="0"/></svg>
+<div id="ets"></div><img id="logo" src="../app/assets/logo-movespol.png">
+<div class="pie" id="pie"></div><div id="cont"><span>Personas a bordo</span><b id="n">0</b><i id="ev"></i></div>
+<div id="velo"><img src="../app/assets/logo-movespol.png"><p>Ahora prueba la app del estudiante y la consola</p></div>
+<script type="module">
+import * as THREE from 'three';
+import { crearEscena } from '../js/escena.js';
+import * as K from '../js/kit3d.js';
+const { r, s, cam } = crearEscena(document.getElementById('c'), { ancho: 1920, alto: 1080, sombra: 4096, conservar: true });
+const V = (x, y, z) => new THREE.Vector3(x, y, z), $ = i => document.getElementById(i);
+const cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), sua = x => { x = cl(x); return x * x * x * (x * (6 * x - 15) + 10); }, sal = x => 1 - Math.pow(1 - cl(x), 4);
+const A = K.montaje(), B = K.instalacion(); for (const k of [A, B]) { K.individualizar(k); s.add(k.group); }
+B.group.position.y = -1.0; s.updateMatrixWorld(true);
+const paso = K.pasoPersona(A); s.add(paso.group);
+/* Guion: [inicio, fin, pieza, pequeño, título, detalle, cámara (posición, mira)] */
+const E = [
+  [0, 3.4, null, 'MoveSpol', 'El equipo que va en el bus', 'Cuenta a las personas y ubica el bus.', [-13, 11, 28], [1, .4, 0]],
+  [3.4, 6.4, 'bateria', 'Energía', 'Banco de baterías', 'Alimenta todo sin depender del bus.', [-10, 10, 27], [1, 0, 0]],
+  [6.4, 8.9, 'protoboard', 'Base', 'Protoboard', 'Une los módulos sin soldar.', [-13, 11, 20], [-1.5, .6, 0]],
+  [8.9, 13.1, 'sensorA', 'Conteo', 'Dos sensores HC‑SR04', 'Detectan a quien cruza la puerta.', [-9, 6.5, 19], [-1.6, 1.4, 0]],
+  [13.1, 17.1, 'gps', 'Ubicación', 'GPS NEO‑6M y su antena', 'Saben dónde está el bus.', [-4, 14, -18], [0, .8, -1]],
+  [17.1, 21, 'esp32', 'Cerebro', 'ESP32', 'Lee los sensores y envía los datos por WiFi.', [13, 10, 17], [3.2, .8, .4]],
+  [21, 24.4, 'cables', 'Conexiones', 'Todo cableado', 'Cada cable va a su pin, como en el equipo real.', [-12, 15, 23], [1, 1.2, 0]],
+  [24.4, 32.4, 'conteo', 'Cómo cuenta', 'El orden dice si entra o sale', 'A y luego B: entra. B y luego A: sale.', [-7, 11, 34], [-1.2, 1.4, 4]],
+  [32.4, 38.6, 'inst', 'Siguiente paso', 'Versión de instalación', 'Gabinete cerrado, módem 4G y sensores láser. Propuesta del reporte.', [-13, 30, 36], [1.2, 0, 4.6]],
+  [38.6, 41.6, 'fin', '', '', '', [-13, 30, 36], [1.2, 0, 4.6]],
+];
+window.DUR = 41.6;
+// Instante en que llega cada pieza
+const LL = { bateria: 3.5, protoboard: 6.5, sensorA: 9.1, sensorB: 10.1, gps: 13.4, antena: 14.4, esp32: 17.4 };
+const ET = { bateria: 'Banco de baterías', protoboard: 'Protoboard de 400 puntos', sensorA: 'Sensor A', sensorB: 'Sensor B', gps: 'GPS NEO-6M', antena: 'Antena cerámica', esp32: 'ESP32 DevKit V1' };
+const ETB = { esp32: 'ESP32', lte: 'Módem 4G', gps: 'GPS', dcdc: 'DC-DC', rtc: 'Reloj', microsd: 'microSD', imu: 'IMU', sensorA: 'S1', sensorB: 'S2', s0: 'S0 · puerta' };
+const mk = t => { const e = document.createElement('div'); e.className = 'et'; e.textContent = t; $('ets').append(e); return e; };
+for (const p of A.parts) p.et = mk(ET[p.id]); for (const p of B.parts) if (ETB[p.id]) p.et = mk(ETB[p.id]);
+const tubos = []; A.cables.traverse(o => { if (o.isMesh) tubos.push({ o, n: o.userData.curva ? o.geometry.index.count : 0 }); });
+const pant = (v, o) => { o.updateMatrixWorld(); const q = v.clone().applyMatrix4(o.matrixWorld).project(cam); return [(q.x + 1) * 960, (1 - q.y) * 540]; };
+const etiqueta = (e, xy, dy, op) => { e.style.left = xy[0] + 'px'; e.style.top = xy[1] + dy + 'px'; e.style.opacity = op; };
+let piePrev;
+window.R = t => {
+  const i = E.findIndex(e => t < e[1]), k = i < 0 ? E.length - 1 : i, e = E[k], a = E[Math.max(0, k - 1)];
+  // Cámara: viaja entre encuadres y sigue moviéndose apenas mientras se lee
+  const m = sua((t - e[0]) / 1.5), pos = V(...a[6]).lerp(V(...e[6]), k ? m : 1), mira = V(...a[7]).lerp(V(...e[7]), k ? m : 1);
+  if (k === 5) pos.x += Math.sin(m * Math.PI) * 13; // rodea el equipo al volver de atrás
+  if (k === 4) pos.x -= Math.sin(m * Math.PI) * 16;
+  const giro = Math.sin(t * .16) * .1, rel = pos.clone().sub(mira).multiplyScalar(1.2).applyAxisAngle(V(0, 1, 0), giro); cam.position.copy(mira).add(rel); cam.lookAt(mira);
+  cam.setViewOffset(1920, 1080, -235, 70, 1920, 1080); cam.updateMatrixWorld();
+  const verB = t >= 32.4 + .5; A.group.visible = !verB; B.group.visible = verB; paso.group.visible = t > 24.4 && t < 32.4;
+  // Piezas del montaje: en la portada se ve armado; luego se arma pieza por pieza
+  const desarme = sua((t - 2.2) / 1.1), armado = t >= 3.4;
+  for (const p of A.parts) {
+    const q = armado ? sal((t - LL[p.id]) / 1.1) : 1 - desarme; p.obj.visible = q > .002;
+    p.obj.position.copy(p.sale).multiplyScalar((1 - q) * 1.7).add(V(0, (1 - q) * 5, 0)); K.opacidad(p.mats, cl(q * 1.6));
+    const on = armado && t > LL[p.id] + .7 && t < E.find(x => x[0] <= LL[p.id] && x[1] > LL[p.id])[1] - .15;
+    if (p.et) etiqueta(p.et, pant(p.ancla, p.obj), ['sensorA', 'sensorB'].includes(p.id) ? -130 : -92, on ? cl((t - LL[p.id] - .7) / .3) : 0);
+    if (t > 24.6 && (p.id === 'sensorA' || p.id === 'sensorB') && t < 32.2) etiqueta(p.et, pant(p.ancla, p.obj), p.id === 'sensorA' ? -120 : -120, cl((t - 25.4) / .4));
+  }
+  // Cables: crecen uno a uno
+  tubos.forEach(({ o, n }, j) => { const q = armado ? cl((t - 21.2 - j / tubos.length * 1.7) / .7) : 1; o.visible = q > 0 && (armado || desarme < .05); if (n) o.geometry.setDrawRange(0, Math.floor(n * q / 60) * 60); });
+  A.led.emissiveIntensity = t < 13.4 || t % 1 < .5 ? 3 : .3;
+  // Conteo: entran dos personas y sale una
+  const vueltas = [[25.2, 1], [27.5, 1], [29.8, -1]]; let pers = 0, ev = '', act = [0, 1];
+  for (const [t0, d] of vueltas) { const u = (t - t0) / 2.1; if (u > 0) { if (u < 1) act = [u, d]; const listo = u > .5 + 3.3 / 17.6 * 1.02; if (u > .32 && u < 1) ev = d > 0 ? 'Sensor A…' : 'Sensor B…'; if (u > .69) { pers += d; ev = d > 0 ? 'A → B · entra +1' : 'B → A · sale −1'; } } }
+  paso.set(t > 24.4 && t < 32.4 ? act[0] : 0, act[1], t);
+  $('cont').style.opacity = t > 24.4 ? cl((t - 24.9) / .4) * cl((32.3 - t) / .3) : 0; $('n').textContent = pers; $('ev').textContent = ev;
+  // Versión de instalación
+  const ub = t - 32.9, ab = sua((ub - .9) / 1.4) * (1 - sua((ub - 4.4) / 1.1));
+  for (const p of B.parts) { p.obj.position.copy(p.sale).multiplyScalar(ab * (p.id === 'tapa' ? 2.4 : .5)); if (p.id === 'tapa') K.opacidad(p.mats, 1 - ab * .9); if (p.et) etiqueta(p.et, pant(p.ancla, p.obj), -46, verB ? cl((ub - 1.9 - (B.parts.indexOf(p) % 5) * .12) / .3) * cl((38.5 - t) / .3) : 0); }
+  B.cables.visible = true; K.opacidad(B.matsCables, 1 - ab);
+  for (const [, g] of [[0, A.group], [1, B.group]]) g.scale.setScalar(1);
+  // Cambio de equipo: fundido corto
+  const velado = cl(1 - Math.abs(t - 32.9) / .45); $('c').style.opacity = 1 - velado;
+  // Textos
+  const html = e[3] ? `<small>${e[3]}</small><b>${e[4]}</b><p>${e[5]}</p>` : ''; if (html !== piePrev) { $('pie').innerHTML = html; piePrev = html; }
+  const op = cl((t - e[0] - (k ? .35 : .1)) / .4) * cl((e[1] - t) / .25); $('pie').style.opacity = op; $('pie').style.transform = `translateY(${(1 - sal((t - e[0] - .3) / .7)) * 26}px)`;
+  const f = sua((t - 38.6) / .7); $('velo').style.opacity = f; $('logo').style.opacity = 1 - f;
+  r.render(s, cam);
+};
+await document.fonts.ready; R(0); window.listo = true;
+</script></body></html>

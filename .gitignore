@@ -51,3 +51,6 @@ app-estudiantes/ios/Pods/
 Thumbs.db
 
 .vs/
+
+# Videos de la página publicada
+!prototipos/movespol-web/assets/*.mp4
